@@ -1,0 +1,48 @@
+{
+  "name": "wedvibe",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "templates": "node scripts/build-templates.mjs",
+    "predev": "npm run templates",
+    "dev": "node scripts/dev.mjs",
+    "prebuild": "npm run templates",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "pretypecheck": "npm run templates",
+    "typecheck": "next typegen && tsc --noEmit",
+    "pretest": "npm run templates",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "new-design": "node scripts/new-design.mjs",
+    "new-photo-website": "node scripts/new-photo-website.mjs",
+    "thumbnails": "node scripts/make-thumbnails.mjs",
+    "make-admin": "node scripts/make-admin.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "fflate": "^0.8.4",
+    "iron-session": "^9.1.1",
+    "mongoose": "^9.14.2",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "mongodb-memory-server": "^12.1.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,9 @@
+import type { TemplateConfig } from "@/lib/templates";
+
+const config: TemplateConfig = {
+  name: "Nil Manel",
+  theme: "dark",
+  description: "Blue water lilies on a still tank at dusk, for evening celebrations.",
+  colours: { background: "#1b2458", ink: "#f2f0ff", accent: "#b7a8f0" },
+};
+export default config;

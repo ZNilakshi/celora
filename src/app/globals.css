@@ -1,0 +1,486 @@
+@import "tailwindcss";
+@source "../../templates";
+
+@theme {
+  --color-violet: #4b2382;
+  --color-violet-deep: #1f1147;
+  --color-indigo: #5457e0;
+  --color-indigo-light: #cfd3ff;
+  --color-ivory: #fffdfa;
+  --color-mist: #f0f3ff;
+  --color-paper: #ffffff;
+  --color-ink: #1c1538;
+  --color-ink-soft: #5d5877;
+  --color-line: #e2e0ef;
+  --color-danger: #b3261e;
+}
+
+/* Invitations and photo websites use the first fonts. .site-type gives our own pages theirs. */
+@theme inline {
+  --font-display: var(--face-display, var(--font-marcellus)), var(--font-sinhala), var(--font-tamil), serif;
+  --font-sans: var(--face-text, var(--font-karla)), var(--font-sinhala), var(--font-tamil), sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  :root:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  button,
+  summary,
+  label {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+  dialog {
+    margin: auto;
+    color: inherit;
+  }
+}
+
+/* Our own pages: the website, the dashboard and admin. */
+@layer base {
+  .site-type {
+    --face-display: var(--font-newsreader);
+    --face-text: var(--font-hanken);
+    font-family: var(--face-text), var(--font-sinhala), var(--font-tamil), sans-serif;
+    font-size: 1rem;
+  }
+  .site-type :is(h1, h2, h3, h4, .font-display) {
+    font-family: var(--face-display), var(--font-sinhala), var(--font-tamil), serif;
+    font-weight: 330;
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+  .site-type :is(h1, h2) {
+    line-height: 1.06;
+  }
+  /* Boxes and pictures have round corners. A rounded-* class still wins. */
+  .site-type :is(.border, .border-2):is(.bg-paper, .bg-white, .bg-ivory, .border-dashed),
+  .site-type :is(.bg-line\/35, .bg-mist) {
+    border-radius: 1.25rem;
+  }
+  .site-type img {
+    border-radius: 0.75rem;
+  }
+  :is(.bg-violet, .bg-violet-deep) :focus-visible {
+    outline-color: var(--color-ivory);
+  }
+}
+
+/* The top of the home page. While the visitor scrolls, the picture gets small and the pieces come in around it.
+   story.tsx sets --p (the picture) and --q (the pieces), from 0 to 1. */
+.story {
+  --p: 0;
+  --q: 0;
+  --small: 0.8;
+  --cut-top: 54%;
+  --cut-bottom: 8%;
+  --lift: -27svh;
+  height: 250svh;
+}
+@media (width >= 48rem) {
+  .story {
+    --small: 0.37;
+    --cut-top: 13%;
+    --cut-bottom: 9%;
+    --lift: -9svh;
+  }
+}
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 38rem;
+  overflow: hidden;
+}
+.story-picture {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(var(--p) * var(--cut-top)) 0 calc(var(--p) * var(--cut-bottom)) round calc(var(--p) * 3rem));
+  transform: translateY(calc(var(--p) * var(--lift))) scale(calc(1 - var(--p) * (1 - var(--small))));
+  will-change: transform, clip-path;
+}
+.story-words {
+  opacity: calc(1 - var(--p) * 3.2);
+  transform: translateY(calc(var(--p) * -9rem));
+}
+.story-wave {
+  opacity: calc(1 - var(--p) * 4);
+}
+.story-piece {
+  position: absolute;
+  opacity: var(--q);
+  transform: translate(calc((1 - var(--q)) * var(--from-x, 0) * 1rem), calc((1 - var(--q)) * var(--from-y, 0) * 1rem));
+}
+.story-still {
+  display: none;
+}
+/* Nothing moves: first the picture, then the pieces around a small copy of it. */
+@media (prefers-reduced-motion: reduce) {
+  .story,
+  .story-stage {
+    height: auto;
+    position: relative;
+  }
+  .story-picture,
+  .story-words,
+  .story-wave {
+    transform: none;
+    clip-path: none;
+    opacity: 1;
+  }
+  .story-first,
+  .story-pieces {
+    position: relative;
+    height: max(38rem, 100svh);
+  }
+  .story-piece {
+    opacity: 1;
+    transform: none;
+  }
+  .story-still {
+    display: block;
+  }
+}
+
+/* The home page: the tuk-tuk shakes a little on the road, and a new picture fades in. */
+.tuk-tuk {
+  animation: drive 0.7s ease-in-out infinite alternate;
+}
+@keyframes drive {
+  to {
+    transform: translateY(-2.5px) rotate(-0.35deg);
+  }
+}
+.wall-column {
+  height: max-content;
+  animation: wall 70s linear infinite;
+}
+.wall-down {
+  animation-direction: reverse;
+  animation-duration: 85s;
+}
+.wall:is(:hover, :focus-within, [data-moving="false"]) .wall-column {
+  animation-play-state: paused;
+}
+@keyframes wall {
+  to {
+    transform: translateY(-50%);
+  }
+}
+/* The pictures beside the features. Things lie on a table; --lx, --ly is their place on a wide screen and --sx, --sy on a phone,
+   in hundredths. Everything stands in its last place by itself, so without movement the picture is complete. */
+.scene {
+  container-type: size;
+}
+.scene-table {
+  font-size: clamp(9.5px, min(3.2cqw, 2cqh), 12px);
+}
+.thing {
+  --x: var(--sx);
+  --y: var(--sy);
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqh);
+  translate: -50% -50%;
+  rotate: var(--turn);
+  animation: thing-in 1s cubic-bezier(0.2, 0.8, 0.25, 1) var(--wait) backwards;
+}
+@media (width >= 64rem) {
+  .scene-table {
+    font-size: clamp(11px, min(2.05cqw, 2.1cqh), 22px);
+  }
+  .thing {
+    --x: var(--lx);
+    --y: var(--ly);
+  }
+}
+.thing-drift {
+  position: relative;
+  animation: thing-drift var(--pace) ease-in-out calc(var(--wait) + 1s) infinite alternate;
+}
+/* An envelope opens (first part), its card comes out (second), and the envelope slides away (last). */
+.letter,
+.letter-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.letter {
+  width: 26em;
+  height: 17em;
+  margin: -6em 0 0 -13em;
+  opacity: 0;
+  pointer-events: none;
+  animation: letter-go 3.2s ease-in-out backwards;
+}
+.letter-back {
+  z-index: 4;
+}
+.letter-card {
+  z-index: 5;
+  width: 13em;
+  margin: -9.1em 0 0 -6.5em;
+  animation: letter-card 3.2s ease-in-out backwards;
+}
+.letter-front {
+  z-index: 6;
+  perspective: 60em;
+  filter: drop-shadow(0 0.8em 0.9em rgb(12 5 2 / 0.5));
+}
+.letter-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12em;
+  transform-origin: top;
+  backface-visibility: hidden;
+  animation: letter-flap 3.2s ease-in backwards;
+}
+/* The flap standing up, seen from inside */
+.letter-open {
+  position: absolute;
+  bottom: calc(100% - 0.3em);
+  width: 100%;
+  transform-origin: bottom;
+  animation: letter-open 3.2s ease-out backwards;
+}
+.scene:not([data-play="true"]) :is(.thing, .thing-drift, .letter, .letter-card, .letter-flap, .letter-open),
+.scene[data-moving="false"] .thing-drift {
+  animation-play-state: paused;
+}
+@keyframes thing-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+    translate: calc(-50% + (50 - var(--x)) * 0.8cqw) calc(-50% + (50 - var(--y)) * 0.8cqh);
+    rotate: 0deg;
+  }
+}
+@keyframes thing-drift {
+  to {
+    transform: translate(0.35em, -0.75em) rotate(1.4deg);
+  }
+}
+@keyframes letter-go {
+  0%,
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(22em);
+  }
+}
+@keyframes letter-flap {
+  0%,
+  14% {
+    transform: none;
+  }
+  25%,
+  100% {
+    transform: rotateX(100deg);
+  }
+}
+@keyframes letter-open {
+  0%,
+  23% {
+    transform: scaleY(0);
+  }
+  34%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes letter-card {
+  0%,
+  34% {
+    transform: translateY(2.6em) scale(0.82);
+  }
+  58%,
+  66% {
+    transform: translateY(-8em) scale(0.9);
+  }
+}
+.feature-picture {
+  animation: fade-in 0.45s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Envelope. Colours come from --env-* so each template can have its own. */
+.envelope {
+  position: relative;
+  display: block;
+  width: min(100%, 21rem);
+  aspect-ratio: 3 / 2;
+  perspective: 1200px;
+  text-align: center;
+}
+.envelope > * {
+  position: absolute;
+}
+.env-back {
+  inset: 0;
+  border-radius: 6px;
+  background: var(--env-liner);
+  box-shadow: 0 24px 44px -20px rgb(0 0 0 / 0.55);
+}
+.env-card {
+  inset: 5% 5% 6%;
+  z-index: 1;
+  border-radius: 3px;
+  background: var(--env-card);
+  color: var(--env-card-ink);
+  transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1) 0.45s;
+  overflow: hidden;
+}
+.env-pocket {
+  inset: 0;
+  z-index: 3;
+  filter: drop-shadow(0 -1px 2px rgb(0 0 0 / 0.22));
+}
+.env-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 6px 6px;
+  background: var(--env-paper);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.env-name {
+  position: absolute;
+  inset: auto 7% 5%;
+  height: 27%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: var(--env-ink);
+  line-height: 1.2;
+}
+.env-flap {
+  inset: 0 0 auto;
+  height: 62%;
+  z-index: 4;
+  transform-origin: top;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.6s ease-in-out,
+    z-index 0s 0.3s;
+}
+.env-flap > .face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--env-flap);
+}
+.env-flap > .face-inside {
+  transform: rotateX(180deg);
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+  background: var(--env-liner);
+}
+.env-seal {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 3.75rem;
+  height: 3.75rem;
+  translate: -50% 22%;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.envelope[data-open="true"] .env-flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+.envelope[data-open="true"] .env-card {
+  transform: translateY(-37%);
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  transition:
+    opacity 0.6s ease 1.35s,
+    visibility 0s 1.95s;
+}
+.gate[data-open="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='170'%3E%3Ctext x='95' y='90' transform='rotate(-28 95 85)' text-anchor='middle' font-family='sans-serif' font-size='24' letter-spacing='3' fill='%23fff' fill-opacity='.34' stroke='%23000' stroke-opacity='.2' stroke-width='.7'%3EPreview%3C/text%3E%3C/svg%3E");
+}
+
+.sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 34rem;
+}
+.sheet[open] {
+  animation: sheet-up 0.28s ease-out;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+dialog::backdrop {
+  background: rgb(28 21 56 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
