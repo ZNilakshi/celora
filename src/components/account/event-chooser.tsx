@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PlaceTop } from "@/components/account/places";
 import { packageTypes } from "@/components/account/package-parts";
 import { coupleNames, eventLabel } from "@/lib/draft";
 import { formatDate } from "@/lib/invitation";
@@ -17,7 +18,7 @@ export async function EventChooser({ title, base }: { title: string; base: "/app
   if (items.length === 1) redirect(`${base}/${items[0].event.id}`);
   return (
     <>
-      <h1 className="text-4xl">{title}</h1>
+      <PlaceTop title={title}><p>Tap one to open it.</p></PlaceTop>
       <ul className="mt-6 grid max-w-2xl gap-3">
         {items.map(({ event, types }) => (
           <li key={event.id}>

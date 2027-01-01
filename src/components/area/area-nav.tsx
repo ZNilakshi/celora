@@ -22,11 +22,11 @@ export function EventSwitcher({ choices, current }: { choices: { id: string; lab
 export function AreaTabs({ tabs, eventId, label }: { tabs: readonly (readonly [label: string, href: string])[]; eventId: string; label: string }) {
   const path = usePathname();
   return (
-    <nav aria-label={label} className="-mx-5 overflow-x-auto px-5 pb-3 md:mx-0 md:px-0 md:pb-5">
-      <ul className="flex w-max min-w-full border-b border-line">
+    <nav aria-label={label} className="-mx-5 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
+      <ul className="flex w-max min-w-full gap-1 rounded-full border border-line bg-white p-1 md:min-w-0">
         {tabs.map(([text, href]) => (
-          <li key={href}>
-            <Link href={`${href}?event=${eventId}`} aria-current={path === href ? "page" : undefined} className="flex min-h-12 items-center -mb-px border-b-3 border-transparent px-3 font-medium text-ink-soft hover:text-ink aria-[current=page]:border-violet aria-[current=page]:font-semibold aria-[current=page]:text-violet md:px-5">{text}</Link>
+          <li key={href} className="flex-1">
+            <Link href={`${href}?event=${eventId}`} aria-current={path === href ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-full px-2.5 font-medium whitespace-nowrap text-ink-soft hover:bg-mist hover:text-ink aria-[current=page]:bg-(--button) aria-[current=page]:font-semibold aria-[current=page]:text-(--button-ink) md:px-6">{text}</Link>
           </li>
         ))}
       </ul>

@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 const base =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-semibold leading-tight transition-colors disabled:opacity-55 disabled:pointer-events-none";
 const variants = {
-  primary: "bg-violet text-ivory border border-violet hover:border-violet-deep hover:bg-violet-deep",
+  primary: "bg-(--button) text-(--button-ink) border border-(--button) hover:border-(--button-hover) hover:bg-(--button-hover)",
   secondary: "border border-violet bg-transparent text-violet hover:bg-violet hover:text-ivory",
   /** Starts an invitation: yellow with green words, and the other way round when it is pointed at. */
   create: "bg-(--sun) text-violet-deep border border-(--sun) hover:border-violet-deep hover:bg-violet-deep hover:text-(--sun)",

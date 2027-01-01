@@ -16,7 +16,7 @@ async function BudgetContent({ searchParams }: { searchParams: AreaSearch }) {
   const { costs, vendors } = budgets.find(({ event }) => event.id === space.event.id)!;
   const add = (pick: (item: (typeof budgets)[number]) => number) => formatLkr(budgets.reduce((sum, item) => sum + pick(item), 0));
   return (
-    <div className="grid max-w-3xl grid-cols-1 gap-6">
+    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6">
       <AreaHeader title="Budget" area="planner" space={space} help="Only you and the people you invite can see this." />
       <Budget key={space.event.id} eventId={space.event.id} total={space.event.budgetTotal} costs={costs} vendors={vendors} />
       {events.length > 1 && (

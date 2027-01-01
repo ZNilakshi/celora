@@ -20,6 +20,13 @@ export const PASSWORD = "correct horse battery";
 export const field = (page: Page, label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true });
 export const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
+/** The parts of the editor start closed. */
+export async function openParts(page: Page) {
+  const closed = page.locator("main h2 button[aria-expanded=false]");
+  await expect(closed.first()).toBeVisible();
+  while (await closed.count()) await closed.first().click();
+}
+
 export async function signUp(page: Page, email: string) {
   await page.emulateMedia({ reducedMotion: "reduce" }); // the slides wait for the test
   await page.goto("/designs/wedding");
@@ -41,6 +48,8 @@ export async function signUp(page: Page, email: string) {
   await button(page, "Create invitation").click();
   await expect(page).toHaveURL(/\/app\/studio\/[a-f0-9]{24}$/, { timeout: 30_000 }); // hashing passwords takes long when the tests all sign up at once
   await expect(page.getByRole("heading", { name: "Your invitation" })).toBeVisible();
+  expect(await page.evaluate(() => scrollY)).toBe(0); // it starts at its top
+  await openParts(page);
   return page.url().split("/").pop()!;
 }
 

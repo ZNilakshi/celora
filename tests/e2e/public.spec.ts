@@ -61,6 +61,24 @@ test("visitor looks through all the designs and previews them without signing in
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 });
 
+test("a tap on Open invitation counts even before the page is ready", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (/hydrat/i.test(message.text())) errors.push(message.text()); });
+  let arrive = () => {};
+  const slow = new Promise<void>((done) => { arrive = done; });
+  await page.route(/\/_next\/.*\.js/, async (route) => { await slow; await route.continue(); });
+  await page.goto("/preview/wedding/araliya/en", { waitUntil: "commit" });
+  await page.getByRole("button", { name: /Open invitation/ }).click();
+  await expect(page.locator(".gate")).toBeHidden(); // it opens without waiting
+  await expect(page.locator("[data-music]")).toHaveAttribute("aria-label", "Play music");
+  arrive();
+  await expect(page.getByRole("button", { name: "Mute music" })).toBeVisible(); // and then the music starts
+  await expect(page.locator(".gate")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  expect(errors).toEqual([]);
+});
+
 test("Escape closes a preview that is still loading", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/designs/wedding");
@@ -260,6 +278,30 @@ test("an arrow goes back to the top, and the bar for an own design is on every p
   await arrow.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(arrow).toHaveCount(0);
+});
+
+test("the venue suggests hotels in Sri Lanka, and choosing one writes the town", async ({ page }) => {
+  await page.goto("/sign-up?template=birthday%2Fmonara");
+  await page.getByLabel("Name", { exact: false }).first().fill("Amaya");
+  await page.getByRole("button", { name: "Next" }).click();
+  const venue = page.getByLabel("Venue", { exact: true });
+  const town = page.getByLabel("Town or address (optional)");
+  const hotels = page.getByRole("listbox", { name: "Hotels in Sri Lanka" }).getByRole("option");
+  await venue.click();
+  await expect(hotels).toHaveCount(6);
+  await expectFitsPhone(page);
+  await venue.fill("kandalama");
+  await hotels.first().click();
+  await expect(venue).toHaveValue("Heritance Kandalama");
+  await expect(town).toHaveValue("Dambulla");
+  await expect(hotels).toHaveCount(0);
+  await venue.fill("jetwing jaffna");
+  await venue.press("ArrowDown");
+  await venue.press("Enter");
+  await expect(town).toHaveValue("Jaffna");
+  await venue.fill("My uncle's garden"); // any other place
+  await expect(hotels).toHaveCount(0);
+  await expect(venue).toHaveValue("My uncle's garden");
 });
 
 test("Create asks what it is for, and WhatsApp is always near", async ({ page }) => {

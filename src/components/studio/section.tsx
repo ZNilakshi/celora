@@ -4,9 +4,9 @@ import { useId, useState, type ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { ChevronIcon } from "@/components/ui/icons";
 
-/** A part of the editor that closes to one line. What was typed stays while it is closed. */
+/** A part of the editor. It starts as one line and opens with a tap. What was typed stays while it is closed. */
 export function Section({ title, summary, problem, children }: { title: string; /** Shown while it is closed. */ summary?: string; /** Something to correct inside. Shown while it is closed. */ problem?: string; children: ReactNode }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const id = useId();
   return (
     <Card>

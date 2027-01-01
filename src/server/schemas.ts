@@ -1,3 +1,4 @@
+import { CLOTH_IDS } from "@/lib/clothes";
 import "server-only";
 import { z } from "zod";
 import { allTemplates } from "@/server/all-templates";
@@ -19,6 +20,8 @@ const fileId = z.string().regex(/^[a-f\d]{24}$/);
 const date = z.string().refine(isDate, "Choose a date");
 const time = z.string().refine(isTime, "Choose a time");
 
+const colour = z.string().regex(/^#[a-f\d]{6}$/i, "Choose a colour");
+
 export const draftSchema: z.ZodType<Draft> = z.object({
   templateId: z.string().refine((value) => allTemplates.some((t) => t.id === value), "Choose a design"),
   eventType: z.enum(EVENT_TYPES),
@@ -38,7 +41,9 @@ export const draftSchema: z.ZodType<Draft> = z.object({
   cover: fileId.optional(),
   gallery: z.array(z.object({ id: fileId, kind: z.enum(["image", "video"]) })).max(MAX_GALLERY, `Add up to ${MAX_GALLERY} photos and videos`).optional(),
   story: text(1500).optional(),
-  dressColours: z.array(z.string().regex(/^#[a-f\d]{6}$/i)).max(5).optional(),
+  dressColours: z.array(colour).max(5).optional(),
+  clothes: z.array(z.enum(CLOTH_IDS)).max(CLOTH_IDS.length).optional(),
+  theme: z.object({ main: colour, accent: colour }).optional(),
   music: z.union([z.literal(MELODY), fileId]).optional(),
   meals: z.array(text(40)).max(6, "Add up to 6 meals").optional(),
   contacts: z.array(z.object({ name: text(40), phone: text(20) })).max(2).optional(),

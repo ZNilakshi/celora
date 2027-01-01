@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
 import { ErrorText, useSave } from "@/components/ui/submit";
+import { VenueFields } from "@/components/ui/venue-fields";
 import { callApi } from "@/lib/api-client";
 import { isDate, isTime } from "@/lib/draft";
 
@@ -47,8 +48,7 @@ export function SecondFields({ type, joinable, values, onChange, canSkip = false
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField type="date" label={`Date of the ${type}`} value={values.date} onChange={(e) => set({ date: e.target.value })} />
           <TextField type="time" label={`Start time of the ${type}`} value={values.time} onChange={(e) => set({ time: e.target.value })} />
-          <TextField label={`Venue of the ${type}`} maxLength={80} autoComplete="off" value={values.venueName} onChange={(e) => set({ venueName: e.target.value })} />
-          <TextField label="Town or address (optional)" maxLength={120} autoComplete="off" value={values.venueAddress} onChange={(e) => set({ venueAddress: e.target.value })} />
+          <VenueFields label={`Venue of the ${type}`} name={values.venueName} address={values.venueAddress} onChange={set} />
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PublishButton } from "@/components/account/event-actions";
 import { InvitationRow, joinableOptions, notCovered, packageTypes, publishLabel, sharesDesign, waitsForDesign } from "@/components/account/package-parts";
+import { PlaceTop } from "@/components/account/places";
 import { PlanCard } from "@/components/account/plan-card";
 import { PayForm } from "@/components/account/pay-form";
 import { AddSecondCard } from "@/components/account/second-invitation";
@@ -40,10 +41,7 @@ async function Pay({ params }: Pick<PageProps<"/app/pay/[id]">, "params">) {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
-      <div>
-        <h1 className="text-4xl md:text-5xl">Pay and publish</h1>
-        <p className="mt-2 wrap-break-word">{coupleNames(event.draft)}, {packageTypes(pack)}</p>
-      </div>
+      <PlaceTop title="Pay and publish"><p className="wrap-break-word">{coupleNames(event.draft)}, {packageTypes(pack)}</p></PlaceTop>
 
       {publish && (
         <Card className="grid justify-items-start gap-4">

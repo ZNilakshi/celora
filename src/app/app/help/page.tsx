@@ -13,7 +13,7 @@ const summary = "flex min-h-14 cursor-pointer items-center justify-between gap-3
 async function Help() {
   const messages = await mySupport(await pageUser());
   return (
-    <div className="grid max-w-3xl grid-cols-1 gap-10">
+    <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10">
       <div className="grid justify-items-start gap-4">
         <h1 className="text-4xl md:text-5xl">Help</h1>
         <div className="flex flex-wrap gap-3">

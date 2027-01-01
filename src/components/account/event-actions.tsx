@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ErrorText, useAction } from "@/components/ui/submit";
 import { inviteUrl } from "@/lib/address";
@@ -10,14 +10,16 @@ import { callApi } from "@/lib/api-client";
 /** Publishes everything the payment covers with one tap. */
 export function PublishButton({ eventId, label }: { eventId: string; label: string }) {
   const router = useRouter();
-  const { busy, error, run } = useAction();
+  const { busy: sending, error, run } = useAction();
+  const [refreshing, refresh] = useTransition();
+  const busy = sending || refreshing; // until the page shows the new links, so nobody taps again
   const [note, setNote] = useState("");
   return (
     <div className="grid gap-2">
       <Button disabled={busy} onClick={() => run(async () => {
         const { tellGuests } = await callApi<{ tellGuests: string[] }>(`/api/events/${eventId}/publish`, "POST");
         setNote(tellGuests.length ? `Updated. The date, time or venue of your ${tellGuests.join(" and ")} changed, so please tell your guests.` : "");
-        router.refresh();
+        refresh(() => router.refresh());
       })}>
         {busy ? "Publishing…" : label}
       </Button>

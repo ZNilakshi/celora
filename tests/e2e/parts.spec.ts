@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
-import { approvePlan, button, expectFitsPhone, field, signUp } from "./helpers";
+import { approvePlan, button, expectFitsPhone, field, signUp, openParts } from "./helpers";
 
 const phone = { viewport: { width: 360, height: 740 }, hasTouch: true };
 const picture = async (background: string) => ({ name: "photo.png", mimeType: "image/png", buffer: await sharp({ create: { width: 800, height: 1000, channels: 3, background } }).png().toBuffer() });
@@ -31,6 +31,7 @@ test("the host adds photos, a story, music, meals and a contact; the guest sees 
   await expectFitsPhone(page);
   await page.screenshot({ path: "screenshots/phone-editor-parts.jpg", type: "jpeg", fullPage: true });
   await page.reload();
+  await openParts(page);
   await expect(field(page, "Meal choices (optional)")).toHaveValue("Chicken, Fish, Vegetarian");
   await expect(page.getByRole("list", { name: "Gallery" }).getByRole("listitem")).toHaveCount(2);
 

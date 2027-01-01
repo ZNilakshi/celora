@@ -24,6 +24,7 @@ const wedding: InvitationData = {
   cover: "/samples/couple.jpg",
   gallery: ["walk", "rings", "sea"].map((name) => ({ src: `/samples/${name}.jpg`, kind: "image" as const })),
   story: "We met at a friend's wedding, and danced until the band went home. Six years later, it is our turn.",
+  clothes: ["saree", "suit", "national"],
   dressColours: ["#e8c65a", "#f4e3d7", "#b9c9a8", "#8fa9bf"],
   contacts: [{ name: "Sahan", phone: "000 000 0000" }],
   thanks: EVENT_KINDS.wedding.thanks,
@@ -107,5 +108,5 @@ export function sampleInvitation(templateId: string, language: Language = "en"):
   const category = templateId.split("/")[0] as TemplateCategory;
   if (category === "wedding") return { ...wedding, ...translations[language], language };
   // The photos and the story belong to the wedding.
-  return { ...wedding, dressCode: undefined, dressColours: undefined, cover: undefined, gallery: undefined, story: undefined, thanks: EVENT_KINDS[category].thanks, guest: { ...wedding.guest, meals: undefined }, eventType: category, ...others[category], ...byDesign[templateId] };
+  return { ...wedding, dressCode: undefined, dressColours: undefined, clothes: undefined, cover: undefined, gallery: undefined, story: undefined, thanks: EVENT_KINDS[category].thanks, guest: { ...wedding.guest, meals: undefined }, eventType: category, ...others[category], ...byDesign[templateId] };
 }

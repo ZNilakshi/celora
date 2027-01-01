@@ -9,7 +9,7 @@ export function Envelope({ guestName, forLabel, seal, card, open }: {
   open: boolean;
 }) {
   return (
-    <span className="envelope" data-open={open}>
+    <span className="envelope" data-open={open} suppressHydrationWarning>
       <span className="env-back" />
       <span className="env-card">{card}</span>
       <span className="env-pocket">

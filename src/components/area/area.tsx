@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { PlaceTop } from "@/components/account/places";
 import { AreaTabs, EventSwitcher } from "@/components/area/area-nav";
 import { offersGallery } from "@/config/plans";
 import { EVENT_KINDS, isCoupleEvent } from "@/lib/event-types";
@@ -40,12 +41,8 @@ export function AreaHeader({ title, area, space, help, action }: { title: string
   return (
     <div className="grid grid-cols-1 gap-4 print:hidden">
       <EventSwitcher choices={choices} current={space.event.id} />
+      <PlaceTop tone={area === "guests" ? "white" : "yellow"} title={title} action={action}><p>{help}</p></PlaceTop>
       <AreaTabs tabs={tabs} eventId={space.event.id} label={area === "guests" ? "Guests" : "Planner"} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl">{title}</h1>
-        {action}
-      </div>
-      <p className="max-w-2xl text-ink-soft">{help}</p>
     </div>
   );
 }

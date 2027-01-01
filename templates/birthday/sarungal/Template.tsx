@@ -17,24 +17,24 @@ export default function Sarungal({ data, showReply = true, extra }: TemplateProp
     <InvitationShell
       data={data}
       extra={extra}
-      className="bg-[#fffaf0] text-[#17324d]"
+      className="bg-[color:var(--cfffaf0,#fffaf0)] text-[color:var(--c17324d,#17324d)]"
       colours={{
-        "--inv-gate": "linear-gradient(#8fd3ee, #e6f7f2)",
-        "--inv-gate-ink": "#17324d",
-        "--inv-button": "#17324d",
-        "--inv-button-ink": "#ffffff",
+        "--inv-gate": "linear-gradient(var(--c8fd3ee,#8fd3ee), var(--ce6f7f2,#e6f7f2))",
+        "--inv-gate-ink": "var(--c17324d,#17324d)",
+        "--inv-button": "var(--c17324d,#17324d)",
+        "--inv-button-ink": "var(--cffffff,#ffffff)",
         "--inv-radius": "1rem",
-        "--env-paper": "#ffd45c",
-        "--env-flap": "#ffc93c",
-        "--env-liner": "#e4502e",
-        "--env-ink": "#17324d",
-        "--env-card": "#ffffff",
-        "--env-card-ink": "#17324d",
+        "--env-paper": "var(--cffd45c,#ffd45c)",
+        "--env-flap": "var(--cffc93c,#ffc93c)",
+        "--env-liner": "var(--ce4502e,#e4502e)",
+        "--env-ink": "var(--c17324d,#17324d)",
+        "--env-card": "var(--cffffff,#ffffff)",
+        "--env-card-ink": "var(--c17324d,#17324d)",
       }}
       seal={<KiteSeal />}
       card={<span className="flex h-full flex-col items-center gap-1 pt-3 font-display text-2xl leading-tight"><KiteMark className="h-12" />{data.names.join(" & ")}</span>}
     >
-      <header className="overflow-hidden bg-linear-to-b from-[#8fd3ee] to-[#e6f7f2]">
+      <header className="overflow-hidden bg-linear-to-b from-[color:var(--c8fd3ee,#8fd3ee)] to-[color:var(--ce6f7f2,#e6f7f2)]">
         <div className="mx-auto max-w-lg text-center">
           <KiteSky age={data.detail} className="w-full" />
           <div className="relative px-6 pb-4">
@@ -49,10 +49,10 @@ export default function Sarungal({ data, showReply = true, extra }: TemplateProp
       <CoverPhoto data={data} />
 
       <div className="mx-auto max-w-lg px-5">
-        <section className="relative -mt-6 rounded-[1.5rem] border-3 border-[#17324d] bg-white p-6 text-center">
+        <section className="relative -mt-6 rounded-[1.5rem] border-3 border-[color:var(--c17324d,#17324d)] bg-white p-6 text-center">
           <p className="font-display text-2xl leading-tight">{formatDate(data.startsAt, data.language, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           <p className="mt-1 text-lg">{formatTime(data.startsAt.slice(11, 16), data.language)}</p>
-          <Countdown startsAt={data.startsAt} labels={labels} className="mt-5 gap-2" cellClassName="rounded-xl bg-[#ffe9a8] py-2" />
+          <Countdown startsAt={data.startsAt} labels={labels} className="mt-5 gap-2" cellClassName="rounded-xl bg-[color:var(--cffe9a8,#ffe9a8)] py-2" />
         </section>
 
         {data.programme.length > 0 && (
@@ -61,10 +61,10 @@ export default function Sarungal({ data, showReply = true, extra }: TemplateProp
             {/* The kite string joins the programme. */}
             <ol className="mt-6">
               {data.programme.map((item, i) => (
-                <li key={item.time + item.title} className="relative grid grid-cols-[3rem_1fr] items-center gap-4 pb-7 before:absolute before:top-4 before:bottom-0 before:left-6 before:border-l-2 before:border-dashed before:border-[#17324d]/50 last:pb-0 last:before:hidden">
+                <li key={item.time + item.title} className="relative grid grid-cols-[3rem_1fr] items-center gap-4 pb-7 before:absolute before:top-4 before:bottom-0 before:left-6 before:border-l-2 before:border-dashed before:border-[color:var(--c17324d,#17324d)]/50 last:pb-0 last:before:hidden">
                   <KiteMark colours={MARKS[i % 3]} className="relative w-12" />
                   <div>
-                    <p className="font-semibold text-[#a8331a]">{formatTime(item.time, data.language)}</p>
+                    <p className="font-semibold text-[color:var(--ca8331a,#a8331a)]">{formatTime(item.time, data.language)}</p>
                     <p className="font-display text-2xl leading-tight">{item.title}</p>
                   </div>
                 </li>
@@ -73,7 +73,7 @@ export default function Sarungal({ data, showReply = true, extra }: TemplateProp
           </section>
         )}
 
-        <section className="mb-12 rounded-[1.5rem] bg-[#d8f1e4] p-6">
+        <section className="mb-12 rounded-[1.5rem] bg-[color:var(--cd8f1e4,#d8f1e4)] p-6">
           <h2 className="text-4xl">{labels.venue}</h2>
           <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>

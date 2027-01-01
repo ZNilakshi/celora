@@ -1,3 +1,5 @@
+import type { Cloth } from "@/lib/clothes";
+
 export type EventType = "wedding" | "homecoming" | "birthday" | "corporate" | "baby-shower";
 export type Language = "en" | "si" | "ta";
 export type ReplyAnswer = "accept" | "maybe" | "decline";
@@ -37,6 +39,10 @@ export type InvitationData = {
   story?: string;
   /** Colours to wear, such as "#dcead6". */
   dressColours?: string[];
+  /** Clothes to wear, shown on hangers. */
+  clothes?: Cloth[];
+  /** The colours the host chose, for the variables of the design. */
+  colours?: Record<string, string>;
   contacts?: { name: string; phone: string }[];
   /** The last words of the invitation. */
   thanks?: string;

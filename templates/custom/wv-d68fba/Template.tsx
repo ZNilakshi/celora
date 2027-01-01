@@ -15,19 +15,19 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
     <InvitationShell
       data={data}
       extra={extra}
-      className="bg-[#cfe6ee] text-[#143b36]"
+      className="bg-[color:var(--ccfe6ee,#cfe6ee)] text-[color:var(--c143b36,#143b36)]"
       colours={{
-        "--inv-gate": "linear-gradient(#cfe6ee, #a9d2dd)",
-        "--inv-gate-ink": "#143b36",
-        "--inv-button": "#a02a58",
-        "--inv-button-ink": "#ffffff",
+        "--inv-gate": "linear-gradient(var(--ccfe6ee,#cfe6ee), var(--ca9d2dd,#a9d2dd))",
+        "--inv-gate-ink": "var(--c143b36,#143b36)",
+        "--inv-button": "var(--ca02a58,#a02a58)",
+        "--inv-button-ink": "var(--cffffff,#ffffff)",
         "--inv-radius": "1rem",
-        "--env-paper": "#2a7a5c",
-        "--env-flap": "#1f6a4f",
-        "--env-liner": "#f8c834",
-        "--env-ink": "#ffffff",
-        "--env-card": "#ffffff",
-        "--env-card-ink": "#143b36",
+        "--env-paper": "var(--c2a7a5c,#2a7a5c)",
+        "--env-flap": "var(--c1f6a4f,#1f6a4f)",
+        "--env-liner": "var(--cf8c834,#f8c834)",
+        "--env-ink": "var(--cffffff,#ffffff)",
+        "--env-card": "var(--cffffff,#ffffff)",
+        "--env-card-ink": "var(--c143b36,#143b36)",
       }}
       seal={<ChickSeal />}
       card={<span className="flex h-full flex-col items-center gap-1 pt-3 font-display text-xl leading-tight"><EggMark className="w-12" />{data.names.join(" & ")}</span>}
@@ -36,7 +36,7 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
         <NestScene className="mx-auto block w-full max-w-md" />
         <div className="mx-auto max-w-lg px-6 pt-8 pb-12">
           <p className="text-lg">{data.invitationLine}</p>
-          <h1 className="mt-2 text-[clamp(2.6rem,14vw,4.5rem)] leading-[1.05] text-[#a02a58]">
+          <h1 className="mt-2 text-[clamp(2.6rem,14vw,4.5rem)] leading-[1.05] text-[color:var(--ca02a58,#a02a58)]">
             {data.names.map((name, i) => <span key={i} className="block">{i > 0 && "& "}{name}</span>)}
           </h1>
           <p className="mx-auto mt-5 max-w-[26ch] text-balance font-display text-2xl leading-snug">{data.message}</p>
@@ -44,7 +44,7 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
       </header>
       <CoverPhoto data={data} />
 
-      <section className="bg-[#f8c834] px-6 py-10">
+      <section className="bg-[color:var(--cf8c834,#f8c834)] px-6 py-10">
         <div className="mx-auto max-w-lg">
           <p className="font-display text-[2rem] leading-tight">{formatDate(data.startsAt, data.language, { weekday: "long", day: "numeric", month: "long" })}</p>
           <p className="mt-2 text-lg font-semibold">{formatTime(data.startsAt.slice(11, 16), data.language)}, {data.venue.name}</p>
@@ -84,7 +84,7 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
         </div></div>
       </div>
 
-      <div className="bg-[#cfe6ee] px-6 pt-10 pb-28">
+      <div className="bg-[color:var(--ccfe6ee,#cfe6ee)] px-6 pt-10 pb-28">
         <div className="mx-auto max-w-lg">
           <BirdPair className="mx-auto w-60" />
           <StoryAndPhotos data={data} heading="text-3xl" />

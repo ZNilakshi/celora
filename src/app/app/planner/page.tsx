@@ -46,7 +46,7 @@ async function Planner({ searchParams }: { searchParams: AreaSearch }) {
   const tasks = await listTasks(space.event);
   const { date, eventType } = space.event.draft;
   return (
-    <div className="grid max-w-3xl grid-cols-1 gap-6">
+    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6">
       <AreaHeader title="Checklist" area="planner" space={space} help={`Dates are counted back from the ${eventType}. If you change its date, they move too.`} />
       <Checklist key={space.event.id} eventId={space.event.id} groups={groupTasks(tasks, date, eventType)} total={tasks.length} done={tasks.filter((task) => task.done).length} />
     </div>

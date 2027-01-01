@@ -8,7 +8,7 @@ import { pageUser } from "@/server/session";
 async function Account() {
   const user = await pageUser();
   return (
-    <div className="grid max-w-lg gap-6">
+    <div className="mx-auto grid max-w-lg gap-6">
       <h1 className="text-4xl">Account</h1>
       <Card>
         <dl className="grid gap-4">

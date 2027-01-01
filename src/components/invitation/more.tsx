@@ -1,3 +1,4 @@
+import { ClothesRail } from "@/components/invitation/clothes";
 import { calendarEvent, calendarFileUrl, googleCalendarUrl } from "@/lib/calendar";
 import { EVENT_KINDS } from "@/lib/event-types";
 import { cleanPhone } from "@/lib/guests";
@@ -28,16 +29,23 @@ export function AddToCalendar({ data, className = "" }: Props) {
   );
 }
 
+/** What to wear: the clothes on a rail, then the colours. */
 export function DressColours({ data, className = "" }: Props) {
   const labels = LABELS[data.language];
-  return data.dressColours?.length ? (
+  const colours = data.dressColours ?? [], clothes = data.clothes ?? [];
+  if (!colours.length && !clothes.length) return null;
+  return (
     <div className={`mt-4 ${className}`}>
-      <p>{data.dressCode ? labels.colours : `${labels.dressCode}: ${labels.colours}`}</p>
-      <ul className="mt-3 flex flex-wrap gap-3 in-[.text-center]:justify-center">
-        {data.dressColours.map((colour, i) => <li key={i} style={{ backgroundColor: colour }} className="size-12 rounded-full ring-1 ring-current/30"><span className="sr-only">{colour}</span></li>)}
-      </ul>
+      {!data.dressCode && <p>{labels.dressCode}</p>}
+      {clothes.length > 0 && <ClothesRail clothes={clothes} colours={colours} language={data.language} />}
+      {colours.length > 0 && <>
+        <p className={clothes.length || !data.dressCode ? "mt-5" : ""}>{labels.colours}</p>
+        <ul className="mt-3 flex flex-wrap gap-3 in-[.text-center]:justify-center">
+          {colours.map((colour, i) => <li key={i} style={{ backgroundColor: colour }} className="size-12 rounded-full ring-1 ring-current/30"><span className="sr-only">{colour}</span></li>)}
+        </ul>
+      </>}
     </div>
-  ) : null;
+  );
 }
 
 /** The first photo is wide, then pairs. A photo without a partner is wide again, and videos always are. */

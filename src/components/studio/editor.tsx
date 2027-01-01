@@ -1,13 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { PlaceTop } from "@/components/account/places";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextArea, TextField } from "@/components/ui/field";
 import { CloseIcon } from "@/components/ui/icons";
-import { DressColoursField, Music, PhotosAndStory, RepliesAndThanks } from "@/components/studio/extras";
+import { VenueFields } from "@/components/ui/venue-fields";
+import { DesignChoice, type DesignOption } from "@/components/studio/design-choice";
+import { Music, PhotosAndStory, RepliesAndThanks } from "@/components/studio/extras";
+import { Colours, DressCode } from "@/components/studio/looks";
 import { Section } from "@/components/studio/section";
 import { ScreenFrame, type Screen } from "@/components/studio/screen-frame";
 import { templates } from "@/generated/templates";
@@ -26,9 +29,9 @@ const SCREENS = [{ value: "phone", label: "Phone" }, { value: "computer", label:
 
 type SaveState = "saved" | "saving" | "failed";
 
-export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Their custom design, once approved. */ ownDesign?: { value: string; label: string }; /** Shown above the pay button until the invitation is paid. */ planCard?: ReactNode; eventId: string; initial: Draft; note: string }) {
+export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Their custom design, once approved. */ ownDesign?: DesignOption; /** Shown above the pay button until the invitation is paid. */ planCard?: ReactNode; eventId: string; initial: Draft; note: string }) {
   const kind = EVENT_KINDS[initial.eventType];
-  const designs = [...(ownDesign ? [ownDesign] : []), ...templates.filter((t) => t.category === kind.group).map((t) => ({ value: t.id, label: t.name }))];
+  const designs = [...(ownDesign ? [ownDesign] : []), ...templates.filter((t) => t.category === kind.group).map(({ id, name, thumbnail }) => ({ id, name, thumbnail }))];
   const [draft, setDraft] = useState(initial);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [screen, setScreen] = useState<Screen>("phone");
@@ -112,31 +115,32 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
 
   return (
     <div>
-      <header className="sticky top-0 z-20 bg-violet text-ivory">
-        <div className="page-width flex min-h-16 items-center justify-between gap-3">
-          <Link href="/app" className="flex min-h-11 items-center font-display text-xl">Back to home</Link>
-          <Button variant="light" className="lg:hidden" onClick={() => setView(view === "edit" ? "preview" : "edit")}>
-            {view === "edit" ? "Preview" : "Edit"}
-          </Button>
+      {/* On phones and tablets you see one at a time. */}
+      <div role="group" aria-label="Show" className="sticky top-0 z-20 bg-(--cream)/90 px-5 py-2 backdrop-blur lg:hidden">
+        <div className="mx-auto grid max-w-sm grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
+          {(["edit", "preview"] as const).map((each) => (
+            <button key={each} type="button" aria-pressed={view === each} onClick={() => setView(each)} className="min-h-11 rounded-full font-semibold text-ink-soft aria-pressed:bg-(--button) aria-pressed:text-(--button-ink)">{each === "edit" ? "Edit" : "Preview"}</button>
+          ))}
         </div>
-      </header>
+      </div>
       <main className={`page-width grid grid-cols-1 gap-10 lg:py-10 ${screen === "phone" ? "lg:grid-cols-[minmax(0,1fr)_23rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"}`}>
         <div className={`gap-6 py-6 lg:grid lg:py-0 ${view === "edit" ? "grid" : "hidden"}`}>
-          <div>
-            <h1 className="text-4xl">Your invitation</h1>
-            <p className="mt-2 text-ink-soft" role="status">
+          <PlaceTop tone="white" title="Your invitation">
+            <p role="status">
               {saveState === "saving" && "Saving…"}
               {saveState === "saved" && `Saved. ${note}`}
               {saveState === "failed" && <span className="text-danger">Not saved. {problem}</span>}
             </p>
             {saveState === "failed" && <Button variant="secondary" className="mt-3" onClick={save}>Try saving again</Button>}
-          </div>
+          </PlaceTop>
 
-          <Section title="Design" summary={designs.find((d) => d.value === draft.templateId)?.label}>
-            <ChipGroup label="Design" options={designs} value={draft.templateId} onChange={(templateId) => change({ templateId })} />
+          <Section title="Design" summary={designs.find((d) => d.id === draft.templateId)?.name}>
+            <DesignChoice eventId={eventId} designs={designs} value={draft.templateId} save={save} onChange={(templateId) => change({ templateId })} />
             <ChipGroup label="Language of headings and buttons" options={LANGUAGES} value={draft.language} onChange={(language) => change({ language })} />
             <p className="text-ink-soft">Language changes the headings, buttons and dates. Your own words stay as you type them.</p>
           </Section>
+
+          <Colours draft={draft} change={change} />
 
           <Section title="Names and words" summary={draft.names.filter(Boolean).join(" & ")}>
             <TextField label={kind.first.label} maxLength={40} value={draft.names[0]} onChange={(e) => change({ names: [e.target.value, draft.names[1]] })} />
@@ -151,11 +155,9 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             <TextField type="date" label="Date" defaultValue={draft.date} onChange={(e) => isDate(e.target.value) && change({ date: e.target.value })} />
             <TextField type="time" label="Start time" defaultValue={draft.time} onChange={(e) => isTime(e.target.value) && change({ time: e.target.value })} />
             <TextField type="date" label="Reply by" defaultValue={draft.replyBy} onChange={(e) => isDate(e.target.value) && change({ replyBy: e.target.value })} error={lateReply} />
-            <TextField label="Venue" maxLength={80} value={draft.venueName} onChange={(e) => change({ venueName: e.target.value })} />
-            <TextField label="Town or address" maxLength={120} value={draft.venueAddress} onChange={(e) => change({ venueAddress: e.target.value })} />
-            <TextField label="Dress code (optional)" maxLength={100} value={draft.dressCode} onChange={(e) => change({ dressCode: e.target.value })} />
-            <DressColoursField draft={draft} change={change} />
+            <VenueFields addressLabel="Town or address" name={draft.venueName} address={draft.venueAddress} onChange={change} />
           </Section>
+          <DressCode draft={draft} change={change} />
 
           <Section title="Programme" summary={draft.programme.length === 1 ? "1 item" : `${draft.programme.length} items`}>
             <ul className="grid gap-5">
@@ -184,7 +186,7 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
           <Button onClick={finish}>Pay and publish</Button>
         </div>
 
-        <div className={`-mx-5 h-[calc(100dvh-4rem)] flex-col md:mx-0 md:pb-4 lg:sticky lg:top-20 lg:flex lg:h-[min(calc(100dvh-8rem),50rem)] lg:pb-0 ${view === "preview" ? "flex" : "hidden"}`}>
+        <div className={`-mx-5 h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] flex-col md:mx-0 md:h-[calc(100dvh-4.5rem)] md:pb-4 lg:sticky lg:top-6 lg:flex lg:h-[min(calc(100dvh-3rem),50rem)] lg:pb-0 ${view === "preview" ? "flex" : "hidden"}`}>
           <ChipGroup label="See it on" options={SCREENS} value={screen} onChange={setScreen} className="justify-center py-2.5 lg:pt-0" />
           <ScreenFrame screen={screen}><iframe ref={frame} title="Live preview" src="/studio/preview" className="size-full border-0 bg-white" /></ScreenFrame>
         </div>

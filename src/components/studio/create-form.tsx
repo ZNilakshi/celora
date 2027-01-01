@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextField } from "@/components/ui/field";
 import { ErrorText, useAction } from "@/components/ui/submit";
+import { VenueFields } from "@/components/ui/venue-fields";
 import { callApi } from "@/lib/api-client";
 import { createDraft, isDate, isTime } from "@/lib/draft";
 import { EVENT_KINDS, isCoupleEvent } from "@/lib/event-types";
@@ -103,8 +104,7 @@ export function CreateForm({ templateId, category, homecoming = false, planId, s
           <>
             <TextField type="date" label="Date" {...field("date")} />
             <TextField type="time" label="Start time" {...field("time")} />
-            <TextField label="Venue" maxLength={80} autoComplete="off" {...field("venueName")} />
-            <TextField label="Town or address (optional)" maxLength={120} autoComplete="off" {...field("venueAddress")} />
+            <VenueFields name={values.venueName} address={values.venueAddress} error={errors.venueName} onChange={(changes) => setValues({ ...values, ...changes })} />
           </>
         )}
         {step === 3 && (

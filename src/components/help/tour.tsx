@@ -23,7 +23,7 @@ export function Tour() {
     callApi("/api/account/tour", "POST").catch(() => {}).finally(() => { router.push("/app"); router.refresh(); });
   };
   return (
-    <aside aria-label="Tour" className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md gap-3 border-2 border-indigo bg-paper p-5 shadow-2xl md:right-8 md:bottom-8 md:left-auto print:hidden">
+    <aside aria-label="Tour" className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md gap-3 border-2 border-indigo bg-paper p-5 shadow-2xl md:right-8 md:bottom-8 md:left-auto print:hidden">
       <p className="text-ink-soft">{step} of {TOUR.length}</p>
       <h2 ref={heading} tabIndex={-1} className="text-2xl outline-none">{stop.title}</h2>
       <p>{stop.text}</p>

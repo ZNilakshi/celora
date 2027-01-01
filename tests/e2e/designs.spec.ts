@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { button, changePlan, expectFitsPhone, field, newAdmin, signUp, slip } from "./helpers";
+import { button, changePlan, expectFitsPhone, field, newAdmin, signUp, slip, openParts } from "./helpers";
 
 const run = Date.now().toString(36);
 const phone = { viewport: { width: 360, height: 740 }, hasTouch: true };
@@ -96,7 +96,10 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await expect(page.getByText("You approved this design. It is now on your invitation.").filter({ visible: true })).toBeVisible();
   await expect(button(page, "Send message")).toBeVisible();
   await page.goto(`/app/studio/${id}`);
+  await openParts(page);
+  await button(page, "Change design").click();
   await expect(button(page, "Your own design")).toHaveAttribute("aria-pressed", "true");
+  await button(page, "Close").click();
   await expect(page.frameLocator("iframe[title='Live preview']").getByText("Loading your preview…")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

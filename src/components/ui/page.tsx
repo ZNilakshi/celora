@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 /** A dashboard page that shows its frame at once and its content when the data is ready. */
 export function DataPage({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <main className={`dashboard page-width py-8 md:py-12 ${className}`}>
+    <main className={`dashboard page-width relative isolate py-6 md:py-10 ${className}`}>
       <Suspense fallback={<div role="status" className="grid gap-4"><span className="sr-only">Loading…</span><div className="h-10 w-2/3 rounded-2xl bg-line/60" /><div className="h-48 rounded-3xl bg-line/40" /></div>}>{children}</Suspense>
     </main>
   );

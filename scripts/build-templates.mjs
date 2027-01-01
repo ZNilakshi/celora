@@ -113,6 +113,24 @@ export function renderLoaders(templates) {
   return lines.join("\n");
 }
 
+/** Every colour a design uses, so that a host can choose others (src/lib/colour-theme.ts). In a design each one is written as var(--cdcead6,#dcead6). */
+export async function readColours(dir) {
+  const found = new Set();
+  for (const file of (await readdir(dir)).filter((name) => name.endsWith(".tsx")).sort()) {
+    for (const [, hex] of (await readFile(path.join(dir, file), "utf8")).matchAll(/var\(--c([0-9a-f]{6}),/g)) found.add(`#${hex}`);
+  }
+  const config = await readFile(path.join(dir, "config.ts"), "utf8");
+  const colour = (name) => config.match(new RegExp(`${name}: "(#[0-9a-fA-F]{6})"`))?.[1].toLowerCase();
+  return { background: colour("background"), ink: colour("ink"), accent: colour("accent"), main: colour("themeMain"), second: colour("themeAccent"), colours: [...found].sort() };
+}
+
+export function renderColours(templates) {
+  const lines = ["// Written by scripts/build-templates.mjs. Do not edit.", "export const templateColours: Record<string, { background: string; ink: string; accent: string; main?: string; second?: string; colours: string[] }> = {"];
+  for (const t of templates) lines.push(`  "${t.category}/${t.slug}": ${JSON.stringify(t.colours)},`);
+  lines.push("};", "");
+  return lines.join("\n");
+}
+
 export async function buildTemplates(root) {
   const templatesDir = path.join(root, "templates");
   const templates = await scanTemplates(templatesDir);
@@ -124,6 +142,7 @@ export async function buildTemplates(root) {
   await mkdir(thumbnails, { recursive: true });
   await mkdir(generated, { recursive: true });
   for (const t of all) {
+    t.colours = await readColours(path.join(templatesDir, t.category, t.slug));
     const picture = await readFile(path.join(templatesDir, t.category, t.slug, "thumbnail.jpg"));
     // A changed picture gets a new name, so no browser keeps showing the old one.
     t.picture = `${t.category}-${t.slug}-${createHash("sha256").update(picture).digest("hex").slice(0, 8)}.jpg`;
@@ -139,6 +158,7 @@ export async function buildTemplates(root) {
   await writeFile(path.join(generated, "templates.ts"), renderRegistry(templates));
   await writeFile(path.join(generated, "template-components.ts"), renderComponents(all));
   await writeFile(path.join(generated, "template-loaders.ts"), renderLoaders(all));
+  await writeFile(path.join(generated, "template-colours.ts"), renderColours(all));
   await writeFile(path.join(generated, "custom-templates.ts"), renderCustom(custom));
   const photoWebsites = await scanPhotoWebsites(templatesDir);
   await writeFile(path.join(generated, "photo-sites.ts"), renderPhotoSites(photoWebsites));

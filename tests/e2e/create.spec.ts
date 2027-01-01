@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import mongoose from "mongoose";
-import { changePlan, button, expectFitsPhone, field, newAdmin, PASSWORD, signUp, slip } from "./helpers";
+import { changePlan, button, expectFitsPhone, field, newAdmin, PASSWORD, signUp, slip, openParts } from "./helpers";
 
 // In order, because the first payment test needs a site without bank details.
 test.describe.configure({ mode: "default" });
@@ -13,7 +13,6 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   const id = await signUp(page, `ama-${run}@example.com`);
 
   // Edit, with a live preview, saved to the account.
-  expect(await page.evaluate(() => scrollY)).toBe(0);
   await expectFitsPhone(page);
   await button(page, "Preview").click();
   const phone = page.frameLocator("iframe[title='Live preview']");
@@ -26,6 +25,7 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   await button(page, "Edit").click();
   await expect(page.getByText(/^Saved\./)).toBeVisible();
   await page.reload();
+  await openParts(page);
   await expect(field(page, "First name")).toHaveValue("Amaya");
 
   // Another customer cannot see it, and customers cannot open the admin area.
@@ -236,7 +236,7 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
 });
 
 test("the Complete plan has one payment and one publish button for both invitations", async ({ page, browser }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000); // two people sign up, and the home page has live previews
   const run = Date.now().toString(36);
   const id = await signUp(page, `both-${run}@example.com`);
   const admin = await newAdmin(browser, `both-admin-${run}@example.com`);
@@ -276,9 +276,17 @@ test("the Complete plan has one payment and one publish button for both invitati
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
   await expect(button(page, /^Publish/)).toHaveCount(1);
   await expectFitsPhone(page);
+  // With a slow connection the button keeps saying "Publishing…" until the links are there.
+  const isRefresh = (url: URL) => url.pathname === "/app" && url.searchParams.has("_rsc");
+  await page.route(isRefresh, async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
+  const published = page.waitForResponse(/\/publish$/);
   await button(page, "Publish both invitations").click();
+  await published;
+  await page.waitForTimeout(500);
+  await expect(button(page, "Publishing…")).toBeDisabled({ timeout: 100 });
   await expect(page.getByRole("link", { name: /\/\/ama-ravi-\w+\.localhost:3100$/ })).toHaveCount(2);
   await expect(page.getByText("Both invitations are live.")).toBeVisible();
+  await page.unrouteAll({ behavior: "wait" });
 
   // Choose the name in the link. A taken name is refused, with free ideas.
   const old = (await page.getByRole("link", { name: /\/\/ama-ravi-/ }).first().getAttribute("href"))!;

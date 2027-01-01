@@ -24,7 +24,7 @@ export function InvitationShell({ data, colours, seal, card, backdrop, className
 }) {
   const labels = LABELS[data.language];
   return (
-    <div lang={data.language} style={colours as CSSProperties} className={`min-h-dvh overflow-x-clip wrap-break-word ${className}`}>
+    <div lang={data.language} style={{ ...data.colours, ...colours } as CSSProperties} className={`min-h-dvh overflow-x-clip wrap-break-word ${className}`}>
       <EnvelopeGate guestName={data.guest.name} forLabel={labels.for} openLabel={labels.open} seal={seal} card={card} backdrop={backdrop}>
         <main>{children}{extra}<Closing data={data} /></main>
         {data.music && <MusicButton key={data.music.src} src={data.music.src} playLabel={labels.playMusic} muteLabel={labels.muteMusic} />}

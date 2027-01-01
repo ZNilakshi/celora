@@ -88,6 +88,24 @@
     font-family: var(--face-text), var(--font-sinhala), var(--font-tamil), sans-serif;
     font-size: 1rem;
   }
+  /* The main button, and the chosen place in a menu. */
+  :root,
+  .site-type {
+    --button: var(--color-violet);
+    --button-hover: var(--color-violet-deep);
+    --button-ink: var(--color-ivory);
+  }
+  /* The dashboard is white and yellow, with warm dark words and no green. Yellow marks the main button and where you are. */
+  .site-type.dash {
+    --color-violet: #40392a;
+    --color-violet-deep: #2b261b;
+    --color-ink: #2b2820;
+    --color-ink-soft: #625c4d;
+    background: linear-gradient(180deg, #fbeeb6 0, var(--color-ivory) 30rem);
+    --button: var(--sun);
+    --button-hover: #e8bc35;
+    --button-ink: var(--color-violet-deep);
+  }
   .site-type :is(h1, h2, h3, h4, .font-display) {
     font-family: var(--face-display), var(--font-sinhala), var(--font-tamil), serif;
     font-weight: 330;

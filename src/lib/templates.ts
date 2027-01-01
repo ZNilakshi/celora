@@ -19,7 +19,7 @@ export type TemplateConfig = {
   name: string;
   theme: TemplateTheme;
   description: string;
-  colours: { background: string; ink: string; accent: string };
+  colours: { background: string; ink: string; accent: string; /** For colour themes, when the largest part is not the background: what takes the first and the second colour. */ themeMain?: string; themeAccent?: string };
 };
 
 /** A design made for one customer. Its config.ts also says which kind of event it is for. */

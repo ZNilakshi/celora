@@ -27,7 +27,7 @@ export const QUESTIONS = [
 
 /** Pages of the tour. Each address stays on its page, so the tour never gets lost. */
 export const TOUR = [
-  { href: "/app", title: "This is Home", text: "The green box always shows the one thing to do next. Each invitation has its own box below it." },
+  { href: "/app", title: "This is Home", text: "“What to do next” always shows the one thing to do now. Each invitation has its own box below it." },
   { href: "/app", title: "Studio", text: "In Studio you change names, words, date and venue, and see the invitation as your guests will." },
   { href: "/app/guests", title: "Guests", text: "Add guests here. After you publish, each one gets a private link to send on WhatsApp." },
   { href: "/app/guests/replies", title: "Replies", text: "See who is coming. You can also record replies people give you by phone." },
