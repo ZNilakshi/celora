@@ -44,7 +44,7 @@ export function Story() {
   }, []);
 
   return (
-    <section ref={root} className="story">
+    <section ref={root} className="story under-bar">
       <div className="story-stage">
         <div aria-hidden="true" className="story-picture">
           <Clips files={CLIPS} moving={moving} shown={shown} onShow={setShown} />
@@ -60,7 +60,7 @@ export function Story() {
                     <span className="poster-word story-word text-(--sun) md:text-violet-deep" style={{ "--letters": word.length } as CSSProperties}>{word}</span>{" "}
                     <span className="story-line mt-3 block font-display leading-tight tracking-tight md:mt-6">{line}</span>
                   </Title>
-                  <p className="mt-2 max-w-[34ch] text-lg md:mt-5 md:text-2xl">{text}</p>
+                  <p className="mt-2 max-w-[34ch] text-lg md:mt-5 md:max-w-[min(34ch,var(--room))] md:text-2xl">{text}</p>
                 </div>
               );
             })}

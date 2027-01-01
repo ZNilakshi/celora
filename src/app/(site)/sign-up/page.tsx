@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Create your invitation" };
 
 async function Create({ searchParams }: Pick<PageProps<"/sign-up">, "searchParams">) {
   const { template: templateId, plan: planId, event } = await searchParams;
-  const plan = PLANS.find((item) => item.id === planId);
+  const plan = PLANS.find((item) => item.id === planId && !item.retired);
   const template = templates.find((t) => t.id === templateId) ?? templates.find((t) => t.category === (plan?.group ?? "wedding"))!;
   const user = await currentUser();
   return (

@@ -61,8 +61,8 @@ test("from idea to approved design", async () => {
   expect([(await myDesign(ama, event.id)).design.stage, await designsToDo()]).toEqual(["approved", 1]);
 });
 
-test.each(["wedding-signature-custom", "wedding-signature-luxe"])("%s has one project for the wedding and one for the homecoming", async (planId) => {
-  const event = await createEvent(ama, draft, planId);
+test("Signature Custom has one project for the wedding and one for the homecoming", async () => {
+  const event = await createEvent(ama, draft, "wedding-signature-custom");
   expect(await adminDesigns(admin)).toMatchObject([{ project: 1, missing: "homecoming" }]);
   expect((await adminDesign(admin, event.id)).projects.map((p) => Boolean(p.id))).toEqual([true, false]);
   await addSecond(ama, event.id, { date: "2028-03-12", time: "18:00", venueName: "Home", venueAddress: "" });

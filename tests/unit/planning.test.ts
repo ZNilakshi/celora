@@ -378,9 +378,9 @@ test("help messages are read by admins only", async () => {
 });
 
 test("a design idea needs a Signature plan, a phone number and some words, but no account", async () => {
-  const input = { planId: "wedding-signature-luxe", name: "Nadee", phone: "077 123 4567", idea: "Blue lotus" };
+  const input = { planId: "wedding-signature-custom", name: "Nadee", phone: "077 123 4567", idea: "Blue lotus" };
   for (const wrong of [{ planId: "wedding-complete" }, { planId: "birthday-essential" }, { phone: "" }, { idea: " " }, { name: "" }]) expect(designRequestSchema.safeParse({ ...input, ...wrong }).success).toBe(false);
   await sendDesignRequest(null, designRequestSchema.parse(input));
   const admin = { role: "admin" } as typeof ama;
-  expect((await adminSupport(admin)).find((message) => message.text === "Blue lotus")).toMatchObject({ topic: "Signature Luxe design idea", name: "Nadee", phone: "94771234567", email: "", handled: false });
+  expect((await adminSupport(admin)).find((message) => message.text === "Blue lotus")).toMatchObject({ topic: "Signature Custom design idea", name: "Nadee", phone: "94771234567", email: "", handled: false });
 });

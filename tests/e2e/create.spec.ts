@@ -74,8 +74,7 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   await expect(page.locator("output")).toHaveText("Rs. 20,000");
   await expect(page.getByRole("heading", { name: "Your homecoming" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Essential" })).toHaveCount(0);
-  await expect(page.getByText("Signature Luxe")).toHaveCount(0);
-  for (const [plan, total] of [["Signature Luxe", "100,000"], ["Complete", "10,000"], ["Essential", "5,000"]]) {
+  for (const [plan, total] of [["Complete", "10,000"], ["Essential", "5,000"]]) {
     await changePlan(page, plan);
     await expect(page.locator("output")).toHaveText(`Rs. ${total}`);
   }
@@ -201,8 +200,7 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await expect(websites.getByText("Araliya")).toHaveCount(0);
   await expectFitsPhone(page);
   await page.screenshot({ path: "screenshots/phone-custom-space.jpg", type: "jpeg", fullPage: true });
-  // Signature Luxe: a different design, and its own project, for each.
-  await changePlan(page, "Signature Luxe");
+  // A different design, and its own project, for each.
   await expect(page.getByRole("region", { name: "Your wedding design" }).getByRole("button", { name: "Tell us your idea" })).toBeVisible();
   const homecoming = page.getByRole("region", { name: "Your homecoming design" });
   await homecoming.getByRole("button", { name: "Tell us your idea" }).click();

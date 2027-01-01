@@ -1,59 +1,84 @@
 "use client";
 
 import { useState } from "react";
+import { Laptop, Phone } from "@/components/site/design-card";
 import { DesignRequestSheet } from "@/components/site/design-request";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { Rail, RAIL_CARD } from "@/components/ui/rail";
 import { formatLkr, GUEST_GALLERY_PRICE, PLAN_GROUP_LABELS, PLAN_GROUPS, plansFor, PRICES_PROVISIONAL, type Plan, type PlanGroup } from "@/config/plans";
+import type { TemplateEntry } from "@/lib/templates";
 
 const OPTIONS = PLAN_GROUPS.map((value) => ({ value, label: PLAN_GROUP_LABELS[value] }));
 
-function rows(plan: Plan): [string, string][] {
-  return [
-    ["Best for", plan.bestFor],
-    ["You get", plan.whatYouGet],
-    ["Design", plan.design],
-    ["Guest gallery", plan.guestGallery === "included" ? "Free" : plan.guestGallery === "addon" ? `Add ${formatLkr(GUEST_GALLERY_PRICE)}` : undefined],
-  ].filter((row): row is [string, string] => Boolean(row[1]));
+/** An invitation that is not drawn yet: the customer's own design. */
+function Sketch({ className }: { className: string }) {
+  return (
+    <span className={`@container absolute block ${className}`}>
+      <span className="flex aspect-9/19 w-full flex-col items-center rounded-[13cqw] border-2 border-dashed border-violet-deep/45 bg-white px-[12cqw] pt-[22cqw] text-violet-deep">
+        <svg viewBox="0 0 24 24" className="w-[26cqw] fill-none stroke-current stroke-[1.2]"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19 4 20zM14.500 6l3.500 3.500" /></svg>
+        <span className="mt-[9cqw] font-display text-[17cqw] leading-none">Your idea</span>
+        <span className="mt-[12cqw] h-px w-full bg-violet-deep/30" />
+        <span className="mt-[9cqw] h-px w-3/4 bg-violet-deep/30" />
+        <span className="mt-[9cqw] h-px w-1/2 bg-violet-deep/30" />
+      </span>
+    </span>
+  );
 }
 
-export function PlanPicker() {
+/** What the customer gets, as a picture: one website or two, ready-made or their own. */
+function Picture({ plan, designs: [first, second] }: { plan: Plan; designs: TemplateEntry[] }) {
+  const left = "top-[24%] left-[9%] w-[39%]", right = "top-[11%] right-[9%] w-[39%]", middle = "top-[13%] left-1/2 w-[43%] -translate-x-1/2";
+  if (plan.customDesign) return plan.invitations === 2 ? <><Sketch className={left} /><Sketch className={right} /></> : <Sketch className={middle} />;
+  if (plan.group === "corporate") return <><Laptop design={first} className="top-[15%] left-[9%] w-[76%]" /><Phone design={first} className="top-[36%] right-[7%] w-[25%]" /></>;
+  return plan.invitations === 2 ? <><Phone design={first} className={left} /><Phone design={second} className={right} /></> : <Phone design={first} className={middle} />;
+}
+
+const Mark = ({ add }: { add: boolean }) => <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-5 shrink-0 fill-none stroke-current stroke-[1.8]"><path d={add ? "M12 5.500v13M5.500 12h13" : "M5 12.500l4.500 4.500L19 7.500"} /></svg>;
+
+function PlanCardBig({ plan, designs, beside, onIdea }: { plan: Plan; designs: TemplateEntry[]; /** On computers the picture stands beside the words. */ beside: boolean; onIdea: () => void }) {
+  const dark = Boolean(plan.popular);
+  const button = `w-full px-3 ${dark ? "border border-ivory" : ""}`;
+  return (
+    <li className={`${RAIL_CARD} flex flex-col overflow-hidden rounded-lg sm:w-auto sm:max-w-none ${beside ? "lg:flex-row" : ""} ${dark ? "bg-violet-deep text-ivory" : "bg-[#fdfdfc] text-violet-deep"}`}>
+      <div aria-hidden="true" className={`relative aspect-3/2 shrink-0 overflow-hidden md:aspect-5/4 ${beside ? "lg:aspect-auto lg:w-[46%]" : ""} ${dark ? "bg-[#45552f]" : "bg-[#eceff0]"}`}>
+        {/* The phones keep their place and size when the card is taller than its picture. */}
+        <span className={beside ? "absolute inset-x-0 top-0 block aspect-3/2 md:aspect-5/4 lg:top-1/2 lg:aspect-4/5 lg:-translate-y-1/2" : "absolute inset-0 block"}><Picture plan={plan} designs={designs} /></span>
+      </div>
+      <div className="flex flex-1 flex-col p-6 lg:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h3 className="text-[1.7rem] leading-tight lg:text-3xl">{plan.name}</h3>
+          {plan.popular && <p className="rounded-full bg-ivory px-3 py-1 text-sm font-semibold text-violet-deep">Most popular</p>}
+        </div>
+        {plan.bestFor && <p className="mt-1 opacity-80">{plan.bestFor}</p>}
+        <p className="mt-4 font-display text-[2.6rem] leading-none whitespace-nowrap lg:text-5xl">{formatLkr(plan.price)}</p>
+        <ul className="mt-5 mb-6 grid flex-1 content-start gap-2.5 border-t border-current/20 pt-5">
+          {[plan.whatYouGet, plan.customDesign ? plan.invitations === 2 && "2 invitation websites" : plan.design, plan.guestGallery === "included" ? "Guest gallery, free" : undefined].map((line) => line && <li key={line} className="flex gap-2.5"><Mark add={false} />{line}</li>)}
+          {plan.guestGallery === "addon" && <li className="flex gap-2.5 opacity-80"><Mark add /><span>Guest gallery, if you want it: <span className="whitespace-nowrap">{formatLkr(GUEST_GALLERY_PRICE)}</span></span></li>}
+          {/* A customized plan starts with a talk about the idea, so it has no "Start free". */}
+          {plan.customDesign && <li className="flex gap-2.5"><Mark add={false} />Tell us your idea, and we will contact you soon</li>}
+        </ul>
+        {plan.customDesign
+          ? <Button variant={dark ? "light" : "secondary"} className={button} aria-label={`Tell us your idea for ${plan.name}`} onClick={onIdea}>Tell us your idea</Button>
+          : <ButtonLink variant={dark ? "light" : "secondary"} href={`/sign-up?plan=${plan.id}`} className={button} aria-label={`Start with ${plan.name}`}>Start free</ButtonLink>}
+      </div>
+    </li>
+  );
+}
+
+export function PlanPicker({ designs }: { /** Two for each kind of event, for the pictures. */ designs: Record<PlanGroup, TemplateEntry[]> }) {
   const [group, setGroup] = useState<PlanGroup>("wedding");
   const [idea, setIdea] = useState<string | null>(null);
   const plans = plansFor(group);
   return (
     <div>
       <ChipGroup label="Event type" options={OPTIONS} value={group} onChange={setGroup} />
-      <div className="h-6" />
-      <Rail key={group} label="Plans" wide={`sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-2 ${plans.length > 2 ? "lg:grid-cols-4" : "max-w-3xl"}`}>
-        {plans.map((plan) => (
-          <li key={plan.id} className={`${RAIL_CARD} flex flex-col border bg-paper p-5 sm:w-auto sm:max-w-none ${plan.popular ? "border-indigo ring-1 ring-indigo" : "border-line"}`}>
-            <h3 className="text-2xl">{plan.name}</h3>
-            <p className="min-h-7 text-ink-soft">{plan.popular && "Most popular"}</p>
-            <p className="mt-2 font-display text-3xl text-violet">{formatLkr(plan.price)}</p>
-            <dl className="mt-4 grid flex-1 content-start gap-3 border-t border-line pt-4">
-              {rows(plan).map(([term, detail]) => (
-                <div key={term}>
-                  <dt className="text-ink-soft">{term}</dt>
-                  <dd className="font-medium">{detail}</dd>
-                </div>
-              ))}
-            </dl>
-            {/* A customized plan starts with a talk about the idea, so it has no "Start free". */}
-            {plan.customDesign ? (
-              <div className="mt-4 grid gap-3 border-t border-line pt-4">
-                <p>This is a customized service. Tell us your idea, and we will contact you soon.</p>
-                <Button className="px-3" aria-label={`Tell us your idea for ${plan.name}`} onClick={() => setIdea(plan.id)}>Tell us your idea</Button>
-              </div>
-            ) : (
-              <ButtonLink href={`/sign-up?plan=${plan.id}`} className="mt-5 px-3" aria-label={`Start with ${plan.name}`}>Start free</ButtonLink>
-            )}
-          </li>
-        ))}
+      <div className="h-6 md:h-8" />
+      <Rail key={group} label="Plans" wide={`sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 lg:gap-6 ${plans.length > 2 ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {plans.map((plan) => <PlanCardBig key={plan.id} plan={plan} designs={designs[group]} beside={plans.length < 3} onIdea={() => setIdea(plan.id)} />)}
       </Rail>
       {idea && <DesignRequestSheet planId={idea} onClose={() => setIdea(null)} />}
-      <p className="mt-5 text-ink-soft">
+      <p className="mt-6 text-ink-soft">
         One payment, with no yearly or renewal fees.
         {PRICES_PROVISIONAL && " Prices are still to be confirmed."}
       </p>

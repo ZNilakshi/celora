@@ -15,7 +15,8 @@ afterEach(() => rm(root, { recursive: true }));
 
 test("the gallery holds every design, with at least three for each kind of event", () => {
   expect(templates.map((t) => t.id)).toEqual([
-    "wedding/araliya", "wedding/nil-manel", "wedding/poruwa-gold", "birthday/monara", "birthday/rae-eliya", "birthday/sarungal",
+    "wedding/araliya", "wedding/beeralu", "wedding/gokkola", "wedding/ivory-minimal", "wedding/midnight", "wedding/muhuda", "wedding/nelum",
+    "wedding/nil-manel", "wedding/poruwa-gold", "wedding/sandakada", "wedding/sudu-tulip", "wedding/tulip-garden", "wedding/tulip-night", "birthday/monara", "birthday/rae-eliya", "birthday/sarungal",
     "corporate/kandukara", "corporate/meridian", "corporate/sandhya", "baby-shower/kedella", "baby-shower/punchi-ali", "baby-shower/sihina",
   ]);
   expect(new Set(templates.map((t) => t.name)).size).toBe(templates.length);

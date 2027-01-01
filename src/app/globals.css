@@ -124,6 +124,10 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* The word on a page of designs (designs/[kind]): as wide as the page, but never very tall for a short word. */
+.kind-word {
+  font-size: min(calc(146vw / var(--letters)), calc(112rem / var(--letters)), 15rem);
+}
 .poster-head {
   overflow-x: visible;
   overflow-y: clip;
@@ -157,9 +161,25 @@
   }
 }
 
-/* The home page uses more of a wide screen, with its header and footer. */
-body:has(.story) {
+/* The home page and the pages of designs use more of a wide screen, with their header and footer. */
+body:has(.story, .designs-page) {
   --page: 90rem;
+}
+
+/* The floating header (header.tsx) takes this much room. Pages with a colour or a picture at the top lie under it. */
+.site-type {
+  --bar: 5rem;
+}
+@media (width >= 48rem) {
+  .site-type {
+    --bar: 5.75rem;
+  }
+}
+.under-bar {
+  margin-top: calc(-1 * var(--bar));
+}
+.designs-page {
+  padding-top: var(--bar);
 }
 
 /* The top of the home page (story.tsx). It stays on the screen for a moment while its picture changes.
@@ -176,7 +196,7 @@ body:has(.story) {
 }
 .story-picture {
   position: absolute;
-  inset: 4rem 0 18rem;
+  inset: 0 0 18rem;
 }
 .story-words {
   position: absolute;
@@ -198,7 +218,7 @@ body:has(.story) {
 }
 .story-stop {
   position: absolute;
-  top: 7.5rem;
+  top: calc(var(--bar) + 0.5rem);
   right: 0.75rem;
 }
 @media (width >= 48rem) {
@@ -209,10 +229,10 @@ body:has(.story) {
     background: var(--sun);
   }
   .story-picture {
-    inset: 7.75rem 0 0 52%;
+    inset: 0 0 0 52%;
   }
   .story-words {
-    inset: 7.75rem auto 0 var(--left);
+    inset: var(--bar) auto 0 var(--left);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -230,7 +250,7 @@ body:has(.story) {
     width: min(19vw, 36svh);
   }
   .story-stop {
-    top: 8.75rem;
+    top: calc(var(--bar) + 1rem);
     right: 1rem;
   }
 }
@@ -319,12 +339,12 @@ body:has(.story) {
 @media (width >= 64rem) {
   /* The names and the picture fill the screen under the header, and stay while the page scrolls: 45svh for each of the six. */
   .tour {
-    --stage: max(28rem, calc(100svh - 7.75rem));
+    --stage: max(28rem, calc(100svh - var(--bar)));
     height: calc(var(--stage) + 6 * 45svh);
   }
   .tour-stage {
     position: sticky;
-    top: 7.75rem;
+    top: var(--bar);
     height: var(--stage);
   }
   .tour-name {

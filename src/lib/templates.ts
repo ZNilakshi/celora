@@ -33,6 +33,8 @@ export type TemplateEntry = TemplateConfig & {
   thumbnail: string;
   /** How it looks on a computer. */
   wide?: string;
+  /** A screen from further down the invitation. */
+  inside?: string;
 };
 
 export type TemplateProps = {

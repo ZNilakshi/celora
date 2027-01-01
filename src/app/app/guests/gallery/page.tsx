@@ -19,7 +19,7 @@ async function GalleryContent({ searchParams }: { searchParams: AreaSearch }) {
       {!open && offersGallery(group) && (
         <Card className="grid justify-items-start gap-4">
           <h2 className="text-2xl">Add the guest gallery</h2>
-          <p>It costs {formatLkr(GUEST_GALLERY_PRICE)}, or is included with the Signature plans. It opens after your payment is approved.</p>
+          <p>It costs {formatLkr(GUEST_GALLERY_PRICE)}, or is included with the Signature Custom plan. It opens after your payment is approved.</p>
           {space.isOwner ? <ButtonLink href={`/app/pay/${space.main.id}`}>See the payment page</ButtonLink> : <p>Ask the owner of this event to add it.</p>}
         </Card>
       )}

@@ -18,13 +18,13 @@ Build progress is in [PROGRESS.md](PROGRESS.md).
 
 ## Plans (prices are to be confirmed)
 
-| Wedding | Essential | Complete (most popular) | Signature Custom | Signature Luxe |
-|---|---|---|---|---|
-| Price (LKR) | 5,000 | 10,000 | 20,000 | 100,000 |
-| Best for | One event | Wedding and homecoming | A design of your own | Couples who want it all handled |
-| What you get | 1 invitation website | 2 invitation websites | Designed for you by our team | Your whole wedding, handled for you |
-| Design | Ready-made template | Ready-made template | Made for you | Made for you |
-| Guest gallery | Add Rs. 2,000 | Add Rs. 2,000 | Free | Free |
+| Wedding | Essential | Complete (most popular) | Signature Custom |
+|---|---|---|---|
+| Price (LKR) | 5,000 | 10,000 | 20,000 |
+| Best for | One event | Wedding and homecoming | A design of your own |
+| What you get | 1 invitation website | 2 invitation websites | Designed for you by our team |
+| Design | Ready-made template | Ready-made template | Made for you |
+| Guest gallery | Add Rs. 2,000 | Add Rs. 2,000 | Free |
 
 | Birthday | Essential | Complete (most popular) |
 |---|---|---|

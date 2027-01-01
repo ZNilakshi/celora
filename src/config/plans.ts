@@ -26,6 +26,8 @@ export type Plan = {
   design?: string;
   /** Our team makes this for each customer, after talking about their idea. */
   customDesign?: true;
+  /** No longer sold. Kept so that it still works for customers who have paid for it. */
+  retired?: true;
   /** "addon" costs GUEST_GALLERY_PRICE; "included" is free; undefined is not decided. */
   guestGallery?: "addon" | "included";
 };
@@ -36,7 +38,7 @@ export const PLANS: readonly Plan[] = [
   { id: "wedding-essential", group: "wedding", name: "Essential", price: 5_000, bestFor: "One event", whatYouGet: "1 invitation website", design: "Ready-made template", guestGallery: "addon" },
   { id: "wedding-complete", group: "wedding", invitations: 2, name: "Complete", price: 10_000, popular: true, bestFor: "Wedding and homecoming", whatYouGet: "2 invitation websites", design: "Ready-made template", guestGallery: "addon" },
   { id: "wedding-signature-custom", group: "wedding", invitations: 2, customDesign: true, name: "Signature Custom", price: 20_000, bestFor: "A design of your own", whatYouGet: "Designed for you by our team", design: "Made for you", guestGallery: "included" },
-  { id: "wedding-signature-luxe", group: "wedding", invitations: 2, customDesign: true, name: "Signature Luxe", price: 100_000, bestFor: "Couples who want it all handled", whatYouGet: "Your whole wedding, handled for you", design: "Made for you", guestGallery: "included" },
+  { id: "wedding-signature-luxe", retired: true, group: "wedding", invitations: 2, customDesign: true, name: "Signature Luxe", price: 100_000, bestFor: "Couples who want it all handled", whatYouGet: "Your whole wedding, handled for you", design: "Made for you", guestGallery: "included" },
   { id: "birthday-essential", group: "birthday", name: "Essential", price: 5_000, bestFor: "One event", whatYouGet: "1 invitation website" },
   { id: "birthday-complete", group: "birthday", customDesign: true, name: "Complete", price: 10_000, popular: true, bestFor: "A big event", whatYouGet: "A customised invitation website" },
   { id: "corporate-basic", group: "corporate", name: "Corporate Basic", price: 15_000, whatYouGet: "Company logo and colours, private guest links, table seating and guest list export" },
@@ -50,8 +52,9 @@ export const ALBUM_PACKAGES = [
   { id: "album-50", photos: 50, price: 35_000 },
 ] as const;
 
+/** The plans on sale for this kind of event. */
 export function plansFor(group: PlanGroup) {
-  return PLANS.filter((plan) => plan.group === group);
+  return PLANS.filter((plan) => plan.group === group && !plan.retired);
 }
 
 export const CUSTOM_DESIGN_PLANS = PLANS.filter((plan) => plan.customDesign);

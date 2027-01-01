@@ -67,7 +67,7 @@ export async function testDb<T>(work: (db: mongoose.Connection) => Promise<T>) {
 
 /** Skips the bank slip, which has its own test. Leaves a paid wedding and homecoming, ready to publish. */
 export async function approvePlan(page: Page, id: string) {
-  await testDb((db) => db.collection("events").updateOne({ _id: new mongoose.Types.ObjectId(id) }, { $set: { status: "paid", planId: "wedding-signature-luxe", paidAmount: 100000, guestGallery: true } }));
+  await testDb((db) => db.collection("events").updateOne({ _id: new mongoose.Types.ObjectId(id) }, { $set: { status: "paid", planId: "wedding-signature-custom", paidAmount: 20000, guestGallery: true } }));
   const status = await page.evaluate(async (url) => (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: "2028-03-12", time: "18:00", venueName: "Family Home", venueAddress: "" }) })).status, `/api/events/${id}/second`);
   expect(status).toBe(200);
 }

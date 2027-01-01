@@ -4,8 +4,8 @@ import { formatTime, timeLeft } from "@/lib/invitation";
 import { whatsappLink } from "@/lib/whatsapp";
 
 test("prices match docs/SPEC.md", () => {
-  expect(Object.fromEntries(PLANS.map((p) => [p.id, p.price]))).toEqual({
-    "wedding-essential": 5000, "wedding-complete": 10000, "wedding-signature-custom": 20000, "wedding-signature-luxe": 100000,
+  expect(Object.fromEntries(PLANS.filter((p) => !p.retired).map((p) => [p.id, p.price]))).toEqual({
+    "wedding-essential": 5000, "wedding-complete": 10000, "wedding-signature-custom": 20000,
     "birthday-essential": 5000, "birthday-complete": 10000,
     "corporate-basic": 15000, "corporate-business": 35000,
     "baby-shower-basic": 3900, "baby-shower-plus": 6900,

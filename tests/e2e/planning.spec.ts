@@ -355,13 +355,13 @@ test("a visitor sends a design idea and the admin sees it", async ({ browser }) 
   await page.goto("/plans");
   // Each plan has one button: a customized plan asks for the idea, the others start at once.
   await expect(page.getByRole("link", { name: /^Start with/ })).toHaveText(["Start free", "Start free"]);
-  await expect(button(page, /^Tell us your idea for/)).toHaveCount(2);
+  await expect(button(page, /^Tell us your idea for/)).toHaveCount(1);
   await button(page, "Birthday").click();
   await expect(page.getByRole("link", { name: /^Start with/ })).toHaveCount(1);
   await expect(button(page, /^Tell us your idea for/)).toHaveCount(1);
   await button(page, "Wedding and homecoming").click();
-  await button(page, "Tell us your idea for Signature Luxe").click();
-  await expect(field(page, "Plan")).toHaveValue("wedding-signature-luxe");
+  await button(page, "Tell us your idea for Signature Custom").click();
+  await expect(field(page, "Plan")).toHaveValue("wedding-signature-custom");
   await field(page, "Your name").fill("Nadee Test");
   await field(page, "Your idea for the wedding").fill(`Blue lotus and gold ${run}`);
   await field(page, "Your idea for the homecoming").fill("Lamps and jasmine");
@@ -380,7 +380,7 @@ test("a visitor sends a design idea and the admin sees it", async ({ browser }) 
   await admin.setViewportSize(phone.viewport);
   await admin.goto("/admin/messages");
   const message = admin.getByRole("listitem").filter({ hasText: String(run) });
-  await expect(message.getByRole("heading", { name: "Signature Luxe design idea" })).toBeVisible();
+  await expect(message.getByRole("heading", { name: "Signature Custom design idea" })).toBeVisible();
   await expect(message.getByText(/Nadee Test, \+94770000009/)).toBeVisible();
   await expect(message.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+94770000009");
   await expectFitsPhone(admin);

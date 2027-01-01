@@ -98,7 +98,7 @@ test("guests see edits only after Update, on the same link", async () => {
 
 const HOMECOMING = { date: "2028-03-12", time: "18:00", venueName: "Family Home", venueAddress: "Galle" };
 
-test.each([["wedding-complete", 10000], ["wedding-signature-custom", 20000], ["wedding-signature-luxe", 100000]])("%s: one payment and one publish cover both invitations", async (planId, amount) => {
+test.each([["wedding-complete", 10000], ["wedding-signature-custom", 20000]])("%s: one payment and one publish cover both invitations", async (planId, amount) => {
   const event = await createEvent(ama, draft);
   await addSecond(ama, event.id, HOMECOMING);
   const second = (await ownPackage(ama, event.id)).second!;
@@ -145,7 +145,7 @@ test("the second invitation can be added while the payment is checked, or after 
   expect((await listEvents(ama)).map((e) => e.status)).toEqual(["paid", "paid"]);
 
   const single = await createEvent(other, draft);
-  await reviewOrder(admin, (await pay(single.id, "wedding-signature-luxe", 100000, false, other)).id, { decision: "approve" });
+  await reviewOrder(admin, (await pay(single.id, "wedding-signature-custom", 20000, false, other)).id, { decision: "approve" });
   await publishPackage(other, single.id);
   await addSecond(other, single.id, HOMECOMING);
   const { main, second } = await ownPackage(other, single.id);
@@ -201,7 +201,26 @@ test("plans go up by paying the difference, and never down", async () => {
   expect(await ownEvent(ama, event.id)).toMatchObject({ planId: "wedding-complete", guestGallery: true, paidAmount: 12000, status: "published" });
   expect(await status(pay(event.id, "wedding-essential", 5000))).toBe(400);
   expect(quote("wedding", { planId: "wedding-complete", guestGallery: true, paidAmount: 12000 }, "wedding-signature-custom", false)?.amount).toBe(8000);
-  expect(planOptions("wedding", "wedding-complete").map((p) => p.id)).toEqual(["wedding-complete", "wedding-signature-custom", "wedding-signature-luxe"]);
+  expect(planOptions("wedding", "wedding-complete").map((p) => p.id)).toEqual(["wedding-complete", "wedding-signature-custom"]);
+});
+
+test("Signature Luxe is no longer sold, but still works for those who have it", async () => {
+  const luxe = "wedding-signature-luxe", nothing = { guestGallery: false, paidAmount: 0 };
+  expect(quote("wedding", nothing, luxe, false)).toBeNull();
+  const event = await createEvent(ama, draft, luxe);
+  expect(event.chosenPlanId).toBeUndefined();
+  expect(await status(choosePlan(ama, event.id, luxe))).toBe(400);
+  expect(await status(pay(event.id, luxe, 100000))).not.toBe("ok");
+  // Chosen before, but not paid: the customized plan that is still sold.
+  expect(currentPlan("wedding", { chosenPlanId: luxe }).id).toBe("wedding-signature-custom");
+  // Paid before: nothing changes, and the homecoming is still covered.
+  await Event.updateOne({ _id: event._id }, { $set: { status: "paid", planId: luxe, paidAmount: 100000, guestGallery: true } });
+  expect(planOptions("wedding", luxe).map((p) => p.id)).toEqual([luxe]);
+  await addSecond(ama, event.id, HOMECOMING);
+  await publishPackage(ama, event.id);
+  expect((await listEvents(ama)).map((e) => e.status)).toEqual(["published", "published"]);
+  const { main, second } = await ownPackage(ama, event.id);
+  expect(packageView(main, second).main.plan.name).toBe("Signature Luxe");
 });
 
 test("payments need the right total, a real slip, and wait one at a time", async () => {

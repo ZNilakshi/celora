@@ -68,7 +68,7 @@ export function renderRegistry(templates) {
   lines.push("", "export const templates: TemplateEntry[] = [");
   templates.forEach((t, i) =>
     lines.push(
-      `  { ...config${i}, id: "${t.category}/${t.slug}", category: "${t.category}", slug: "${t.slug}", thumbnail: "/template-thumbnails/${t.picture}"${t.wide ? `, wide: "/template-thumbnails/${t.wide}"` : ""} },`,
+      `  { ...config${i}, id: "${t.category}/${t.slug}", category: "${t.category}", slug: "${t.slug}", thumbnail: "/template-thumbnails/${t.picture}"${["wide", "inside"].map((view) => (t[view] ? `, ${view}: "/template-thumbnails/${t[view]}"` : "")).join("")} },`,
     ),
   );
   lines.push("];", "");
@@ -128,11 +128,13 @@ export async function buildTemplates(root) {
     // A changed picture gets a new name, so no browser keeps showing the old one.
     t.picture = `${t.category}-${t.slug}-${createHash("sha256").update(picture).digest("hex").slice(0, 8)}.jpg`;
     await writeFile(path.join(thumbnails, t.picture), picture);
-    // The computer view is optional. Designs that have it are on the wall of the home page.
-    const wide = await readFile(path.join(templatesDir, t.category, t.slug, "wide.jpg")).catch(() => null);
-    if (!wide) continue;
-    t.wide = `${t.category}-${t.slug}-wide-${createHash("sha256").update(wide).digest("hex").slice(0, 8)}.jpg`;
-    await writeFile(path.join(thumbnails, t.wide), wide);
+    // Optional: the computer view, and a screen from further down.
+    for (const view of ["wide", "inside"]) {
+      const more = await readFile(path.join(templatesDir, t.category, t.slug, `${view}.jpg`)).catch(() => null);
+      if (!more) continue;
+      t[view] = `${t.category}-${t.slug}-${view}-${createHash("sha256").update(more).digest("hex").slice(0, 8)}.jpg`;
+      await writeFile(path.join(thumbnails, t[view]), more);
+    }
   }
   await writeFile(path.join(generated, "templates.ts"), renderRegistry(templates));
   await writeFile(path.join(generated, "template-components.ts"), renderComponents(all));

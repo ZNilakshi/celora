@@ -35,7 +35,7 @@ const planOf = (main: EventDoc) => currentPlan(EVENT_KINDS[main.draft.eventType]
 
 /**
  * The invitation that a design project belongs to. Most plans have one project, kept with the main invitation.
- * The Signature plans have two, so their second invitation has its own. A project that was started is still found after a plan change.
+ * Signature Custom has two, so their second invitation has its own. A project that was started is still found after a plan change.
  */
 async function projectOf(user: UserDoc, eventId: string) {
   const { main, second } = await ownPackage(user, eventId);
@@ -160,7 +160,7 @@ export async function adminDesigns(admin: UserDoc) {
     const second = seconds.some((e) => e.coveredBy?.equals(main._id));
     return {
       id: event.id as string, name: `${coupleNames(event.draft)}, ${eventLabel(event.draft).toLowerCase()}`, customer: users.find((u) => u._id.equals(event.ownerId))?.name ?? "Deleted account",
-      plan: PLANS.find((plan) => plan.id === (main.planId ?? main.chosenPlanId))?.name, paid: Boolean(main.planId), stage: design?.stage, dueDate: design?.dueDate, date: event.draft.date,
+      plan: (PLANS.find((plan) => plan.id === main.planId) ?? planOf(main)).name, paid: Boolean(main.planId), stage: design?.stage, dueDate: design?.dueDate, date: event.draft.date,
       waitsForAnswer: Boolean(design && design.updates.at(-1)?.by === "customer" && design.updates.at(-1)?.text !== APPROVED_TEXT),
       /** For plans with 2 projects. */
       project: hasTwoDesigns(planOf(main).id) ? (event === main ? 1 : 2) : undefined, missing: hasTwoDesigns(planOf(main).id) && !second ? otherType(event.draft.eventType) : null,

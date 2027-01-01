@@ -14,7 +14,7 @@ export type Contact = { name: string; phone: string };
 /** Plans for the same kind of event, or all of them when none is chosen yet. */
 function planChoices(planId?: string) {
   const group = CUSTOM_DESIGN_PLANS.find((plan) => plan.id === planId)?.group;
-  return CUSTOM_DESIGN_PLANS.filter((plan) => !group || plan.group === group).map((plan) => [plan.id, fullPlanName(plan)] as const);
+  return CUSTOM_DESIGN_PLANS.filter((plan) => (!group || plan.group === group) && (!plan.retired || plan.id === planId)).map((plan) => [plan.id, fullPlanName(plan)] as const);
 }
 const EMPTY: BriefPart[] = (["wedding", "homecoming"] as const).map((type) => ({ type, date: "", time: "09:00", venueName: "", venueAddress: "" }));
 

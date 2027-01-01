@@ -31,32 +31,30 @@ for (const url of samples) {
   });
 }
 
-test("visitor moves the designs and previews them without signing in", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" }); // the slides stay where the test puts them
+test("visitor looks through all the designs and previews them without signing in", async ({ page }) => {
   await page.goto("/designs/all");
-  // Every kind of event has its own row, in this order.
-  await expect(page.getByRole("region", { name: / designs$/ }).getByRole("heading", { level: 2 })).toHaveText(["Wedding", "Homecoming", "Birthday", "Corporate", "Baby Shower"]);
-  const middle = (kind: string) => page.getByRole("region", { name: `${kind} designs` }).locator("[data-middle]");
-  for (const [kind, first, second] of [["Birthday", "Monara", "Rae Eliya"], ["Baby Shower", "Kedella", "Punchi Ali"], ["Wedding", "Araliya", "Nil Manel"]]) {
-    await expect(middle(kind).getByRole("heading")).toHaveText(first);
-    await expect(async () => { // a tap before the page has finished loading does nothing
-      if (await middle(kind).getByRole("heading").textContent() === first) await page.getByRole("button", { name: `Next ${kind} design` }).click();
-      await expect(middle(kind).getByRole("heading")).toHaveText(second, { timeout: 500 });
-    }).toPass();
+  await page.waitForLoadState("networkidle");
+  const show = page.getByRole("region", { name: "All designs" });
+  const names = show.getByRole("listitem").getByRole("heading", { level: 3 });
+  await expect(names).toHaveCount(22);
+  for (const [kind, designs] of [["Birthday 3", ["Monara", "Rae Eliya", "Sarungal"]], ["Corporate 3", ["Kandukara", "Meridian", "Sandhya"]], ["Baby Shower 3", ["Kedella", "Punchi Ali", "Sihina"]]] as const) {
+    await show.getByRole("button", { name: kind }).click();
+    await expect(names).toHaveText([...designs]);
   }
-  await page.getByRole("region", { name: "Wedding designs" }).getByRole("button", { name: "Preview Nil Manel" }).click();
+  await show.getByRole("button", { name: "Wedding 13" }).click();
+  await expect(names).toHaveCount(13);
+  await show.getByRole("button", { name: "Preview Beeralu" }).click();
   const phone = page.frameLocator("dialog iframe");
   await phone.getByRole("button", { name: /Open invitation/ }).click();
   await expect(phone.getByRole("heading", { level: 1 })).toContainText("Nethmi");
   await expect(page).toHaveURL("/designs/all");
   await page.getByRole("button", { name: "Close preview" }).click();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
-  await page.getByRole("button", { name: "Previous Wedding design" }).click();
-  await page.getByRole("region", { name: "Wedding designs" }).getByRole("button", { name: "Preview Araliya" }).click();
+  await show.getByRole("button", { name: "Preview Araliya" }).click();
   await expect(page.getByRole("dialog", { name: "Araliya preview" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
-  await page.getByRole("region", { name: "Wedding designs" }).getByRole("button", { name: "Preview Araliya" }).click();
+  await show.getByRole("button", { name: "Preview Araliya" }).click();
   await phone.getByRole("button", { name: /Open invitation/ }).click();
   await phone.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("Escape");
@@ -77,6 +75,54 @@ test("Escape closes a preview that is still loading", async ({ page }) => {
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
+test("designs stand four in a row on a computer and two on a phone, and every kind has its own page", async ({ page }) => {
+  const inFirstRow = (name: string) => page.getByRole("region", { name }).getByRole("listitem").evaluateAll((all) => all.filter((one) => Math.abs(one.getBoundingClientRect().top - all[0].getBoundingClientRect().top) < 2).length);
+  const pages = [["wedding", "Wedding designs", 13], ["homecoming", "Homecoming designs", 13], ["both", "Wedding and homecoming designs", 8], ["birthday", "Birthday designs", 4], ["corporate", "Corporate designs", 4], ["baby-shower", "Baby shower designs", 4], ["all", "All designs", 22]] as const;
+  for (const [slug, title, count] of pages) {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(`/designs/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.locator(".designs-page")).toHaveAttribute("data-look", slug);
+    await expect(page.getByRole("region", { name: title }).getByRole("listitem")).toHaveCount(count);
+    expect(await inFirstRow(title)).toBe(2);
+    await expectFitsPhone(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect(await inFirstRow(title)).toBe(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test("Both shows pairs: each design opens, and the wedding is made first", async ({ page }) => {
+  await page.goto("/designs/both");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Preview Nil Manel for the homecoming" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nil Manel preview" });
+  await expect(dialog.getByRole("link", { name: "Create with this design" })).toHaveAttribute("href", "/sign-up?template=wedding%2Fnil-manel&event=homecoming");
+  await dialog.getByRole("button", { name: "Close preview" }).click();
+  await expect(page.getByRole("link", { name: "Start with Araliya" })).toHaveAttribute("href", "/sign-up?template=wedding%2Faraliya");
+});
+
+test("the newer wedding designs have every part, and fit a small phone in each language", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const slug of ["beeralu", "gokkola", "ivory-minimal", "midnight", "muhuda", "nelum", "sandakada", "sudu-tulip", "tulip-garden", "tulip-night"]) {
+    for (const language of ["en", "si", "ta"]) {
+      await page.goto(`/preview/wedding/${slug}/${language}`);
+      await page.locator(".gate button").click();
+      await expect(page.locator(".gate")).toBeHidden();
+      await expectFitsPhone(page);
+      if (language !== "en") continue;
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Nethmi[^]*Kavindu/);
+      await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Programme", "Venue", "Our story", "Photos", "Will you join us?", "Questions? Ask us"]);
+      await expect(page.getByRole("timer")).toBeVisible();
+      await expect(page.getByRole("link", { name: "Google", exact: true })).toBeVisible();
+      await expect(page.getByText("Colours to wear")).toBeVisible();
+      await expect(page.locator("[data-cover]")).toHaveCount(1);
+    }
+  }
+});
+
 test("Create keeps the chosen design", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // the slides wait for the test
   await page.goto("/designs/wedding");
@@ -94,11 +140,11 @@ test("the Designs page asks what you are looking for, and each answer shows its 
   await expect(page.getByRole("region", { name: / designs$/ })).toHaveCount(0);
   const answers = page.getByRole("list", { name: "Kinds of events" }).getByRole("link");
   await expect(answers).toHaveText(["Wedding", "Homecoming", "Both", "Birthday", "Corporate", "Baby shower", "Show me all"]);
-  const rows = [["Wedding"], ["Homecoming"], ["Wedding", "Homecoming"], ["Birthday"], ["Corporate"], ["Baby Shower"], ["Wedding", "Homecoming", "Birthday", "Corporate", "Baby Shower"]];
-  for (const [i, kinds] of rows.entries()) {
+  const titles = ["Wedding designs", "Homecoming designs", "Wedding and homecoming designs", "Birthday designs", "Corporate designs", "Baby shower designs", "All designs"];
+  for (const [i, title] of titles.entries()) {
     await answers.nth(i).click();
     await expect(page).toHaveURL(/\/designs\/[a-z-]+$/);
-    await expect(page.getByRole("region", { name: / designs$/ }).getByRole("heading", { level: 2 })).toHaveText(kinds);
+    await expect(page.getByRole("region", { name: title })).toBeVisible();
     await page.getByRole("link", { name: "Choose another event" }).click();
     await expect(answers).toHaveCount(7);
   }
@@ -110,17 +156,13 @@ test("the Designs page asks what you are looking for, and each answer shows its 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page is not here");
 });
 
-test("the designs wait for the visitor and never move by themselves", async ({ page }) => {
+test("the designs never move by themselves", async ({ page }) => {
   await page.goto("/designs/all");
   await page.waitForLoadState("networkidle");
-  const wedding = page.getByRole("region", { name: "Wedding designs" });
-  const name = wedding.locator("[data-middle]").getByRole("heading");
-  await expect(name).toHaveText("Araliya");
+  const places = () => page.getByRole("region", { name: "All designs" }).getByRole("listitem").evaluateAll((all) => all.map((one) => `${one.textContent} ${Math.round(one.getBoundingClientRect().left)}`));
+  const before = await places();
   await page.waitForTimeout(6000); // they used to change after 4.5 seconds
-  await expect(name).toHaveText("Araliya");
-  await expect(page.getByRole("button", { name: /slide show/ })).toHaveCount(0);
-  await wedding.getByRole("button", { name: "Next Wedding design" }).click();
-  await expect(name).toHaveText("Nil Manel");
+  expect(await places()).toEqual(before);
 });
 
 test("the pages of each photo website change by themselves, can be stopped, and lead to a page of their own", async ({ page }) => {
@@ -153,37 +195,7 @@ test("the home page has no list of templates or plans, only links to them", asyn
   await expect(page.getByRole("link", { name: "See the plans" })).toHaveCount(0);
   await page.locator("#plans").getByRole("link", { name: /from Rs\. 5,000 Compare all plans/ }).click();
   await expect(page).toHaveURL("/plans");
-  await expect(page.getByRole("list", { name: "Plans" }).getByRole("heading")).toHaveText(["Essential", "Complete", "Signature Custom", "Signature Luxe"]);
-});
-
-test("a finger pulls the slides, and they settle on the next design", async ({ browser }) => {
-  const page = await (await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" })).newPage();
-  await page.goto("/designs/all");
-  const show = page.getByRole("region", { name: "Birthday designs" });
-  const name = show.locator("[data-middle]").getByRole("heading");
-  await expect(name).toHaveText("Monara");
-  await show.locator("[data-middle] img").scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
-  const finger = await page.context().newCDPSession(page);
-  const box = (await show.locator("[data-middle] img").boundingBox())!;
-  const x = box.x + box.width / 2, y = Math.min(600, box.y + 150);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: number) => finger.send("Input.dispatchTouchEvent", { type, touchPoints: at === undefined ? [] : [{ x: at, y }] });
-  const swipe = async (by: number) => {
-    await touch("touchStart", x);
-    for (let step = 1; step <= 5; step++) await touch("touchMove", x + (by * step) / 5);
-  };
-  await swipe(-110);
-  await expect.poll(async () => (await show.locator("[data-middle] img").boundingBox())!.x).toBeLessThan(box.x - 50); // it follows the finger
-  await touch("touchEnd");
-  await expect(name).toHaveText("Rae Eliya");
-  await page.waitForTimeout(900);
-  await swipe(110);
-  await touch("touchEnd");
-  await expect(name).toHaveText("Monara");
-  await page.waitForTimeout(900);
-  await swipe(-20); // too small to count
-  await touch("touchEnd");
-  await expect(name).toHaveText("Monara");
+  await expect(page.getByRole("list", { name: "Plans" }).getByRole("heading")).toHaveText(["Essential", "Complete", "Signature Custom"]);
 });
 
 test("phones swipe through the features, and the event links lead to the right designs", async ({ browser }) => {
@@ -205,10 +217,36 @@ test("phones swipe through the features, and the event links lead to the right d
   await row.getByRole("button", { name: "Look inside Araliya" }).first().dispatchEvent("click");
   await expect(page.getByRole("dialog", { name: "Araliya preview" })).toBeVisible();
   await page.getByRole("button", { name: "Close preview" }).click();
-  await page.getByRole("navigation", { name: "Events" }).getByRole("link", { name: "Baby showers" }).click();
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  const kinds = page.getByRole("list", { name: "Designs for" });
+  await expect(kinds.getByRole("link")).toHaveText(["Wedding", "Homecoming", "Both", "Birthday", "Corporate", "Baby shower", "Show me all"]);
+  await page.keyboard.press("Escape");
+  await expect(kinds).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await expectFitsPhone(page);
+  await kinds.getByRole("link", { name: "Baby shower" }).click();
+  await expect(kinds).toHaveCount(0);
   await expect(page).toHaveURL(/\/designs\/baby-shower$/);
   await expect(page.getByRole("region", { name: "Baby Shower designs" })).toBeInViewport();
   await page.context().close();
+});
+
+test("there is one header, and its Designs button opens the kinds of events", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/plans");
+  await expect(page.getByRole("banner")).toHaveCount(1);
+  await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(1);
+  const designs = page.getByRole("banner").getByRole("button", { name: "Designs" });
+  await designs.click();
+  const kinds = page.getByRole("list", { name: "Designs for" });
+  await expect(kinds.getByRole("link")).toHaveCount(7);
+  await page.mouse.click(700, 850); // beside the menu
+  await expect(kinds).toHaveCount(0);
+  await designs.click();
+  await kinds.getByRole("link", { name: "Corporate" }).click();
+  await expect(page).toHaveURL(/\/designs\/corporate$/);
 });
 
 test("on phones the page scrolls on past the features, without sticking to them", async ({ browser }) => {
@@ -245,7 +283,7 @@ test("on computers scrolling down opens the features one by one", async ({ page 
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const chosen = page.locator("#features button[aria-expanded=true]");
-  await page.locator(".tour").evaluate((tour) => scrollTo({ top: tour.getBoundingClientRect().top + scrollY - 124, behavior: "instant" }));
+  await page.locator(".tour").evaluate((tour) => scrollTo({ top: tour.getBoundingClientRect().top + scrollY - 92, behavior: "instant" }));
   await page.mouse.move(700, 500);
   const seen: string[] = [];
   for (let i = 0; i < 40 && seen.at(-1) !== "Planner"; i++) {
