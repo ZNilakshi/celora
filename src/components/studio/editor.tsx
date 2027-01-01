@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextArea, TextField } from "@/components/ui/field";
 import { CloseIcon } from "@/components/ui/icons";
+import { Section } from "@/components/studio/section";
+import { ScreenFrame, type Screen } from "@/components/studio/screen-frame";
 import { templates } from "@/generated/templates";
 import { callApi } from "@/lib/api-client";
 import { isDate, isTime, type Draft } from "@/lib/draft";
@@ -20,6 +21,8 @@ const LANGUAGES = [
   { value: "ta", label: "தமிழ்" },
 ] as const;
 
+const SCREENS = [{ value: "phone", label: "Phone" }, { value: "computer", label: "Computer" }] as const;
+
 type SaveState = "saved" | "saving" | "failed";
 
 export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Their custom design, once approved. */ ownDesign?: { value: string; label: string }; /** Shown above the pay button until the invitation is paid. */ planCard?: ReactNode; eventId: string; initial: Draft; note: string }) {
@@ -27,6 +30,7 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
   const designs = [...(ownDesign ? [ownDesign] : []), ...templates.filter((t) => t.category === kind.group).map((t) => ({ value: t.id, label: t.name }))];
   const [draft, setDraft] = useState(initial);
   const [view, setView] = useState<"edit" | "preview">("edit");
+  const [screen, setScreen] = useState<Screen>("phone");
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [problem, setProblem] = useState("");
   const latest = useRef(initial);
@@ -98,6 +102,8 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
   const changeItem = (index: number, changes: Partial<ProgrammeItem>) =>
     change({ programme: draft.programme.map((item, i) => (i === index ? { ...item, ...changes } : item)) });
 
+  const lateReply = draft.replyBy > draft.date ? "This is after the event" : undefined;
+
   return (
     <div>
       <header className="sticky top-0 z-20 bg-violet text-ivory">
@@ -108,7 +114,7 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
           </Button>
         </div>
       </header>
-      <main className="page-width grid gap-10 lg:grid-cols-[1fr_23rem] lg:py-10">
+      <main className={`page-width grid grid-cols-1 gap-10 lg:py-10 ${screen === "phone" ? "lg:grid-cols-[minmax(0,1fr)_23rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"}`}>
         <div className={`gap-6 py-6 lg:grid lg:py-0 ${view === "edit" ? "grid" : "hidden"}`}>
           <div>
             <h1 className="text-4xl">Your invitation</h1>
@@ -120,35 +126,31 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             {saveState === "failed" && <Button variant="secondary" className="mt-3" onClick={save}>Try saving again</Button>}
           </div>
 
-          <Card className="grid gap-5">
-            <h2 className="text-2xl">Design</h2>
+          <Section title="Design" summary={designs.find((d) => d.value === draft.templateId)?.label}>
             <ChipGroup label="Design" options={designs} value={draft.templateId} onChange={(templateId) => change({ templateId })} />
             <ChipGroup label="Language of headings and buttons" options={LANGUAGES} value={draft.language} onChange={(language) => change({ language })} />
             <p className="text-ink-soft">Language changes the headings, buttons and dates. Your own words stay as you type them.</p>
-          </Card>
+          </Section>
 
-          <Card className="grid gap-5">
-            <h2 className="text-2xl">Names and words</h2>
+          <Section title="Names and words" summary={draft.names.filter(Boolean).join(" & ")}>
             <TextField label={kind.first.label} maxLength={40} value={draft.names[0]} onChange={(e) => change({ names: [e.target.value, draft.names[1]] })} />
             {kind.second && <TextField label={kind.second.label} maxLength={40} value={draft.names[1]} onChange={(e) => change({ names: [draft.names[0], e.target.value] })} />}
             {kind.detail && <TextField label={kind.detail.label} hint={kind.detail.hint} maxLength={kind.detail.max} inputMode={kind.detail.digits && "numeric"} value={draft.detail ?? ""} onChange={(e) => change({ detail: kind.detail?.digits ? e.target.value.replace(/\D/g, "") : e.target.value })} />}
             <TextField label={kind.second?.missing ? "Line above the names" : "Line above the name"} maxLength={80} value={draft.invitationLine} onChange={(e) => change({ invitationLine: e.target.value })} />
             <TextArea label="Message" maxLength={300} value={draft.message} onChange={(e) => change({ message: e.target.value })} />
-          </Card>
+          </Section>
 
-          <Card className="grid gap-5">
-            <h2 className="text-2xl">Date and venue</h2>
+          <Section title="Date and venue" summary={[draft.date, draft.time, draft.venueName].filter(Boolean).join(", ")} problem={lateReply && `Reply by: ${lateReply}`}>
             {/* These keep their own text while it is incomplete, and save once it is a full date or time. */}
             <TextField type="date" label="Date" defaultValue={draft.date} onChange={(e) => isDate(e.target.value) && change({ date: e.target.value })} />
             <TextField type="time" label="Start time" defaultValue={draft.time} onChange={(e) => isTime(e.target.value) && change({ time: e.target.value })} />
-            <TextField type="date" label="Reply by" defaultValue={draft.replyBy} onChange={(e) => isDate(e.target.value) && change({ replyBy: e.target.value })} error={draft.replyBy > draft.date ? "This is after the event" : undefined} />
+            <TextField type="date" label="Reply by" defaultValue={draft.replyBy} onChange={(e) => isDate(e.target.value) && change({ replyBy: e.target.value })} error={lateReply} />
             <TextField label="Venue" maxLength={80} value={draft.venueName} onChange={(e) => change({ venueName: e.target.value })} />
             <TextField label="Town or address" maxLength={120} value={draft.venueAddress} onChange={(e) => change({ venueAddress: e.target.value })} />
             <TextField label="Dress code (optional)" maxLength={100} value={draft.dressCode} onChange={(e) => change({ dressCode: e.target.value })} />
-          </Card>
+          </Section>
 
-          <Card className="grid gap-5">
-            <h2 className="text-2xl">Programme</h2>
+          <Section title="Programme" summary={draft.programme.length === 1 ? "1 item" : `${draft.programme.length} items`}>
             <ul className="grid gap-5">
               {draft.programme.map((item, i) => (
                 <li key={i} className="grid gap-3 border-b border-line pb-5">
@@ -167,13 +169,14 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
               ))}
             </ul>
             <Button variant="secondary" disabled={draft.programme.length >= 20} onClick={() => change({ programme: [...draft.programme, { time: draft.time, title: "" }] })}>Add to programme</Button>
-          </Card>
+          </Section>
           {planCard}
           <Button onClick={finish}>Pay and publish</Button>
         </div>
 
-        <div className={`-mx-5 h-[calc(100dvh-4rem)] md:mx-auto md:w-[23rem] md:py-4 lg:sticky lg:top-20 lg:mx-0 lg:block lg:h-[min(calc(100dvh-7rem),46rem)] lg:rounded-[2.75rem] lg:bg-[#1c1538] lg:p-2.5 ${view === "preview" ? "block" : "hidden"}`}>
-          <iframe ref={frame} title="Live preview" src="/studio/preview" className="size-full border-0 bg-white lg:rounded-[2.2rem]" />
+        <div className={`-mx-5 h-[calc(100dvh-4rem)] flex-col md:mx-0 md:pb-4 lg:sticky lg:top-20 lg:flex lg:h-[min(calc(100dvh-8rem),50rem)] lg:pb-0 ${view === "preview" ? "flex" : "hidden"}`}>
+          <ChipGroup label="See it on" options={SCREENS} value={screen} onChange={setScreen} className="justify-center py-2.5 lg:pt-0" />
+          <ScreenFrame screen={screen}><iframe ref={frame} title="Live preview" src="/studio/preview" className="size-full border-0 bg-white" /></ScreenFrame>
         </div>
       </main>
     </div>

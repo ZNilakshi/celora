@@ -39,7 +39,7 @@ export function PreviewWindow({ open, onClose, title, description, src, frameTit
           <div className="order-3 grid gap-3 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-0"><ChipGroup label="Screen" options={SCREENS} value={screen} onChange={setScreen} className="hidden! lg:flex!" />{actions}</div>
           <p className="order-4 hidden text-ink-soft md:block">{note}</p>
         </div>
-        <div className={`order-2 min-h-0 flex-1 md:order-1 md:w-[23rem] md:flex-none md:rounded-[2.75rem] md:bg-[#1c1538] md:p-2.5 ${computer ? "lg:w-[min(calc(100vw-29rem),68rem)] lg:rounded-[1.4rem]" : ""}`}>
+        <div className={`order-2 min-h-0 flex-1 md:order-1 md:w-[23rem] md:flex-none md:rounded-[2.75rem] md:bg-[#2b1114] md:p-2.5 ${computer ? "lg:w-[min(calc(100vw-29rem),68rem)] lg:rounded-[1.4rem]" : ""}`}>
           <iframe
             key={src}
             title={frameTitle}

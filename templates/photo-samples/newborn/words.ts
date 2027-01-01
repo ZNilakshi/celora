@@ -17,10 +17,10 @@ export const words = {
 
   /** The first one is the large picture at the top. */
   photos: [
-    { number: 1, caption: "Asleep in the basket" },
-    { number: 2, caption: "Asleep on the moon" },
-    { number: 3, caption: "My first shoes" },
-    { number: 4, caption: "My first friend" },
-    { number: 5, caption: "With Amma and Thaththa" },
+    { number: 1, caption: "Ten small toes" },
+    { number: 2, caption: "My first shoes" },
+    { number: 3, caption: "Holding on to Thaththa" },
+    { number: 4, caption: "My first friends" },
+    { number: 5, caption: "On Amma's shoulder" },
   ],
 };

@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- the photos are already small, and private until the website is live */
 import { PhotoButton } from "@/components/albums/photo-button";
-import { SCENES } from "@/components/albums/scenes";
 import type { SitePhoto } from "@/lib/photo-site";
 
 type Props = { of?: SitePhoto; alt: string };
@@ -8,17 +7,13 @@ type Props = { of?: SitePhoto; alt: string };
 /** The large first picture. It fills the box around it. */
 export function Cover({ of, alt }: Props) {
   if (!of) return null;
-  if ("src" in of) return <img src={of.src} alt={alt} fetchPriority="high" className="size-full object-cover" />;
-  const Drawing = SCENES[of.scene];
-  return <Drawing />;
+  return <img src={of.src} alt={alt} fetchPriority="high" className="size-full object-cover" />;
 }
 
 /** A picture in a photo website. Tap to see it large. A place without a photo stays out of the page. */
 export function Photo({ of, alt, className = "" }: Props & { className?: string }) {
   if (!of) return null;
-  if ("src" in of) return <PhotoButton alt={alt} className={`relative min-h-40 ${className}`} large={<img src={of.src} alt={alt} className="max-h-[80dvh] w-full object-contain md:w-auto" />}><img src={of.small} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /></PhotoButton>;
-  const Drawing = SCENES[of.scene];
-  return <PhotoButton alt={alt} className={className} large={<div className="aspect-[5/6] md:w-[30rem]"><Drawing /></div>}><Drawing /></PhotoButton>;
+  return <PhotoButton alt={alt} className={`relative min-h-40 ${className}`} large={<img src={of.src} alt={alt} className="max-h-[80dvh] w-full object-contain md:w-auto" />}><img src={of.small} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /></PhotoButton>;
 }
 
 /** Every photo that has no place of its own above. */

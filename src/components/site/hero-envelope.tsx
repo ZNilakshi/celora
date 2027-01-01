@@ -4,20 +4,20 @@ import { useId, useState, type CSSProperties } from "react";
 import { Envelope } from "@/components/invitation/envelope";
 
 const colours = {
-  "--env-paper": "#fffdfa",
-  "--env-flap": "#f0f3ff",
-  "--env-liner": "#5457e0",
-  "--env-ink": "#4b2382",
+  "--env-paper": "#fbf5ea",
+  "--env-flap": "#f7e7df",
+  "--env-liner": "#b23a4a",
+  "--env-ink": "#7a0f1f",
   "--env-card": "#ffffff",
-  "--env-card-ink": "#4b2382",
+  "--env-card-ink": "#7a0f1f",
 } as CSSProperties;
 
 function Seal() {
   return (
     <svg viewBox="-30 -30 60 60" aria-hidden="true">
-      <circle r="28" fill="#1f1147" stroke="#cfd3ff" strokeWidth="1.5" />
+      <circle r="28" fill="#3d0810" stroke="#f3cfc9" strokeWidth="1.5" />
       {[0, 60, 120, 180, 240, 300].map((angle) => (
-        <path key={angle} d="M0-3C-7-9-6-17 0-21 6-17 7-9 0-3z" transform={`rotate(${angle})`} fill="#cfd3ff" />
+        <path key={angle} d="M0-3C-7-9-6-17 0-21 6-17 7-9 0-3z" transform={`rotate(${angle})`} fill="#f3cfc9" />
       ))}
     </svg>
   );

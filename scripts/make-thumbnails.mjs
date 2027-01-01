@@ -18,7 +18,7 @@ const computer = await browser.newContext({ viewport: { width: 1280, height: 800
 async function shoot(page, url, file) {
   await page.goto(url);
   await page.addStyleTag({ content: ".watermark, [aria-label='Play music'], nextjs-portal { display: none !important }" });
-  await page.locator(".gate button").click({ timeout: 5000 }).catch(() => {}); // photo websites have no envelope
+  await page.locator(".gate button").click({ timeout: 5000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
   await sharp(await page.screenshot()).jpeg({ quality: 80, mozjpeg: true }).toFile(file);
 }
@@ -36,9 +36,6 @@ await Promise.all(
     await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(root, "templates", category, slug, "thumbnail.jpg"));
   }),
 );
-if (!only || only === "photo-samples") {
-  for (const slug of ["wedding", "wedding-pre-shoot", "newborn", "pregnancy"]) await shoot(await computer.newPage(), `${base}/album-preview/${slug}`, path.join(folder, "photo-samples", slug, "wide.jpg"));
-}
 await browser.close();
 await buildTemplates(root);
 console.log(`Saved ${templates.length} thumbnails`);

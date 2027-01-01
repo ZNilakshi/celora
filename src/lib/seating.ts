@@ -152,6 +152,8 @@ export const CHAIR = 1.7;
 const STEP = 1.9;
 const DEPTH = 3.4;
 export type Box = { x: number; y: number; w: number; h: number };
+/** Servers and browsers differ in the last digit of sin and cos, and the page must be the same in both. */
+const even = (value: number) => Math.round(value * 1000) / 1000;
 /** The size of a table with its chairs, its top, and the middle of each chair, all from its left upper corner. */
 export function tableDrawing({ shape, turned, seats }: Pick<TableView, "shape" | "turned" | "seats">) {
   if (shape === "round") {
@@ -160,7 +162,7 @@ export function tableDrawing({ shape, turned, seats }: Pick<TableView, "shape" |
     const top = ring - CHAIR / 2 - 0.2;
     return {
       w: size, h: size, top: { x: size / 2 - top, y: size / 2 - top, w: 2 * top, h: 2 * top },
-      chairs: Array.from({ length: seats }, (_, i) => { const turn = (i / seats) * 2 * Math.PI; return { x: size / 2 + ring * Math.sin(turn), y: size / 2 - ring * Math.cos(turn) }; }),
+      chairs: Array.from({ length: seats }, (_, i) => { const turn = (i / seats) * 2 * Math.PI; return { x: even(size / 2 + ring * Math.sin(turn)), y: even(size / 2 - ring * Math.cos(turn)) }; }),
     };
   }
   const upper = shape === "head" ? seats : Math.ceil(seats / 2);

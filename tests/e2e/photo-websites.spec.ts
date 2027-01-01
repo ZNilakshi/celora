@@ -17,7 +17,7 @@ test("the team publishes a photo website made with the command", async ({ browse
   await testDb((db) => db.collection("albums").insertOne({ _id: id, ownerId, kind: "newborn", packageId: "album-25", phone: "94770000013", stage: "making", photoCount: 0, updates: [{ _id: new mongoose.Types.ObjectId(), by: "customer", text: "Moons", at: new Date() }], createdAt: new Date() }));
   const admin = await newAdmin(browser, `photo-admin-${run}@example.com`);
 
-  // Without photos, drawings show how it will look.
+  // Without photos, sample photos show how it will look.
   await admin.goto(`/photo-preview/${id}`);
   await expect(admin.getByRole("heading", { level: 1, name: "Senuli" })).toBeVisible();
   await expect(button(admin, /^Open the picture/)).toHaveCount(4);

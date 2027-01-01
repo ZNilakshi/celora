@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextArea, TextField } from "@/components/ui/field";
 
-const COLOURS = [["Burgundy", "#4b2382"], ["Rose, accents only", "#5457e0"], ["Cream", "#fffdfa"]];
+const COLOURS = [["Burgundy", "#7a0f1f"], ["Rose, accents only", "#b23a4a"], ["Cream", "#fbf5ea"]];
 
 export function DesignSystemDemo() {
   const [open, setOpen] = useState(false);

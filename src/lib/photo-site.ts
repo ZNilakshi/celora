@@ -1,7 +1,5 @@
-import type { SceneName } from "@/components/albums/scenes";
-
-/** A customer's photo, or one of our drawings in its place. */
-export type SitePhoto = { src: string; small: string } | { scene: SceneName };
+/** A customer's photo, or a sample in its place. */
+export type SitePhoto = { src: string; small: string };
 export type PhotoSiteProps = { photos: SitePhoto[]; /** One of our examples, not a customer's website. */ sample?: boolean };
 /** What every words.ts has. The rest is different for each design. */
 export type PhotoSiteWords = { ready: boolean; title: string; description: string };

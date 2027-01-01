@@ -68,7 +68,7 @@ export function Panel({ eventId, kind, seating, actions, className = "" }: { eve
               <button type="button" onClick={() => actions.addPiece(piece)} onPointerDown={(event) => actions.grabPiece(event, piece)} aria-label={`Add ${piece.name}, ${piece.table ? `${piece.table.seats} seats` : `${piece.w} by ${piece.h} feet`}`}
                 className={`${card} grid h-full w-full content-between gap-1 border-line p-2.5 text-center md:cursor-grab`}>
                 <svg viewBox={`-0.2 -0.2 ${piece.w + 0.4} ${piece.h + 0.4}`} aria-hidden="true" className="mx-auto h-14 w-full">
-                  {piece.table ? <TableArt {...piece.table} /> : <><rect width={piece.w} height={piece.h} rx=".6" fill="#f0f3ff" stroke="#4b2382" strokeWidth=".16" /><AreaArt name={piece.name} w={piece.w} h={piece.h} /></>}
+                  {piece.table ? <TableArt {...piece.table} /> : <><rect width={piece.w} height={piece.h} rx=".6" fill="#f7e7df" stroke="#7a0f1f" strokeWidth=".16" /><AreaArt name={piece.name} w={piece.w} h={piece.h} /></>}
                 </svg>
                 <span className="text-[0.9375rem] leading-tight font-medium">{piece.name}</span>
                 <span className="text-sm text-ink-soft">{piece.table ? `${piece.table.seats} seats` : `${piece.w} × ${piece.h} ft`}</span>

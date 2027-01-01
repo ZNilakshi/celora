@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { withDrawings } from "@/components/albums/album-sites";
+import { withSamples } from "@/components/albums/album-sites";
 import { photoSites } from "@/generated/photo-sites";
 import { orNotFound } from "@/server/page-data";
 import { previewAlbum } from "@/server/services/albums";
@@ -15,5 +15,5 @@ export default async function PhotoPreviewPage({ params }: PageProps<"/photo-pre
   const album = await orNotFound(previewAlbum(await pageAdmin(), (await params).id));
   const Site = photoSites[album.code];
   if (!Site) notFound();
-  return <Site photos={withDrawings(album.kind, album.photos)} />;
+  return <Site photos={withSamples(album.kind, album.photos)} />;
 }

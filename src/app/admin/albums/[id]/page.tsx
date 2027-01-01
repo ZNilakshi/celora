@@ -49,7 +49,7 @@ async function AlbumWork({ params }: Pick<PageProps<"/admin/albums/[id]">, "para
           {album.folder ? <>
             <p>The folder <strong className="wrap-anywhere">templates/photo-websites/{album.code}</strong> is ready to work on. Change the names, dates and text in words.ts, and the layout and colours in Site.tsx.</p>
             <a href={`/photo-preview/${album.id}`} target="_blank" rel="noopener" className={buttonClass("secondary", "justify-self-start")}>Preview the website</a>
-            {album.photos.length === 0 && <p>Drawings fill the places until the customer adds photos.</p>}
+            {album.photos.length === 0 && <p>Sample photos fill the places until the customer adds photos.</p>}
             <p>{album.folder.ready ? "To publish it, choose Published in Send an update." : "When the words are right, set ready to true in words.ts. Then you can publish it."}</p>
           </> : <>
             <p>On the computer with the website&apos;s code, run this. It makes a folder with a website to start from, and the customer&apos;s photos appear in it.</p>

@@ -19,7 +19,7 @@ export const words = {
   /** The first one is the large picture at the top. */
   photos: [
     { number: 1, caption: "Our wedding day" },
-    { number: 2, caption: "Lighting the lamp" },
+    { number: 2, caption: "Exchanging the rings" },
     { number: 3, caption: "The rings" },
     { number: 4, caption: "The flowers" },
     { number: 5, caption: "The first dance" },

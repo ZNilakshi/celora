@@ -20,3 +20,6 @@ export const MemoriesIcon = () => <Icon><path d="M12 20c-5.5-2.5-8-5.5-8-9 3 0 5
 export const PlayIcon = () => <Icon><path d="M9 17.5V6l10-2v11.5" /><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="16.5" cy="15.5" r="2.5" /></Icon>;
 export const PauseIcon = () => <Icon><path d="M8.5 5.5v13M15.5 5.5v13" /></Icon>;
 export const FilterIcon = () => <Icon><path d="M4 7h16M7 12h10M10 17h4" /></Icon>;
+export const PlayMark = () => <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
+/** Points down. Turn it for up. */
+export const ChevronIcon = () => <Icon><path d="M6 9.5l6 6 6-6" /></Icon>;

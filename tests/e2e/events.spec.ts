@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import mongoose from "mongoose";
-import { button, changePlan, expectFitsPhone, field, PASSWORD, testDb } from "./helpers";
+import { button, changePlan, expectFitsPhone, field, PASSWORD, signUp, testDb } from "./helpers";
 
 const run = Date.now().toString(36);
 const phone = { viewport: { width: 360, height: 740 }, hasTouch: true };
@@ -15,7 +15,7 @@ async function finishSignUp(page: Page, email: string) {
   await field(page, "Email").fill(email);
   await field(page, "Password").fill(PASSWORD);
   await button(page, "Create invitation").click();
-  await expect(page).toHaveURL(/\/app\/studio\/[a-f0-9]{24}$/);
+  await expect(page).toHaveURL(/\/app\/studio\/[a-f0-9]{24}$/, { timeout: 15_000 }); // hashing passwords takes long when the tests all sign up at once
   await expect(page.getByRole("heading", { name: "Your invitation" })).toBeVisible();
   return page.url().split("/").pop()!;
 }
@@ -122,4 +122,37 @@ test("a baby shower can have one parent's name", async ({ page }) => {
   await page.goto("/app");
   await expect(page.getByRole("heading", { name: "Sanduni", exact: true })).toBeVisible();
   await expectFitsPhone(page);
+});
+
+test("the editor shows a phone and a computer, and its parts close and open", async ({ page }) => {
+  test.setTimeout(45_000);
+  await signUp(page, `parts-${Date.now().toString(36)}@example.com`);
+  const part = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const name of ["Design", "Names and words", "Date and venue", "Programme"]) {
+    await expect(part(name)).toHaveAttribute("aria-expanded", "true");
+    await part(name).click();
+    await expect(part(name)).toHaveAttribute("aria-expanded", "false");
+  }
+  await expect(field(page, "First name")).toHaveCount(0);
+  await expect(page.getByText("Ama & Ravi", { exact: true })).toBeVisible();
+  await expectFitsPhone(page);
+
+  // What was typed is still there, also in the date, which keeps its own text.
+  await part("Date and venue").click();
+  await field(page, "Date").fill("2028-04-20");
+  await part("Date and venue").click();
+  await part("Date and venue").click();
+  await expect(field(page, "Date")).toHaveValue("2028-04-20");
+
+  const inside = () => page.frames().find((frame) => frame.url().endsWith("/studio/preview"))!.evaluate(() => innerWidth);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    if (width === 360) await part("Preview").click();
+    await part("Computer").click();
+    await expect.poll(inside).toBe(1280);
+    expect((await page.locator("iframe[title='Live preview']").boundingBox())!.width).toBeLessThan(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await part("Phone").click();
+    await expect.poll(inside).toBeLessThanOrEqual(360);
+  }
 });

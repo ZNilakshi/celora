@@ -20,10 +20,10 @@ export const words = {
 
   /** The first one is the large picture at the top. */
   photos: [
-    { number: 1, caption: "At the beach" },
-    { number: 2, caption: "The first picture and the first shoes" },
+    { number: 1, caption: "Nearly there" },
+    { number: 2, caption: "Our secret" },
     { number: 3, caption: "In the garden" },
-    { number: 4, caption: "The two of us, nearly three" },
-    { number: 5, caption: "Waiting at the window" },
+    { number: 4, caption: "Seven months" },
+    { number: 5, caption: "The room is ready" },
   ],
 };

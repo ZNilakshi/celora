@@ -22,6 +22,9 @@
 }
 
 @layer base {
+  body:has(.site-type) {
+    background: #fbf5ea;
+  }
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -60,7 +63,24 @@
 
 /* Our own pages: the website, the dashboard and admin. */
 @layer base {
+  /* Cream paper, rose and deep red, like a printed flower poster. The names are older than the colours: violet is the main dark red.
+     Invitations are not inside .site-type, so they keep the colours above. */
   .site-type {
+    --color-violet: #7a0f1f;
+    --color-violet-deep: #3d0810;
+    --color-indigo: #b23a4a;
+    --color-indigo-light: #f3cfc9;
+    --color-ivory: #fbf5ea;
+    --color-mist: #f7e7df;
+    --color-paper: #fffcf6;
+    --color-ink: #2b1114;
+    --color-ink-soft: #6d5250;
+    --color-line: #e8d9ca;
+    --color-danger: #a83c00;
+    --rose: #d98f8b;
+    --blush: #efcdc4;
+    background: var(--color-ivory);
+    color: var(--color-ink);
     --face-display: var(--font-newsreader);
     --face-text: var(--font-hanken);
     font-family: var(--face-text), var(--font-sinhala), var(--font-tamil), sans-serif;
@@ -89,72 +109,200 @@
   }
 }
 
-/* The top of the home page. While the visitor scrolls, the picture gets small and the pieces come in around it.
-   story.tsx sets --p (the picture) and --q (the pieces), from 0 to 1. */
+/* Posters on the home page: a very large word, blocks of colour, and a flower over the letters. */
+.poster-word {
+  display: block;
+  font-family: var(--face-text), sans-serif;
+  font-size: min(calc(150vw / var(--letters)), calc(112rem / var(--letters)));
+  font-weight: 800;
+  line-height: 0.76;
+  letter-spacing: -0.045em;
+  margin-left: -0.05em;
+  padding-top: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.poster-head {
+  overflow-x: visible;
+  overflow-y: clip;
+}
+.flower img {
+  filter: drop-shadow(0.5rem 1.4rem 1.1rem rgb(61 8 16 / 0.32));
+}
+/* Flowers stand still in their place, and the heads move a little. */
+.flower-sway {
+  transform-origin: 50% 100%;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  to {
+    rotate: 1.6deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .poster-head .flower {
+      animation: bloom linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+  }
+}
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: translate(5rem, 7rem) rotate(14deg) scale(0.7);
+  }
+}
+
+/* The top of the home page. While the visitor scrolls, the flowers go to the middle and the pieces come in around them.
+   story.tsx sets --p (the flowers) and --q (the pieces), from 0 to 1. On phones the words stand on a red ground, which goes down and away. */
 .story {
   --p: 0;
   --q: 0;
-  --small: 0.8;
-  --cut-top: 54%;
-  --cut-bottom: 8%;
-  --lift: -27svh;
-  height: 250svh;
-}
-@media (width >= 48rem) {
-  .story {
-    --small: 0.37;
-    --cut-top: 13%;
-    --cut-bottom: 9%;
-    --lift: -9svh;
-  }
+  --tall: max(42rem, 100svh);
+  --art: min(104vw, calc(var(--tall) - 25.5rem));
+  height: calc(var(--tall) + 110svh);
+  /* Shows for a moment under the stage when the bars of a phone's browser go away. */
+  background: var(--color-violet);
 }
 .story-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
-  min-height: 38rem;
+  height: var(--tall);
   overflow: hidden;
-}
-.story-picture {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(calc(var(--p) * var(--cut-top)) 0 calc(var(--p) * var(--cut-bottom)) round calc(var(--p) * 3rem));
-  transform: translateY(calc(var(--p) * var(--lift))) scale(calc(1 - var(--p) * (1 - var(--small))));
-  will-change: transform, clip-path;
+  background: var(--color-ivory);
 }
 .story-words {
-  opacity: calc(1 - var(--p) * 3.2);
-  transform: translateY(calc(var(--p) * -9rem));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 8rem;
 }
-.story-wave {
-  opacity: calc(1 - var(--p) * 4);
+.story-word {
+  --letters: 4.9;
+  padding-inline: 1.25rem;
+  transform: translateX(calc(var(--p) * -190vw));
+}
+.story-line {
+  position: absolute;
+  z-index: 2;
+  inset: auto 1.25rem 12.25rem;
+  color: var(--color-ivory);
+  font-size: 2.6rem;
+  transform: translateY(calc(var(--p) * 27rem));
+}
+.story-text {
+  position: absolute;
+  inset: auto 0 0;
+  height: 16rem;
+  padding: 4.6rem 1.25rem 0;
+  background: var(--color-violet);
+  color: var(--color-ivory);
+  transform: translateY(calc(var(--p) * 27rem));
+}
+.story-picture,
+.story-still {
+  position: absolute;
+  width: var(--art);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.story-picture {
+  right: calc(50% - var(--art) / 2);
+  bottom: 16rem;
+  transform: translateY(calc(var(--p) * (var(--art) / 2 + 16rem - var(--tall) * 0.665))) scale(calc(1 - var(--p) * 0.37));
+  will-change: transform;
+}
+.story-still {
+  display: none;
+}
+@media (width >= 48rem) {
+  .story {
+    --art: min(50vw, calc(100svh - 14.5rem), 40rem);
+    --edge: max(2.5rem, calc((100vw - 76rem) / 2));
+    height: 250svh;
+    background: none;
+  }
+  .story-stage {
+    height: 100svh;
+    min-height: 38rem;
+  }
+  .story-words {
+    padding: 9.5rem var(--edge) 0;
+    opacity: calc(1 - var(--p) * 3.2);
+    transform: translateY(calc(var(--p) * -9rem));
+  }
+  .story-word {
+    font-size: min(28vw, 52svh, 30rem);
+    padding-inline: 0;
+    transform: none;
+  }
+  .story-line {
+    position: static;
+    display: block;
+    margin-top: 0.55em;
+    color: var(--color-ink);
+    font-size: clamp(2.5rem, min(4.6vw, 8svh), 4.25rem);
+    transform: none;
+  }
+  .story-text {
+    inset: auto auto 3rem var(--edge);
+    height: auto;
+    padding: 0;
+    background: none;
+    color: inherit;
+    transform: none;
+  }
+  .story-picture {
+    right: var(--edge);
+    bottom: 0;
+    transform: translate(calc(var(--p) * (var(--art) / 2 + var(--edge) - 50vw)), calc(var(--p) * (var(--art) / 2 - 61svh))) scale(calc(1 - var(--p) * 0.38));
+  }
+}
+/* Upright tablets: the words above, the flowers below them. */
+@media (width >= 48rem) and (max-aspect-ratio: 1) {
+  .story {
+    --art: min(78vw, calc(100svh - 33rem));
+  }
+  .story-words {
+    justify-content: start;
+  }
+  .story-text {
+    position: static;
+    margin-top: 1.25rem;
+  }
+}
+.story-ground {
+  opacity: var(--q);
 }
 .story-piece {
   position: absolute;
   opacity: var(--q);
   transform: translate(calc((1 - var(--q)) * var(--from-x, 0) * 1rem), calc((1 - var(--q)) * var(--from-y, 0) * 1rem));
 }
-.story-still {
-  display: none;
-}
-/* Nothing moves: first the picture, then the pieces around a small copy of it. */
+/* Nothing moves: first the poster, then the pieces around a small copy of the flowers. */
 @media (prefers-reduced-motion: reduce) {
+  .flower-sway {
+    animation: none;
+  }
   .story,
   .story-stage {
     height: auto;
     position: relative;
   }
   .story-picture,
-  .story-words,
-  .story-wave {
+  .story-words {
     transform: none;
-    clip-path: none;
     opacity: 1;
   }
   .story-first,
   .story-pieces {
     position: relative;
-    height: max(38rem, 100svh);
+    height: max(42rem, 100svh);
+  }
+  .story-ground {
+    display: none;
   }
   .story-piece {
     opacity: 1;
@@ -162,18 +310,18 @@
   }
   .story-still {
     display: block;
+    top: 14%;
+    left: calc(50% - var(--art) * 0.3);
+    width: calc(var(--art) * 0.6);
+  }
+  @media (width < 48rem) {
+    .story-still {
+      top: 18.5%;
+    }
   }
 }
 
-/* The home page: the tuk-tuk shakes a little on the road, and a new picture fades in. */
-.tuk-tuk {
-  animation: drive 0.7s ease-in-out infinite alternate;
-}
-@keyframes drive {
-  to {
-    transform: translateY(-2.5px) rotate(-0.35deg);
-  }
-}
+/* The wall of designs on the home page */
 .wall-column {
   height: max-content;
   animation: wall 70s linear infinite;
@@ -190,139 +338,113 @@
     transform: translateY(-50%);
   }
 }
-/* The pictures beside the features. Things lie on a table; --lx, --ly is their place on a wide screen and --sx, --sy on a phone,
-   in hundredths. Everything stands in its last place by itself, so without movement the picture is complete. */
+/* Photo scenes beside the features (scene.tsx). When a scene is seen, its photo settles and things fly in from their side.
+   On computers features.tsx sets --f, from 0 to 1, while the visitor scrolls through one name. */
 .scene {
-  container-type: size;
+  --fit: clamp(0.62, calc(100cqmin / 34rem), 1.25);
 }
-.scene-table {
-  font-size: clamp(9.5px, min(3.2cqw, 2cqh), 12px);
+.scene-photo {
+  scale: 1.02;
+  transition: scale 2.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.thing {
-  --x: var(--sx);
-  --y: var(--sy);
+.fly {
   position: absolute;
-  left: calc(var(--x) * 1cqw);
-  top: calc(var(--y) * 1cqh);
   translate: -50% -50%;
-  rotate: var(--turn);
-  animation: thing-in 1s cubic-bezier(0.2, 0.8, 0.25, 1) var(--wait) backwards;
+  transform: translateY(calc((0.5 - var(--f, 0.5)) * var(--deep) * 1rem));
 }
-@media (width >= 64rem) {
-  .scene-table {
-    font-size: clamp(11px, min(2.05cqw, 2.1cqh), 22px);
-  }
-  .thing {
-    --x: var(--lx);
-    --y: var(--ly);
-  }
+.fly-in {
+  transition:
+    transform 1.1s cubic-bezier(0.2, 0.85, 0.25, 1.02) var(--wait),
+    opacity 0.6s ease-out var(--wait);
 }
-.thing-drift {
-  position: relative;
-  animation: thing-drift var(--pace) ease-in-out calc(var(--wait) + 1s) infinite alternate;
+.fly-drift {
+  animation: fly-drift var(--pace) ease-in-out infinite alternate;
 }
-/* An envelope opens (first part), its card comes out (second), and the envelope slides away (last). */
-.letter,
-.letter-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
+.scene .flower {
+  transform-origin: 50% 100%;
+  transition:
+    transform 1.5s cubic-bezier(0.2, 0.8, 0.25, 1) 0.1s,
+    opacity 0.7s ease-out 0.1s;
 }
-.letter {
-  width: 26em;
-  height: 17em;
-  margin: -6em 0 0 -13em;
-  opacity: 0;
-  pointer-events: none;
-  animation: letter-go 3.2s ease-in-out backwards;
-}
-.letter-back {
-  z-index: 4;
-}
-.letter-card {
-  z-index: 5;
-  width: 13em;
-  margin: -9.1em 0 0 -6.5em;
-  animation: letter-card 3.2s ease-in-out backwards;
-}
-.letter-front {
-  z-index: 6;
-  perspective: 60em;
-  filter: drop-shadow(0 0.8em 0.9em rgb(12 5 2 / 0.5));
-}
-.letter-flap {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 12em;
-  transform-origin: top;
-  backface-visibility: hidden;
-  animation: letter-flap 3.2s ease-in backwards;
-}
-/* The flap standing up, seen from inside */
-.letter-open {
-  position: absolute;
-  bottom: calc(100% - 0.3em);
-  width: 100%;
-  transform-origin: bottom;
-  animation: letter-open 3.2s ease-out backwards;
-}
-.scene:not([data-play="true"]) :is(.thing, .thing-drift, .letter, .letter-card, .letter-flap, .letter-open),
-.scene[data-moving="false"] .thing-drift {
+.scene:hover .fly-drift {
   animation-play-state: paused;
 }
-@keyframes thing-in {
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-in="false"] .scene-photo {
+    scale: 1.16;
+  }
+  .scene[data-in="false"] .fly-in {
+    opacity: 0;
+    transform: translate(calc(var(--from-x) * 1rem), calc(var(--from-y) * 1rem)) scale(0.6);
+  }
+  .scene[data-in="false"] .flower {
+    opacity: 0;
+    transform: translateY(40%) rotate(-5deg);
+  }
+}
+@keyframes fly-drift {
+  from {
+    transform: translateY(0.45rem);
+  }
+  to {
+    transform: translateY(-0.45rem) rotate(0.8deg);
+  }
+}
+/* The list of features stays under the header while the visitor scrolls past it, half a screen for each name.
+   features.tsx works out which name it is. Phones and tablets have cards to swipe instead. Without movement, or on a very low screen, it is an ordinary part of the page. */
+.tour {
+  --bar: 7.75rem;
+}
+.tour-stage {
+  height: max(36rem, calc(100svh - var(--bar)));
+}
+.rail {
+  scrollbar-width: none;
+}
+/* On phones a row can stay under the header while the page scrolls on. rail.tsx brings the cards, 42% of a screen for each. */
+@media (width < 40rem) and (height >= 38rem) and (prefers-reduced-motion: no-preference) {
+  .rail-down {
+    height: calc(100svh - 4rem + (var(--cards) - 1) * 42svh);
+  }
+  .rail-stage {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    align-content: center;
+  }
+}
+/* On phones, parts of the page glide to the right into their place as they come up. Older browsers just show them. */
+@media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .glide {
+      animation: glide linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 16rem);
+    }
+  }
+}
+@keyframes glide {
   from {
     opacity: 0;
-    scale: 0.5;
-    translate: calc(-50% + (50 - var(--x)) * 0.8cqw) calc(-50% + (50 - var(--y)) * 0.8cqh);
-    rotate: 0deg;
+    transform: translateX(-4.5rem);
   }
 }
-@keyframes thing-drift {
-  to {
-    transform: translate(0.35em, -0.75em) rotate(1.4deg);
+@media (width >= 64rem) {
+  .tour-name {
+    font-family: var(--face-display), serif;
+    font-size: clamp(1.5rem, 4.3svh, 2.5rem);
+    line-height: 1.2;
+    min-height: max(2.75rem, 6.6svh);
   }
 }
-@keyframes letter-go {
-  0%,
-  62% {
-    opacity: 1;
-    transform: none;
+@media (prefers-reduced-motion: no-preference) and (height >= 35rem) {
+  .tour {
+    height: calc(100svh - var(--bar) + 8 * 50svh);
   }
-  88%,
-  100% {
-    opacity: 0;
-    transform: translateY(22em);
-  }
-}
-@keyframes letter-flap {
-  0%,
-  14% {
-    transform: none;
-  }
-  25%,
-  100% {
-    transform: rotateX(100deg);
-  }
-}
-@keyframes letter-open {
-  0%,
-  23% {
-    transform: scaleY(0);
-  }
-  34%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes letter-card {
-  0%,
-  34% {
-    transform: translateY(2.6em) scale(0.82);
-  }
-  58%,
-  66% {
-    transform: translateY(-8em) scale(0.9);
+  .tour-stage {
+    position: sticky;
+    top: var(--bar);
+    height: calc(100svh - var(--bar));
   }
 }
 .feature-picture {

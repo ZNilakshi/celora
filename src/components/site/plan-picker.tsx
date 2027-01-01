@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DesignRequestSheet } from "@/components/site/design-request";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
+import { Rail, RAIL_CARD } from "@/components/ui/rail";
 import { formatLkr, GUEST_GALLERY_PRICE, PLAN_GROUP_LABELS, PLAN_GROUPS, plansFor, PRICES_PROVISIONAL, type Plan, type PlanGroup } from "@/config/plans";
 
 const OPTIONS = PLAN_GROUPS.map((value) => ({ value, label: PLAN_GROUP_LABELS[value] }));
@@ -24,9 +25,10 @@ export function PlanPicker() {
   return (
     <div>
       <ChipGroup label="Event type" options={OPTIONS} value={group} onChange={setGroup} />
-      <ul className={`mt-6 grid gap-5 sm:grid-cols-2 ${plans.length > 2 ? "lg:grid-cols-4" : "max-w-3xl"}`}>
+      <div className="h-6" />
+      <Rail key={group} label="Plans" wide={`sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-2 ${plans.length > 2 ? "lg:grid-cols-4" : "max-w-3xl"}`}>
         {plans.map((plan) => (
-          <li key={plan.id} className={`flex flex-col border bg-paper p-5 ${plan.popular ? "border-indigo ring-1 ring-indigo" : "border-line"}`}>
+          <li key={plan.id} className={`${RAIL_CARD} flex flex-col border bg-paper p-5 sm:w-auto sm:max-w-none ${plan.popular ? "border-indigo ring-1 ring-indigo" : "border-line"}`}>
             <h3 className="text-2xl">{plan.name}</h3>
             <p className="min-h-7 text-ink-soft">{plan.popular && "Most popular"}</p>
             <p className="mt-2 font-display text-3xl text-violet">{formatLkr(plan.price)}</p>
@@ -49,7 +51,7 @@ export function PlanPicker() {
             )}
           </li>
         ))}
-      </ul>
+      </Rail>
       {idea && <DesignRequestSheet planId={idea} onClose={() => setIdea(null)} />}
       <p className="mt-5 text-ink-soft">
         One payment, with no yearly or renewal fees.

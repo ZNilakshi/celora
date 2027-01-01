@@ -23,7 +23,7 @@ export function DesignSlides({ id, title, note, designs, level, stopped, onPrevi
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
-  const touch = useRef({ x: 0, width: 1 });
+  const touch = useRef({ x: 0, at: 0, width: 1, on: false, moved: false });
   /** How far a finger has pulled the slides, where 1 is one whole design. Null when nothing is pulled. */
   const [pull, setPull] = useState<number | null>(null);
   const pulling = pull !== null;
@@ -39,29 +39,45 @@ export function DesignSlides({ id, title, note, designs, level, stopped, onPrevi
 
   const [Title, Name] = level === 2 ? (["h2", "h3"] as const) : (["h3", "h4"] as const);
   return (
-    <section id={id} className="scroll-mt-28 md:scroll-mt-40" aria-label={`${title} designs`} aria-roledescription="slide show">
+    <section id={id} className="glide scroll-mt-28 md:scroll-mt-40" aria-label={`${title} designs`} aria-roledescription="slide show">
       <div className="text-center">
         <Title className="text-3xl md:text-4xl">{title}</Title>
         {note && <p className="mt-1 text-ink-soft">{note}</p>}
       </div>
       <ul
-        className="-mx-5 grid touch-pan-y justify-items-center overflow-x-clip py-7 md:-mx-10 lg:mx-0"
+        className="-mx-5 grid cursor-grab touch-pan-y select-none active:cursor-grabbing justify-items-center overflow-x-clip py-7 md:-mx-10 lg:mx-0"
         onPointerEnter={(event) => { if (event.pointerType === "mouse") setHeld(true); }}
         onPointerLeave={() => setHeld(false)}
         onFocus={(event) => { if (event.target.matches(":focus-visible")) setHeld(true); }}
         onBlur={() => setHeld(false)}
-        // The slides follow the finger, then settle on the nearest design.
-        onTouchStart={(event) => {
-          if (count < 2 || event.touches.length > 1) return setPull(null);
-          touch.current = { x: event.touches[0].clientX, width: (event.currentTarget.firstElementChild as HTMLElement).offsetWidth };
-          setPull(0);
+        // The slides follow the finger or the mouse, then settle on the nearest design. A quick flick is enough.
+        // Up and down stays with the page (touch-pan-y): the browser then sends onPointerCancel.
+        onPointerDown={(event) => {
+          touch.current = { x: event.clientX, at: event.timeStamp, width: (event.currentTarget.firstElementChild as HTMLElement).offsetWidth, on: count > 1 && event.isPrimary && event.button === 0, moved: false };
         }}
-        onTouchMove={(event) => { if (pulling) setPull(Math.max(-1, Math.min(1, (event.touches[0].clientX - touch.current.x) / touch.current.width))); }}
-        onTouchEnd={() => {
-          if (pull !== null && Math.abs(pull) > 0.15) move(pull < 0 ? 1 : -1);
+        onPointerMove={(event) => {
+          const now = touch.current, by = event.clientX - now.x;
+          if (!now.on || (!now.moved && Math.abs(by) < 6)) return;
+          if (!now.moved) {
+            now.moved = true;
+            setPlaying(false); // from here on the visitor moves them
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+          setPull(Math.max(-1, Math.min(1, by / now.width)));
+        }}
+        onPointerUp={(event) => {
+          const now = touch.current, by = event.clientX - now.x;
+          if (now.on && now.moved) {
+            const flick = Math.abs(by) > 24 && Math.abs(by) / (event.timeStamp - now.at) > 0.35;
+            if (flick || Math.abs(by) / now.width > 0.15) move(by < 0 ? 1 : -1);
+          }
+          now.on = false;
           setPull(null);
         }}
-        onTouchCancel={() => setPull(null)}
+        onPointerCancel={() => { touch.current.on = false; setPull(null); }}
+        onDragStart={(event) => event.preventDefault()}
+        // Letting go after a pull is not a tap on a button.
+        onClickCapture={(event) => { if (touch.current.moved) { event.preventDefault(); event.stopPropagation(); touch.current.moved = false; } }}
       >
         {slides.map((design, i) => {
           const ahead = (i - active + count) % count;

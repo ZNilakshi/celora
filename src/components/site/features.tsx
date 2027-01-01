@@ -2,23 +2,30 @@
 
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlbumPreview } from "@/components/albums/album-gallery";
-import { Araliya, BabyShoes, Balloon, Betel, Cake, Camera, Heart, Jasmine, Letter, Note, Pen, Print, Rings, Sprig, Tea } from "@/components/site/objects";
+import { SAMPLE_PHOTOS } from "@/components/albums/sample-photos";
+import macarons from "@/components/albums/samples/macarons.jpg";
+import table from "@/components/albums/samples/table.jpg";
 import { PhonePreview } from "@/components/site/phone-preview";
-import { EnvelopeScene, PlayMark, Scene, Thing } from "@/components/site/scene";
 import { HallPicture } from "@/components/seating/hall-picture";
-import { PauseIcon } from "@/components/ui/icons";
+import { PauseIcon, PlayMark } from "@/components/ui/icons";
+import { PhoneFrame } from "@/components/ui/phone-frame";
+import { Rail, RAIL_CARD } from "@/components/ui/rail";
 import { templates } from "@/generated/templates";
 import { hallPlan } from "@/lib/halls";
 import { ALBUM_SAMPLES } from "@/lib/albums";
 import { TEMPLATE_CATEGORIES, type TemplateEntry } from "@/lib/templates";
-import newborn from "@templates/photo-samples/newborn/wide.jpg";
-import pregnancy from "@templates/photo-samples/pregnancy/wide.jpg";
-import preShoot from "@templates/photo-samples/wedding-pre-shoot/wide.jpg";
-import wedding from "@templates/photo-samples/wedding/wide.jpg";
+import { Bubble, Cutout, Fly, Icon, Scene } from "./scene";
+import night from "./couple/night.jpg";
+import spin from "./couple/spin.jpg";
+import together from "./couple/together-cut.webp";
+import withYou from "./couple/with-you.jpg";
+import cream from "./flowers/cream.webp";
+import pink from "./flowers/pink.webp";
+import red from "./flowers/red.webp";
 
-const paper = "w-full max-w-[21rem] rounded-3xl bg-paper p-5 text-ink shadow-[0_24px_50px_-28px_rgb(43_24_110/0.6)] md:p-7";
+const paper = "w-full max-w-[21rem] rounded-3xl bg-paper p-5 text-ink shadow-[0_24px_50px_-28px_rgb(70_12_24/0.6)] md:p-7";
 const Person = ({ name, side, note, tone }: { name: string; side: string; note: string; tone: string }) => (
   <li className="flex items-center gap-3 py-2.5">
     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mist font-semibold text-violet">{name.replace(/^(Mr|Mrs|Dr)\. /, "")[0]}</span>
@@ -32,32 +39,18 @@ function GuestList() {
     <div className={paper}>
       <p className="font-display text-2xl">Guest list</p>
       <ul className="mt-2 divide-y divide-line">
-        <Person name="Aunty Malini" side="Bride's side, 4 seats" note="Coming" tone="bg-violet text-ivory" />
-        <Person name="Mr. Perera" side="Groom's side, 2 seats" note="Opened" tone="bg-[#fff0d6] text-[#6b4300]" />
-        <Person name="Dilshan" side="Friends, 1 seat" note="Sent" tone="bg-line/60" />
-        <Person name="Kamala" side="Bride's side, 3 seats" note="Coming" tone="bg-violet text-ivory" />
+        <Person name="Aunty Malini" side="Bride's side" note="Coming" tone="bg-violet text-ivory" />
+        <Person name="Mr. Perera" side="Groom's side" note="Opened" tone="bg-[#fff0d6] text-[#6b4300]" />
+        <Person name="Dilshan" side="Friends" note="Sent" tone="bg-line/60" />
+        <Person name="Kamala" side="Bride's side" note="Coming" tone="bg-violet text-ivory" />
       </ul>
-    </div>
-  );
-}
-
-function Replies() {
-  return (
-    <div className={paper}>
-      <p className="font-display text-2xl">Will you join us?</p>
-      <ul className="mt-4 grid gap-2.5">
-        {["Yes, I'll be there", "Maybe", "Sorry, I can't"].map((answer, i) => (
-          <li key={answer} className={`flex min-h-12 items-center gap-3 rounded-xl px-4 ${i ? "bg-mist" : "bg-violet text-ivory"}`}><span className={`size-4 rounded-full border-2 border-current ${i ? "" : "bg-ivory"}`} />{answer}</li>
-        ))}
-      </ul>
-      <p className="mt-4 ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-indigo-light px-4 py-3">We can&apos;t wait to see you both!</p>
     </div>
   );
 }
 
 const HALL = hallPlan("wedding", "dance", 11, 10)!;
 function Tables() {
-  return <div className="w-full max-w-[29rem] rounded-3xl bg-paper p-4 shadow-[0_24px_50px_-28px_rgb(43_24_110/0.6)] md:p-6"><HallPicture tables={HALL.tables} areas={HALL.areas} small label="A hall with a poruwa, tables and a dance floor" className="w-full" /></div>;
+  return <div className="w-full max-w-[29rem] rounded-3xl bg-paper p-4 shadow-[0_24px_50px_-28px_rgb(70_12_24/0.6)] md:p-6"><HallPicture tables={HALL.tables} areas={HALL.areas} small label="A hall with a poruwa, tables and a dance floor" className="w-full" /></div>;
 }
 
 function Planner() {
@@ -67,7 +60,7 @@ function Planner() {
       <ul className="mt-3 grid gap-3">
         {[["Book the hall", true], ["Choose the poruwa", true], ["Taste the cake", false], ["Confirm the band", false]].map(([task, done]) => (
           <li key={String(task)} className="flex items-center gap-3">
-            <svg viewBox="0 0 24 24" className="size-6 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="11" fill={done ? "#4b2382" : "none"} stroke="#4b2382" strokeWidth="1.6" />{done && <path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fffdfa" strokeWidth="2.2" />}</svg>
+            <svg viewBox="0 0 24 24" className="size-6 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="11" fill={done ? "#7a0f1f" : "none"} stroke="#7a0f1f" strokeWidth="1.6" />{done && <path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fbf5ea" strokeWidth="2.2" />}</svg>
             <span className={done ? "text-ink-soft line-through" : ""}>{task}</span>
           </li>
         ))}
@@ -78,79 +71,125 @@ function Planner() {
   );
 }
 
-/* What lies around each picture. */
-const Row = ({ name, note }: { name: string; note: string }) => <span className="flex items-center gap-[0.6em]"><span className="grid size-[2.2em] shrink-0 place-items-center rounded-full bg-violet text-ivory"><svg viewBox="0 0 24 24" className="w-[1.2em]" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true"><path d="M5 13l5 5L19 7" /></svg></span><span><strong className="block font-semibold">{name}</strong><span className="text-ink-soft">{note}</span></span></span>;
-const AroundGuests = () => <>
-  <Thing at={[15, 17]} phone={[16, 8]} w={13} turn={-9} wait={0.2}><Letter to="Aunty Malini" /></Thing>
-  <Thing at={[84, 15]} phone={[86, 10]} w={12.5} turn={8} wait={0.3}><Letter to="Mr. Perera" tone="#ffe9e1" /></Thing>
-  <Thing at={[13, 82]} phone={[14, 92]} w={12.5} turn={7} wait={0.4}><Letter to="Dilshan" tone="#e6e3ff" /></Thing>
-  <Thing at={[83, 86]} phone={[74, 92]} w={13} turn={-6} wait={0.5}><Letter to="Kamala" /></Thing>
-  <Thing at={[89, 50]} w={12.5} turn={3} wait={0.8}><Note className="rounded-br-none! bg-[#dff7e3]!">Dear Aunty Malini, please open your invitation <span className="text-indigo underline">celebrate…</span></Note></Thing>
-  <Thing at={[9, 48]} w={2.2} turn={-24} wait={0.6}><Pen /></Thing>
-  <Thing at={[50, 6]} phone={[52, 5]} w={5} turn={12} wait={0.6}><Araliya /></Thing><Thing at={[57, 9]} w={3.6} turn={60} wait={0.7}><Araliya petal="#ffe9e4" /></Thing>
-  <Thing at={[48, 96]} w={9} turn={-84} wait={0.5}><Sprig /></Thing>
-</>;
-const AroundReplies = () => <>
-  <Thing at={[17, 20]} phone={[22, 10]} w={12.5} turn={-6} wait={0.3}><Note><Row name="Kamala" note="3 people are coming" /></Note></Thing>
-  <Thing at={[84, 28]} phone={[80, 7]} w={12} turn={5} wait={0.6}><Note><Row name="Dilshan" note="1 person is coming" /></Note></Thing>
-  <Thing at={[84, 76]} phone={[76, 93]} w={12.5} turn={-5} wait={0.9}><Note><Row name="Aunty Malini" note="4 people are coming" /></Note></Thing>
-  <Thing at={[14, 74]} phone={[18, 91]} w={11} turn={6} wait={0.7}><Note className="text-center"><svg viewBox="0 0 100 100" className="mx-auto w-[7em]" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#e2e0ef" strokeWidth="14" /><circle cx="50" cy="50" r="38" fill="none" stroke="#4b2382" strokeWidth="14" pathLength="100" strokeDasharray="72 100" transform="rotate(-90 50 50)" strokeLinecap="round" /></svg><span className="mt-[0.4em] block font-semibold">Most have replied</span></Note></Thing>
-  <Thing at={[38, 9]} phone={[50, 15]} w={5} turn={-12} wait={0.5}><Heart /></Thing><Thing at={[92, 52]} w={4} turn={16} wait={0.8}><Heart colour="#ffc6b8" /></Thing><Thing at={[7, 46]} w={3.6} turn={-20} wait={0.9}><Heart colour="#cfd3ff" /></Thing>
-  <Thing at={[62, 8]} w={6} turn={6} wait={0.7}><Balloon /></Thing><Thing at={[69, 13]} w={5} turn={12} wait={0.8}><Balloon colour="#ffd58a" /></Thing>
-  <Thing at={[47, 95]} w={5} turn={20} wait={0.6}><Araliya /></Thing><Thing at={[56, 94]} w={6} turn={-8} wait={0.7}><Rings /></Thing>
-</>;
-const Seat = ({ name }: { name: string }) => <div className="rounded-[0.4em] bg-white px-[1em] py-[0.8em] text-center font-display text-[1.25em] text-violet-deep shadow-[0_0.6em_1em_-0.4em_rgb(20_12_40/0.45)]"><span className="mx-auto mb-[0.3em] block h-[0.15em] w-[2em] bg-[#e6bd68]" />{name}</div>;
-const AroundTables = () => <>
-  <Thing at={[12, 15]} phone={[18, 8]} w={10.5} turn={-8} wait={0.3}><Seat name="Mr. Perera" /></Thing><Thing at={[88, 17]} phone={[82, 8]} w={10.5} turn={7} wait={0.4}><Seat name="Kamala" /></Thing><Thing at={[88, 84]} phone={[72, 93]} w={11.5} turn={-6} wait={0.5}><Seat name="Aunty Malini" /></Thing>
-  <Thing at={[10, 84]} phone={[18, 92]} w={9.5} turn={9} wait={0.6}><Tea /></Thing>
-  <Thing at={[91, 50]} w={5} turn={12} wait={0.6}><Araliya /></Thing><Thing at={[94, 57]} w={3.6} turn={50} wait={0.7}><Araliya petal="#ffe9e4" /></Thing>
-  <Thing at={[7, 48]} w={7} turn={-60} wait={0.5}><Betel /></Thing><Thing at={[50, 4]} w={14} turn={0} wait={0.5}><Jasmine /></Thing><Thing at={[52, 97]} w={9} turn={86} wait={0.6}><Sprig /></Thing>
-</>;
-const AroundPlanner = () => <>
-  <Thing at={[14, 20]} phone={[16, 11]} w={10.5} turn={-7} wait={0.3}><Note className="p-0! text-center"><span className="block rounded-t-[1em] bg-[#e0604c] py-[0.4em] font-semibold text-white">March</span><span className="block py-[0.1em] font-display text-[4em] leading-tight">10</span><span className="block pb-[0.8em] text-ink-soft">The wedding</span></Note></Thing>
-  <Thing at={[85, 23]} phone={[84, 11]} w={11} turn={5} wait={0.4}><Cake /></Thing>
-  <Thing at={[86, 76]} phone={[78, 93]} w={13} turn={-5} wait={0.6}><Note><strong className="block font-semibold">Vendors</strong>{["Photographer", "Flowers", "Band"].map((name, i) => <span key={name} className="mt-[0.5em] flex justify-between border-t border-line pt-[0.4em]">{name}<span className={i < 2 ? "text-[#2f6148]" : "text-[#8a4b00]"}>{i < 2 ? "Paid" : "To pay"}</span></span>)}</Note></Thing>
-  <Thing at={[12, 82]} phone={[17, 92]} w={10} turn={10} wait={0.5}><Tea /></Thing>
-  <Thing at={[8, 51]} w={2.2} turn={18} wait={0.6}><Pen /></Thing><Thing at={[92, 49]} w={6} turn={-12} wait={0.7}><Rings /></Thing>
-  <Thing at={[50, 6]} w={9} turn={82} wait={0.5}><Sprig /></Thing><Thing at={[43, 95]} w={4.6} turn={20} wait={0.7}><Araliya /></Thing><Thing at={[52, 96]} w={7} turn={100} wait={0.6}><Betel dark /></Thing>
-</>;
-const PhotoTable = () => <>
-  <Thing at={[50, 50]} phone={[50, 48]} w={17} turn={-2} z={5}><Print scene="arch" note="Under the arch" /></Thing>
-  <Thing at={[20, 25]} phone={[17, 20]} w={13} turn={-9} wait={0.25} z={2}><Print scene="lamp" note="The oil lamp" /></Thing><Thing at={[79, 23]} phone={[84, 21]} w={13} turn={8} wait={0.35} z={2}><Print scene="bouquet" note="Flowers" /></Thing>
-  <Thing at={[19, 72]} phone={[15, 78]} w={13} turn={7} wait={0.45} z={2}><Print scene="rings" note="Rings" /></Thing><Thing at={[81, 72]} phone={[85, 78]} w={13} turn={-7} wait={0.55} z={2}><Print scene="sunset" note="At sunset" /></Thing>
-  <Thing at={[50, 9]} phone={[50, 9]} w={11} turn={4} wait={0.65}><Print scene="bridge" /></Thing><Thing at={[49, 91]} phone={[50, 93]} w={12} turn={-7} wait={0.75} z={6}><Camera /></Thing>
-  <Thing at={[34, 9]} w={4} turn={-14} wait={0.9}><Heart /></Thing><Thing at={[93, 48]} w={5} turn={12} wait={0.9}><Heart colour="#ffc6b8" /></Thing><Thing at={[5, 49]} w={5} turn={30} wait={0.8}><Araliya /></Thing><Thing at={[69, 93]} w={4.4} turn={60} wait={0.9}><Araliya petal="#ffe9e4" /></Thing>
-</>;
+/** A flat colour behind a scene, as on a poster. */
+const Block = ({ className }: { className: string }) => <div className={`absolute ${className}`} />;
 
-/** The photo websites on computer screens, with prints and a camera around them. */
-function AlbumTable({ screens, onOpen }: { screens: Screen[]; onOpen: (id: string) => void }) {
-  const places = [{ at: [36, 30], phone: [40, 20], turn: -3, w: 26 }, { at: [70, 50], phone: [62, 41], turn: 3, w: 24 }, { at: [30, 66], phone: [38, 61], turn: 2, w: 24 }, { at: [68, 84], phone: [60, 81], turn: -3, w: 23 }] satisfies { at: [number, number]; phone: [number, number]; turn: number; w: number }[];
+/** Three invitations as guests see them. Each one opens a preview. */
+function Phones({ onOpen }: Open) {
   return (
     <Scene>
-      <Thing at={[84, 16]} phone={[88, 7]} w={11} turn={9} wait={0.7}><Print scene="arch" note="Our day" /></Thing><Thing at={[8, 47]} w={10} turn={-10} wait={0.8}><Print scene="moon" note="Hello, baby" /></Thing><Thing at={[95, 73]} w={9.5} turn={10} wait={0.9}><Print scene="sunset" /></Thing>
-      <Thing at={[14, 91]} phone={[14, 94]} w={12} turn={-8} wait={0.9} z={4}><Camera /></Thing><Thing at={[40, 94]} w={9} turn={6} wait={1}><BabyShoes /></Thing>
-      <Thing at={[9, 10]} phone={[7, 5]} w={9} turn={128} wait={0.6}><Sprig /></Thing><Thing at={[62, 9]} w={5} turn={20} wait={1}><Araliya /></Thing><Thing at={[92, 36]} w={4} turn={-14} wait={1.1}><Heart /></Thing>
-      {screens.map((screen, i) => (
-        <Thing key={screen.id} {...places[i]} wait={0.1 + i * 0.15} z={3}>
-          <button type="button" onClick={() => onOpen(screen.id)} aria-label={`Look inside ${screen.name}`} className="group relative block w-full overflow-hidden rounded-[0.9em]! bg-white text-left shadow-[0_1.2em_2em_-0.8em_rgb(28_21_56/0.6)] transition-transform duration-300 hover:scale-105 focus-visible:scale-105">
-            <span className="flex h-[1.7em] items-center gap-[0.4em] px-[0.8em]">{["#ff8f80", "#ffd073", "#8fd3a0"].map((dot) => <span key={dot} className="size-[0.6em] rounded-full" style={{ background: dot }} />)}</span>
-            <Image src={screen.picture} alt="" width={1280} height={800} sizes="(min-width: 1024px) 30vw, 80vw" className="aspect-8/5 w-full rounded-none! object-cover object-top" />
-            <span className="absolute inset-0 grid place-items-center bg-violet-deep/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><span className="grid justify-items-center gap-2"><span className="font-display text-2xl">{screen.name}</span><span className="rounded-full bg-white px-4 py-2 text-base font-semibold text-violet">Open preview</span></span></span>
-          </button>
-        </Thing>
-      ))}
+      <Block className="inset-0 bg-(--blush)" /><Block className="top-0 right-0 h-[62%] w-[46%] bg-violet" /><Block className="bottom-0 left-0 h-[38%] w-[30%] bg-(--rose)" />
+      <Cutout photo={red} className="top-[46%] -right-[4%] z-[4] w-[min(42cqw,44cqh)]" />
+      {([["nil-manel", 23, 55, 31, [-14, 4], 0.25, 3], ["araliya", 77, 55, 31, [14, 4], 0.35, 3], ["poruwa-gold", 50, 51, 40, [0, 24], 0, -2]] as [string, number, number, number, [number, number], number, number][]).map(([slug, x, y, size, from, wait, deep], i) => {
+        const template = templates.find((one) => one.slug === slug && one.category === "wedding");
+        return template && (
+          <Fly key={slug} x={x} y={y} size={size} from={from} wait={wait} deep={deep} z={i === 2 ? 3 : 2}>
+            <button type="button" onClick={() => onOpen({ wall: "designs", id: template.id })} aria-label={`Look inside ${template.name}`} className="block w-full text-base transition-transform duration-300 hover:scale-105">
+              <PhoneFrame><Image src={template.thumbnail} alt="" width={720} height={1520} sizes="(min-width: 1024px) 22vw, 40vw" draggable={false} className="aspect-9/19 w-full rounded-none! object-cover object-top" /></PhoneFrame>
+            </button>
+          </Fly>
+        );
+      })}
     </Scene>
   );
 }
 
+const ARCH = "rounded-[50%_50%_1.5rem_1.5rem/44%_44%_1.5rem_1.5rem]", OVAL = "rounded-full";
+const framed = "relative overflow-hidden border-3 border-white shadow-[0_24px_40px_-18px_rgb(61_8_16/0.6)] lg:border-5";
+type Way = [number, number];
+/** x, y, size, shape with its height, where it comes from, how deep. */
+type Spot = [x: number, y: number, size: number, shape: string, from: Way, deep: number];
+
+const ALBUM_SPOTS: Spot[] = [[30, 33, 47, `${ARCH} aspect-4/5`, [-16, -4], 3], [75, 24, 35, `${OVAL} aspect-5/6`, [16, -6], -3], [39, 82, 31, `${OVAL} aspect-square`, [-10, 16], -4], [74, 72, 40, `${ARCH} aspect-4/5`, [14, 14], 4]];
+function Albums({ onOpen }: Open) {
+  return (
+    <Scene>
+      <Block className="inset-0 bg-(--rose)" /><Block className="top-[14%] left-[10%] h-[86%] w-[34%] bg-(--blush)" /><Block className="top-0 right-0 h-[56%] w-[32%] bg-violet" />
+      {ALBUM_SAMPLES.map(({ slug, name }, i) => {
+        const [x, y, size, shape, from, deep] = ALBUM_SPOTS[i];
+        return (
+          <Fly key={slug} x={x} y={y} size={size} from={from} deep={deep} wait={i * 0.12} z={2}>
+            <button type="button" onClick={() => onOpen({ wall: "albums", id: slug })} aria-label={`Look inside ${name}`} className="relative block w-full text-base transition-transform duration-300 hover:scale-[1.03]">
+              <span className={`${framed} block ${shape}`}><Image src={SAMPLE_PHOTOS[slug][0]} alt="" fill sizes="(min-width: 1024px) 27vw, 40vw" draggable={false} className="rounded-none! object-cover" /></span>
+              <span className="absolute bottom-[6%] left-1/2 w-max max-w-[92%] -translate-x-1/2 rounded-2xl bg-white px-2.5 py-1 text-center text-xs leading-tight font-semibold text-violet shadow-md lg:px-4 lg:py-2 lg:text-base">{name}</span>
+            </button>
+          </Fly>
+        );
+      })}
+    </Scene>
+  );
+}
+
+const SHARED: [StaticImageData, Spot][] = [[spin, [30, 34, 42, `${ARCH} aspect-4/5`, [-16, -4], 3]], [table, [75, 20, 30, `${OVAL} aspect-square`, [16, -6], -3]], [withYou, [78, 56, 30, `${ARCH} aspect-5/6`, [18, 4], 4]], [night, [46, 79, 29, `${OVAL} aspect-5/6`, [-8, 16], -4]], [macarons, [76, 87, 20, `${OVAL} aspect-square`, [12, 14], -2]]];
+function GuestPhotos() {
+  return (
+    <Scene>
+      <Block className="inset-0 bg-violet-deep" /><Block className="bottom-0 left-0 h-[46%] w-[52%] bg-(--rose)" /><Block className="top-0 right-0 h-[64%] w-[38%] bg-violet" />
+      {SHARED.map(([photo, [x, y, size, shape, from, deep]], i) => <Fly key={photo.src} x={x} y={y} size={size} from={from} deep={deep} wait={i * 0.1} z={2}><div className={`${framed} ${shape}`}><Image src={photo} alt="" fill sizes="(min-width: 1024px) 27vw, 40vw" draggable={false} className="rounded-none! object-cover" /></div></Fly>)}
+    </Scene>
+  );
+}
+
+/* Signs that fly around the parts of the app */
+const LETTER = "M3 6h18v12H3zM3 6.500l9 7 9-7", HEART = "M12 20C2 12.500 5 5 9 5c1.600 0 2.600 1 3 2 .400-1 1.400-2 3-2 4 0 7 7.500-3 15z", CHAIR = "M7 3v10h10V3M7 13l-1 8M17 13l1 8M7 8h10", PEOPLE = "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.500 19c0-7 11-7 11 0M16 11a2.500 2.500 0 1 0-1-4.800M17 13.500c2.500.300 4 2.300 4 5.500", CAMERA = "M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", CAKE = "M4 20h16M5.500 20v-6h13v6M8 14v-4h8v4M12 10V6.500M12 4.500v.100";
+const Big = ({ number, children }: { number: string; children: ReactNode }) => <><strong className="block font-display text-[3.6em] font-light">{number}</strong><span className="mt-[0.3em] block text-[1.45em] font-medium">{children}</span></>;
+/** Part of a whole, in hundredths. */
+const Ring = ({ part, children }: { part: number; children: ReactNode }) => <div className="relative grid size-[7.400em] place-items-center"><svg viewBox="0 0 100 100" className="absolute inset-0" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="9" /><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="9" pathLength="100" strokeDasharray={`${part} 100`} strokeLinecap="round" transform="rotate(-90 50 50)" /></svg><div>{children}</div></div>;
+/** A part of the app that rises from below, at a size that fits any screen. */
+const Rise = ({ y = 64, size = 66, children }: { y?: number; size?: number; children: ReactNode }) => <Fly x={50} y={y} size={size} from={[0, 26]} z={3} deep={-2}><div className="grid justify-items-center text-base [zoom:var(--fit)]">{children}</div></Fly>;
+
+const GuestScene = () => (
+  <Scene>
+    <Block className="inset-0 bg-violet" /><Block className="bottom-0 left-0 h-[58%] w-[44%] bg-(--rose)" />
+    <Cutout photo={cream} className="-right-[6%] -bottom-[4%] w-[min(58cqw,56cqh)]" flip />
+    <Fly x={18} y={16} size={23} from={[-12, -8]} deep={4} wait={0.15}><Bubble><Big number="120">Guests</Big></Bubble></Fly>
+    <Fly x={48} y={13} size={16} from={[0, -12]} deep={-3} wait={0.25}><Bubble tone="blush"><Icon d={LETTER} /></Bubble></Fly>
+    <Fly x={78} y={17} size={25} from={[12, -8]} deep={3} wait={0.35}><Bubble tone="sage"><Ring part={62}><strong className="block text-[1.8em] leading-tight">62%</strong><span className="text-[1.25em]">opened</span></Ring></Bubble></Fly>
+    <Fly x={9} y={46} size={14} from={[-14, 0]} deep={-4} wait={0.4}><Bubble tone="plum"><strong className="font-display text-[4em] font-light">+1</strong></Bubble></Fly>
+    <Rise><GuestList /></Rise>
+  </Scene>
+);
+const ReplyScene = () => (
+  <Scene>
+    <Block className="inset-0 bg-(--blush)" /><Block className="bottom-0 left-[8%] h-[72%] w-[50%] bg-(--rose)" />
+    <Cutout photo={together} className="top-[27%] left-[9%] w-[min(50cqw,54cqh)]" still />
+    <Fly x={20} y={17} size={23} from={[-12, -8]} deep={4} wait={0.1}><Bubble><Big number="86">Coming</Big></Bubble></Fly>
+    <Fly x={51} y={12} size={19} from={[0, -12]} deep={-3} wait={0.2}><Bubble tone="blush"><Big number="9">Maybe</Big></Bubble></Fly>
+    <Fly x={80} y={18} size={26} from={[12, -8]} deep={3} wait={0.3}><Bubble tone="sage"><Ring part={72}><strong className="block text-[1.8em] leading-tight">72%</strong><span className="text-[1.25em]">replied</span></Ring></Bubble></Fly>
+    <Fly x={8} y={46} size={13} from={[-14, 0]} deep={-4} wait={0.35}><Bubble tone="plum"><Icon d={HEART} /></Bubble></Fly>
+    <Fly x={77} y={46} size={38} from={[-16, 4]} deep={2} wait={0.45} z={2}><p className="flex items-center gap-[0.600em] rounded-full bg-violet px-[1em] py-[0.700em] text-[0.820em] font-semibold whitespace-nowrap text-ivory shadow-xl"><span className="size-[1em] shrink-0 rounded-full border-[0.250em] border-ivory bg-violet" />Yes, I&apos;ll be there</p></Fly>
+    <Fly x={78} y={64} size={40} from={[16, 4]} deep={-2} wait={0.6} z={2}><p className="rounded-[1.400em] rounded-br-[0.300em] bg-[#fffaf0] px-[1em] py-[0.700em] text-[0.740em] leading-snug font-medium text-ink shadow-xl">We can&apos;t wait to see you both!</p></Fly>
+  </Scene>
+);
+const TableScene = () => (
+  <Scene photo={table} at="50% 30%" veil="bg-[#3d0810]/25 backdrop-blur-[3px]">
+    <Fly x={17} y={15} size={22} from={[-12, -8]} deep={4} wait={0.15}><Bubble tone="blush"><Big number="11">Tables</Big></Bubble></Fly>
+    <Fly x={47} y={11} size={15} from={[0, -12]} deep={-3} wait={0.25}><Bubble><Icon d={CHAIR} /></Bubble></Fly>
+    <Fly x={80} y={16} size={24} from={[12, -8]} deep={3} wait={0.35}><Bubble tone="sage"><Big number="24">Free seats</Big></Bubble></Fly>
+    <Rise y={66} size={64}><Tables /></Rise>
+  </Scene>
+);
+const PlannerScene = () => (
+  <Scene>
+    <Block className="inset-0 bg-(--blush)" /><Block className="top-[24%] right-0 h-[76%] w-[52%] bg-(--rose)" />
+    <Cutout photo={pink} className="top-[30%] -left-[6%] w-[min(44cqw,46cqh)]" />
+    <Fly x={18} y={17} size={24} from={[-12, -8]} deep={4} wait={0.15}><Bubble tone="plum"><Big number="42">Days to go</Big></Bubble></Fly>
+    <Fly x={50} y={13} size={17} from={[0, -12]} deep={-3} wait={0.25}><Bubble><Icon d={CAKE} /></Bubble></Fly>
+    <Fly x={80} y={17} size={24} from={[12, -8]} deep={3} wait={0.35}><Bubble tone="blush"><Ring part={60}><strong className="block text-[1.8em] leading-tight">60%</strong><span className="text-[1.25em]">budget</span></Ring></Bubble></Fly>
+    <Fly x={9} y={48} size={14} from={[-14, 0]} deep={-4} wait={0.4}><Bubble tone="sage"><Icon d={CAMERA} /></Bubble></Fly>
+    <Fly x={92} y={46} size={13} from={[14, 0]} deep={-4} wait={0.45}><Bubble><Icon d={PEOPLE} /></Bubble></Fly>
+    <Rise><Planner /></Rise>
+  </Scene>
+);
+
 /** Designs as they look on a computer, in three columns that move slowly. Each one opens a preview. */
-function Wall({ screens, onOpen }: { screens: Screen[]; onOpen: (id: string) => void }) {
+function Wall({ screens, onOpen }: { screens: Screen[] } & Open) {
   const [moving, setMoving] = useState(true);
   // With only a few screens, every column has all of them in another order, and only the middle one is read aloud.
   const few = screens.length < 9;
   const columns = [1, 0, 2].map((column) => (few ? [...screens.slice(column), ...screens.slice(0, column)] : screens.filter((_, i) => i % 3 === column)));
   return (
-    <div className="wall group/wall absolute inset-0 overflow-hidden" data-moving={moving}>
+    <div className="wall group/wall absolute inset-0 overflow-hidden bg-[#dfa9a2]" data-moving={moving}>
       <div className="absolute inset-y-0 left-1/2 grid w-[250%] -translate-x-1/2 grid-cols-3 gap-4 sm:w-[180%] md:gap-6 lg:w-[165%]">
         {columns.map((column, c) => (
           <div key={c} className={`wall-column flex flex-col ${c === 1 ? "wall-down" : "-mt-24 md:-mt-32"}`}>
@@ -159,8 +198,8 @@ function Wall({ screens, onOpen }: { screens: Screen[]; onOpen: (id: string) => 
               const copy = half === 1 || (few && c !== 1);
               return (
               <button
-                key={`${half}-${screen.id}`} type="button" onClick={() => onOpen(screen.id)} aria-label={`Look inside ${screen.name}`} aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}
-                className="group relative mb-4 block shrink-0 overflow-hidden rounded-xl shadow-[0_16px_30px_-12px_rgb(28_21_56/0.45)] transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] md:mb-6"
+                key={`${half}-${screen.id}`} type="button" onClick={() => onOpen({ wall: "designs", id: screen.id })} aria-label={`Look inside ${screen.name}`} aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}
+                className="group relative mb-4 block shrink-0 overflow-hidden rounded-xl shadow-[0_16px_30px_-12px_rgb(61_8_16/0.45)] transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] md:mb-6"
               >
                 <Image src={screen.picture} alt="" width={1280} height={800} sizes="(min-width: 1024px) 32vw, 80vw" className="aspect-8/5 w-full rounded-none! object-cover object-top" />
                 <span className="absolute inset-0 grid place-items-center bg-violet-deep/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><span className="grid justify-items-center gap-3"><span className="font-display text-3xl">{screen.name}</span><span className="rounded-full bg-white px-5 py-2.5 font-semibold text-violet">Open preview</span></span></span>
@@ -175,9 +214,10 @@ function Wall({ screens, onOpen }: { screens: Screen[]; onOpen: (id: string) => 
   );
 }
 
-type Screen = { id: string; name: string; picture: string | StaticImageData };
+type Target = { wall: "designs" | "albums"; id: string };
+type Open = { onOpen: (target: Target) => void };
+type Screen = { id: string; name: string; picture: string };
 const DESIGNS: Screen[] = mix(templates).flatMap(({ id, name, wide }) => (wide ? [{ id, name, picture: wide }] : []));
-const ALBUMS: Screen[] = [["wedding", wedding], ["newborn", newborn], ["wedding-pre-shoot", preShoot], ["pregnancy", pregnancy]].map(([slug, picture]) => ({ id: slug as string, name: ALBUM_SAMPLES.find((sample) => sample.slug === slug)!.name, picture: picture as StaticImageData }));
 
 /** One of each kind of event in turn, so the wall does not show all weddings first. */
 function mix(all: readonly TemplateEntry[]) {
@@ -185,60 +225,93 @@ function mix(all: readonly TemplateEntry[]) {
   return Array.from({ length: Math.max(...kinds.map((kind) => kind.length)) }, (_, i) => kinds.flatMap((kind) => kind[i] ?? [])).flat();
 }
 
-type Feature = { name: string; text: string; ground: string; link: [label: string, href: string]; picture?: () => ReactNode; around?: () => ReactNode; wall?: "cards" | "designs" | "albums" };
+type Feature = { name: string; text: string; link: [label: string, href: string]; picture: (props: Open) => ReactNode; /** Only to look at. */ still?: boolean };
 const START: Feature["link"] = ["Start free", "/sign-up"];
 const FEATURES: Feature[] = [
-  { name: "Invitation", text: "It opens from an envelope with your guest's name on it. Choose a card to look inside.", ground: "bg-[#4a2c1a]", link: ["See all designs", "/designs"], wall: "cards" },
-  { name: "Event website", text: "Your programme, map and countdown on a website that works on phones and computers.", ground: "bg-[#dcdcf5]", link: ["See all designs", "/designs"], wall: "designs" },
-  { name: "Photo website", text: "Your wedding, newborn or pregnancy photos on a website of their own.", ground: "bg-[#fde0d6]", link: ["See the photo websites", "/albums"], wall: "albums" },
-  { name: "Guest list", text: "Add or import your guests, and send each one a personal link on WhatsApp.", ground: "bg-[#e4f0ff]", link: START, picture: GuestList, around: AroundGuests },
-  { name: "Replies", text: "Guests answer in one tap, without making an account. You see who is coming.", ground: "bg-[#5457e0]", link: START, picture: Replies, around: AroundReplies },
-  { name: "Table seating", text: "Start with a ready hall, then drag tables and guests. See which seats are still free.", ground: "bg-[#ffeccd]", link: START, picture: Tables, around: AroundTables },
-  { name: "Planner", text: "Keep your wedding checklist, budget and vendors in one place.", ground: "bg-[#dff1e6]", link: START, picture: Planner, around: AroundPlanner },
-  { name: "Guest photos", text: "With the guest gallery, everyone's pictures of the day come together.", ground: "bg-[#1f1147]", link: START, around: PhotoTable },
+  { name: "Invitation", text: "It opens from an envelope with your guest's name on it. Tap one to look inside.", link: ["See all designs", "/designs"], picture: Phones },
+  { name: "Event website", text: "Your programme, map and countdown on a website that works on phones and computers.", link: ["See all designs", "/designs"], picture: (props) => <Wall screens={DESIGNS} {...props} /> },
+  { name: "Photo website", text: "Your wedding, newborn or pregnancy photos on a website of their own.", link: ["See the photo websites", "/albums"], picture: Albums },
+  { name: "Guest list", text: "Add or import your guests, and send each one a personal link on WhatsApp.", link: START, picture: GuestScene, still: true },
+  { name: "Replies", text: "Guests answer in one tap, without making an account. You see who is coming.", link: START, picture: ReplyScene, still: true },
+  { name: "Table seating", text: "Start with a ready hall, then drag tables and guests. See which seats are still free.", link: START, picture: TableScene, still: true },
+  { name: "Planner", text: "Keep your wedding checklist, budget and vendors in one place.", link: START, picture: PlannerScene, still: true },
+  { name: "Guest photos", text: "With the guest gallery, everyone's pictures of the day come together.", link: START, picture: GuestPhotos, still: true },
 ];
 
-/** Large names on the left, and the chosen one fills the right side of the screen. On phones it opens under its name. */
+const linkClass = "inline-flex min-h-11 items-center font-semibold text-violet underline decoration-indigo underline-offset-6 hover:decoration-2";
+const Picture = ({ of: { picture: Part, still }, onOpen }: { of: Feature } & Open) => <div aria-hidden={still || undefined} className="absolute inset-0"><Part onOpen={onOpen} /></div>;
+
+/**
+ * Phones and tablets: cards to move with a finger.
+ * Computers: the names, and a picture of the chosen one. The part stays on the screen while the visitor scrolls, and every
+ * bit of scrolling brings the next name. How it stays is in globals.css, under .tour. Where it cannot stay
+ * (reduced motion, or a very low screen) the names work as buttons only.
+ */
 export function Features() {
   const [chosen, setChosen] = useState(0);
-  const [open, setOpen] = useState<{ wall: "designs" | "albums"; id: string } | null>(null);
-  const choose = (i: number, button: HTMLElement) => {
+  const [open, setOpen] = useState<Target | null>(null);
+  const tour = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const look = () => {
+      frame = 0;
+      if (!tour.current || !stage.current) return;
+      const way = tour.current.offsetHeight - stage.current.offsetHeight;
+      if (way < 50) return;
+      const gone = stage.current.getBoundingClientRect().top - tour.current.getBoundingClientRect().top;
+      const at = Math.min(FEATURES.length - 0.001, Math.max(0, (gone / way) * FEATURES.length));
+      setChosen(Math.floor(at));
+      stage.current.style.setProperty("--f", (at % 1).toFixed(3)); // how far through this name: things in the picture shift with it
+    };
+    const ask = () => { frame ||= requestAnimationFrame(look); };
+    ask();
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", ask);
+      removeEventListener("resize", ask);
+    };
+  }, []);
+
+  const choose = (i: number) => {
     setChosen(i);
-    // On phones a longer picture above has just closed, so the name may have moved off the top.
-    requestAnimationFrame(() => { if (button.getBoundingClientRect().top < 72) button.scrollIntoView({ block: "start" }); });
+    if (!tour.current || !stage.current) return;
+    const way = tour.current.offsetHeight - stage.current.offsetHeight;
+    // Go to the place on the page that belongs to this name, so the next bit of scrolling goes on from there.
+    if (way >= 50) scrollTo({ top: tour.current.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage.current).top) + ((i + 0.5) / FEATURES.length) * way, behavior: "instant" });
   };
+
+  const feature = FEATURES[chosen], { name: title, text, link } = feature;
   return (
     <>
-      <ul className="relative px-5 py-10 md:px-10 lg:flex lg:min-h-[max(42rem,calc(100svh-7.75rem))] lg:flex-col lg:justify-center lg:py-12 lg:pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]">
-        {FEATURES.map(({ name, text, ground, link, picture: Picture, around: Around, wall }, i) => {
-          const shown = i === chosen;
-          return (
-            <li key={name} className="lg:w-[calc(43vw-max(2.5rem,calc((100vw-72rem)/2+2.5rem))-3rem)]">
-              <h3>
-                <button type="button" aria-expanded={shown} onClick={(event) => choose(i, event.currentTarget)} className="flex min-h-14 w-full scroll-mt-20 items-center gap-4 py-1.5 text-left text-3xl transition-colors hover:text-violet md:text-[2.5rem] lg:py-2">
-                  {name}
-                  <svg viewBox="0 0 24 24" className={`ml-auto size-7 shrink-0 transition-transform lg:ml-0 ${shown ? "rotate-90 lg:rotate-0" : "lg:hidden"}`} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-                </button>
-              </h3>
-              {shown && (
-                <div className="pb-6 lg:pb-4">
-                  <p className="max-w-[36ch] text-lg text-ink-soft">{text}</p>
-                  <Link href={link[1]} className="mt-1 inline-flex min-h-11 items-center gap-2 font-semibold text-violet underline decoration-indigo underline-offset-6 hover:decoration-2">{link[0]}</Link>
-                  <div className={`feature-picture relative mt-4 h-[34rem] overflow-hidden rounded-[2rem] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:h-auto lg:w-[57vw] lg:rounded-none ${ground}`}>
-                    {wall === "cards" && <EnvelopeScene templates={templates} onOpen={(id) => setOpen({ wall: "designs", id })} />}
-                    {wall === "designs" && <Wall screens={DESIGNS} onOpen={(id) => setOpen({ wall, id })} />}
-                    {wall === "albums" && <AlbumTable screens={ALBUMS} onOpen={(id) => setOpen({ wall, id })} />}
-                    {Around && <Scene>
-                      <div aria-hidden="true"><Around /></div>
-                      {Picture && <Link href={link[1]} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10 grid place-items-center px-5 text-base"><Picture /></Link>}
-                    </Scene>}
-                  </div>
-                </div>
-              )}
+      <div className="px-5 pt-7 pb-12 lg:hidden">
+        <Rail down label="What you get">
+          {FEATURES.map((one) => (
+            <li key={one.name} className={`${RAIL_CARD} flex flex-col`}>
+              <div className={`relative h-[25rem] overflow-hidden rounded-[2rem] max-sm:h-[clamp(20.5rem,calc(100svh-18.5rem),27rem)]`}><Picture of={one} onOpen={setOpen} /></div>
+              <h3 className="mt-5 text-2xl">{one.name}</h3>
+              <p className="mt-1.5 flex-1 text-ink-soft">{one.text}</p>
+              <Link href={one.link[1]} className={linkClass}>{one.link[0]}</Link>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </Rail>
+      </div>
+      <div ref={tour} className="tour hidden lg:block">
+        <div ref={stage} className="tour-stage flex">
+          <ul className="flex w-[43vw] shrink-0 flex-col justify-center py-4 pr-12 pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]">
+            {FEATURES.map(({ name }, i) => (
+              <li key={name}>
+                <h3><button type="button" aria-expanded={i === chosen} onClick={() => choose(i)} className={`tour-name flex min-h-11 w-full items-center text-left whitespace-nowrap transition-colors hover:text-violet ${i === chosen ? "text-violet" : "text-ink"}`}>{name}<svg viewBox="0 0 24 24" className={`ml-4 size-7 transition-[opacity,translate] duration-500 ${i === chosen ? "" : "-translate-x-4 opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button></h3>
+                {i === chosen && <div className="pb-2"><p className="max-w-[36ch] text-lg text-ink-soft">{text}</p><Link href={link[1]} className={linkClass}>{link[0]}</Link></div>}
+              </li>
+            ))}
+          </ul>
+          <div key={title} className={`feature-picture relative min-h-0 flex-1 overflow-hidden`}><Picture of={feature} onOpen={setOpen} /></div>
+        </div>
+      </div>
       <PhonePreview start="computer" template={open?.wall === "designs" ? templates.find((template) => template.id === open.id) ?? null : null} onClose={() => setOpen(null)} />
       {open?.wall === "albums" && <AlbumPreview start="computer" sample={ALBUM_SAMPLES.find((sample) => sample.slug === open.id) ?? null} onClose={() => setOpen(null)} />}
     </>

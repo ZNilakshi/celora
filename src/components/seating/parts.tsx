@@ -41,7 +41,7 @@ export function Initials({ guest, name }: { guest: SeatGuest; name: string }) {
 /** A table without its name, for the Add tray. */
 export function TableArt({ shape, seats }: { shape: TableShape; seats: number }) {
   const { top, chairs } = tableDrawing({ shape, seats, turned: false });
-  return <><rect x={top.x} y={top.y} width={top.w} height={top.h} rx={shape === "round" ? top.w / 2 : 0.6} fill="#fff" stroke="#4b2382" strokeWidth=".2" />{chairs.map((chair, i) => <circle key={i} cx={chair.x} cy={chair.y} r=".75" fill="#cfd3ff" stroke="#4b2382" strokeWidth=".1" />)}</>;
+  return <><rect x={top.x} y={top.y} width={top.w} height={top.h} rx={shape === "round" ? top.w / 2 : 0.6} fill="#fff" stroke="#7a0f1f" strokeWidth=".2" />{chairs.map((chair, i) => <circle key={i} cx={chair.x} cy={chair.y} r=".75" fill="#f3cfc9" stroke="#7a0f1f" strokeWidth=".1" />)}</>;
 }
 
 export const seatsTaken = (table: TableView, guests: SeatGuest[]) => countPeople(guestsAt(guests, table.id));
