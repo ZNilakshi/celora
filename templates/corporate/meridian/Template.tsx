@@ -15,19 +15,19 @@ export default function Meridian({ data, showReply = true, extra }: TemplateProp
     <InvitationShell
       data={data}
       extra={extra}
-      className="bg-[color:var(--cf6f7fa,#f6f7fa)] text-[color:var(--c101828,#101828)]"
+      className="bg-[#f6f7fa] text-[#101828]"
       colours={{
-        "--inv-gate": "linear-gradient(135deg, var(--c1f3fd6,#1f3fd6) 55%, var(--c1a34b3,#1a34b3) 55%)",
-        "--inv-gate-ink": "var(--cffffff,#ffffff)",
-        "--inv-button": "var(--c1f3fd6,#1f3fd6)",
-        "--inv-button-ink": "var(--cffffff,#ffffff)",
+        "--inv-gate": "linear-gradient(135deg, #1f3fd6 55%, #1a34b3 55%)",
+        "--inv-gate-ink": "#ffffff",
+        "--inv-button": "#1f3fd6",
+        "--inv-button-ink": "#ffffff",
         "--inv-radius": "0.25rem",
-        "--env-paper": "var(--cffffff,#ffffff)",
-        "--env-flap": "var(--ce9ecf7,#e9ecf7)",
-        "--env-liner": "var(--c101828,#101828)",
-        "--env-ink": "var(--c101828,#101828)",
-        "--env-card": "var(--cdfe4f5,#dfe4f5)",
-        "--env-card-ink": "var(--c101828,#101828)",
+        "--env-paper": "#ffffff",
+        "--env-flap": "#e9ecf7",
+        "--env-liner": "#101828",
+        "--env-ink": "#101828",
+        "--env-card": "#dfe4f5",
+        "--env-card-ink": "#101828",
       }}
       seal={<TileSeal />}
       card={<span className="block px-5 pt-5 text-left font-sans text-xl leading-tight font-bold">{data.names.join(" & ")}</span>}
@@ -44,23 +44,23 @@ export default function Meridian({ data, showReply = true, extra }: TemplateProp
       <CoverPhoto data={data} className="max-w-2xl" />
 
       <div className="mx-auto max-w-2xl px-6">
-        <section className="grid grid-cols-[auto_1fr] items-center gap-x-6 border-y-4 border-[color:var(--c101828,#101828)] py-6">
-          <p className="text-7xl leading-none font-bold text-[color:var(--c1f3fd6,#1f3fd6)] tabular-nums">{formatDate(data.startsAt, data.language, { day: "numeric" })}</p>
+        <section className="grid grid-cols-[auto_1fr] items-center gap-x-6 border-y-4 border-[#101828] py-6">
+          <p className="text-7xl leading-none font-bold text-[#1f3fd6] tabular-nums">{formatDate(data.startsAt, data.language, { day: "numeric" })}</p>
           <div className="text-lg leading-snug">
             <p className="text-xl font-bold">{formatDate(data.startsAt, data.language, { month: "long", year: "numeric" })}</p>
             <p>{formatDate(data.startsAt, data.language, { weekday: "long" })}, {formatTime(data.startsAt.slice(11, 16), data.language)}</p>
             <p>{data.venue.name}</p>
           </div>
         </section>
-        <Countdown startsAt={data.startsAt} labels={labels} className="py-6" cellClassName="border-l border-[color:var(--c101828,#101828)]/25 first:border-0 [&_dd]:font-sans [&_dd]:font-bold" />
+        <Countdown startsAt={data.startsAt} labels={labels} className="py-6" cellClassName="border-l border-[#101828]/25 first:border-0 [&_dd]:font-sans [&_dd]:font-bold" />
 
         {data.programme.length > 0 && (
           <section className="pt-10">
             <h2 className="font-sans text-3xl font-bold">{labels.programme}</h2>
-            <ol className="mt-4 border-t border-[color:var(--c101828,#101828)]/25">
+            <ol className="mt-4 border-t border-[#101828]/25">
               {data.programme.map((item) => (
-                <li key={item.time + item.title} className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-[color:var(--c101828,#101828)]/25 py-4">
-                  <span className="font-bold text-[color:var(--c1f3fd6,#1f3fd6)] tabular-nums">{formatTime(item.time, data.language)}</span>
+                <li key={item.time + item.title} className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-[#101828]/25 py-4">
+                  <span className="font-bold text-[#1f3fd6] tabular-nums">{formatTime(item.time, data.language)}</span>
                   <span className="text-lg leading-snug">{item.title}</span>
                 </li>
               ))}

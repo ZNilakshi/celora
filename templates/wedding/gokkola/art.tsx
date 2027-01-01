@@ -1,4 +1,4 @@
-const LIGHT = "var(--cf2eda8,#f2eda8)", MID = "var(--cd5d66f,#d5d66f)", DARK = "var(--ca3b044,#a3b044)", FOLD = "var(--c74862c,#74862c)";
+const LIGHT = "#f2eda8", MID = "#d5d66f", DARK = "#a3b044", FOLD = "#74862c";
 
 /** One folded knot of the chain: four faces of a leaf strip, and the two cut ends that stand out. */
 const Knot = ({ y, s }: { y: number; s: number }) => (
@@ -56,5 +56,5 @@ export const Weave = () => (
 );
 
 export const KnotMark = ({ className = "size-full", ground = false }: { className?: string; ground?: boolean }) => (
-  <svg viewBox="-25 -25 50 50" className={className} aria-hidden="true">{ground && <circle r="24" fill="var(--c1d4a36,#1d4a36)" stroke={MID} />}<Knot y={0} s={ground ? 0.95 : 1.1} /></svg>
+  <svg viewBox="-25 -25 50 50" className={className} aria-hidden="true">{ground && <circle r="24" fill="#1d4a36" stroke={MID} />}<Knot y={0} s={ground ? 0.95 : 1.1} /></svg>
 );

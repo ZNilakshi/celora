@@ -4,8 +4,8 @@ export const COST_CATEGORIES = ["Venue and food", "Clothes and jewellery", "Phot
 export type CostCategory = (typeof COST_CATEGORIES)[number];
 
 export type TaskView = { id: string; title: string; done: boolean; /** "YYYY-MM-DD" */ due: string; monthsBefore?: number };
-export type CostView = { id: string; title: string; category: CostCategory; estimated: number; actual: number; paid: number };
-export type VendorView = { id: string; name: string; category: CostCategory; contact: string; phone: string; cost: number; paid: number; notes: string };
+export type CostView = { id: string; title: string; category: CostCategory; estimated: number; actual: number; paid: number; /** From the ready budget: which service it is for. */ key?: string };
+export type VendorView = { id: string; name: string; category: CostCategory; contact: string; phone: string; cost: number; paid: number; notes: string; /** The key of a service, when they chose one. */ role?: string };
 
 /** The same day some months earlier, or that month's last day. */
 export function monthsBefore(date: string, months: number) {
@@ -34,11 +34,47 @@ const HOMECOMING_TASKS = [
 ];
 export const readyTasks = (type: CoupleEvent) => (type === "wedding" ? WEDDING_TASKS : HOMECOMING_TASKS);
 
+/** What a wedding or homecoming usually needs. `share` is its percent of a ready budget, and `hire` is false when it is not a vendor. */
+export type Service = { key: string; label: string; category: CostCategory; share: Record<CoupleEvent, number>; hire: boolean };
+const service = (key: string, label: string, category: CostCategory, wedding: number, homecoming: number, hire = true): Service => ({ key, label, category, share: { wedding, homecoming }, hire });
+export const SERVICES: Service[] = [
+  service("venue", "Hall and food", "Venue and food", 45, 52),
+  service("photographer", "Photographer", "Photos and video", 9, 8),
+  service("video", "Videographer", "Photos and video", 5, 4),
+  service("decor", "Flowers and decorations", "Flowers and decorations", 9, 10),
+  service("poruwa", "Poruwa and ceremony", "Poruwa and ceremony", 3, 0),
+  service("dancers", "Dancers and drummers", "Music and entertainment", 2, 0),
+  service("music", "Band or DJ", "Music and entertainment", 4, 5),
+  service("clothes", "Clothes and jewellery", "Clothes and jewellery", 8, 7),
+  service("makeup", "Hair and make-up", "Clothes and jewellery", 4, 4),
+  service("cake", "Cake and gifts", "Invitations and gifts", 3, 3),
+  service("transport", "Wedding car", "Transport", 2, 2),
+  service("drinks", "Drinks", "Drinks", 4, 3, false),
+  service("extra", "Extra, for surprises", "Other", 2, 2, false),
+];
+export const servicesFor = (type: CoupleEvent) => SERVICES.filter((item) => item.share[type] > 0);
+/** The ready budget: the total, divided between the usual costs in full hundreds. The last one takes what is left. */
+export function readyBudget(type: CoupleEvent, total: number) {
+  const items = servicesFor(type).map((item) => ({ ...item, amount: Math.round((total * item.share[type]) / 10_000) * 100 }));
+  const last = items.at(-1)!;
+  last.amount = Math.max(0, last.amount + total - items.reduce((sum, item) => sum + item.amount, 0));
+  return items;
+}
+
+/** The vendors that do what this cost is for. Their price takes the place of its own. */
+export const vendorsOf = (cost: CostView, vendors: VendorView[]) => (cost.key ? vendors.filter((vendor) => vendor.role === cost.key && vendor.cost > 0) : []);
+
 /** Vendors count too, so nothing has to be typed twice. */
 export function budgetSummary(costs: CostView[], vendors: VendorView[]) {
+  const matched = new Set(costs.flatMap((cost) => vendorsOf(cost, vendors)));
   const rows = [
-    ...costs.map(({ category, estimated, actual, paid }) => ({ category, estimated, actual, paid })),
-    ...vendors.map(({ category, cost, paid }) => ({ category, estimated: cost, actual: cost, paid })),
+    ...costs.map((cost) => {
+      const { category, estimated, actual, paid } = cost;
+      const found = vendorsOf(cost, vendors);
+      if (!found.length) return { category, estimated, actual, paid };
+      return { category, estimated, actual: found.reduce((sum, vendor) => sum + vendor.cost, 0), paid: Math.max(paid, found.reduce((sum, vendor) => sum + vendor.paid, 0)) };
+    }),
+    ...vendors.filter((vendor) => !matched.has(vendor)).map(({ category, cost, paid }) => ({ category, estimated: cost, actual: cost, paid })),
   ].map((row) => ({ ...row, expected: row.actual || row.estimated, toPay: Math.max(0, (row.actual || row.estimated) - row.paid) }));
   const add = (list: typeof rows) => list.reduce(
     (sum, row) => ({ estimated: sum.estimated + row.estimated, actual: sum.actual + row.actual, paid: sum.paid + row.paid, expected: sum.expected + row.expected, toPay: sum.toPay + row.toPay }),

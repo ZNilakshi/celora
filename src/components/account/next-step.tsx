@@ -52,8 +52,8 @@ export function NextStep({ pack, designs, contact, reason }: { pack: PackageView
   // A paid customer may publish at any time, also while the design is being made.
   const early = publish && pack.toPublish.length > 0 && pack.events.some((event) => pack.toPublish.includes(event.id) && waitsForDesign(pack, event));
   return (
-    <section aria-label="What to do next" className="mt-6 grid grid-cols-1 justify-items-start gap-2.5 rounded-3xl bg-white p-5 shadow-[0_1.2rem_2.5rem_-1.6rem_rgb(90_70_10/0.45)] md:p-6">
-      <p className="rounded-full bg-(--butter) px-3.5 py-1 text-[0.9375rem] font-semibold text-violet-deep">What to do next</p>
+    <section aria-label="What to do next" className="mt-6 grid grid-cols-1 justify-items-start gap-2.5 rounded-3xl border border-line bg-white p-6 md:p-8">
+      <p className="text-ink-soft">What to do next</p>
       <h3 className="text-2xl md:text-3xl">{title}</h3>
       <p>{text}</p>
       {action}

@@ -520,7 +520,8 @@ test("reduced motion opens the envelope at once", async ({ page }) => {
   expect(await page.locator(".gate").evaluate((gate) => getComputedStyle(gate).visibility + getComputedStyle(gate).transitionProperty)).toBe("hiddennone");
 });
 
-test("previews carry the watermark", async ({ page }) => {
+test("previews show the invitation without a mark over it", async ({ page }) => {
   await page.goto("/preview/wedding/araliya/en");
-  await expect(page.locator(".watermark")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Open invitation/ })).toBeVisible();
+  await expect(page.locator(".watermark")).toHaveCount(0);
 });

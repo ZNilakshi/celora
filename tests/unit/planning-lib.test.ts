@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { toCsv } from "@/lib/csv";
 import { parseCsv, readGuestRows } from "@/lib/guest-import";
 import { cleanPhone, fillMessage, replySummary, type GuestView } from "@/lib/guests";
-import { budgetSummary, DEFAULT_KINDS, drinksEstimate, monthsBefore, readyTasks } from "@/lib/planner";
+import { budgetSummary, DEFAULT_KINDS, drinksEstimate, monthsBefore, readyBudget, readyTasks, servicesFor } from "@/lib/planner";
 import { mediaType, readRange } from "@/server/services/gallery";
 
 test("guest files: headers in any order, quotes, semicolons, Sinhala, and clear problems", () => {
@@ -69,4 +69,15 @@ test("files are recognised by their content", () => {
   expect(readRange("bytes=-10", 50)).toEqual({ start: 40, end: 49 });
   expect(readRange("bytes=60-", 50)).toBeNull();
   expect(readRange(null, 50)).toBeUndefined();
+});
+
+test("the ready budget uses the whole total, and a vendor replaces its estimate", () => {
+  for (const type of ["wedding", "homecoming"] as const) {
+    expect(servicesFor(type).reduce((sum, item) => sum + item.share[type], 0)).toBe(100);
+    for (const total of [10_000, 1_234_567, 3_000_000]) expect(readyBudget(type, total).reduce((sum, item) => sum + item.amount, 0)).toBe(total);
+  }
+  const hall = { id: "1", title: "Hall", category: "Venue and food" as const, estimated: 500, actual: 0, paid: 0, key: "venue" };
+  const vendor = { id: "2", name: "Lake Hall", category: "Venue and food" as const, contact: "", phone: "", cost: 400, paid: 100, notes: "", role: "venue" };
+  expect(budgetSummary([hall], [vendor])).toMatchObject({ estimated: 500, actual: 400, paid: 100, expected: 400, toPay: 300 });
+  expect(budgetSummary([hall], [{ ...vendor, cost: 0, paid: 0 }])).toMatchObject({ expected: 500, toPay: 500 }); // no price yet
 });

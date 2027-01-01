@@ -41,7 +41,7 @@ export function AreaHeader({ title, area, space, help, action }: { title: string
   return (
     <div className="grid grid-cols-1 gap-4 print:hidden">
       <EventSwitcher choices={choices} current={space.event.id} />
-      <PlaceTop tone={area === "guests" ? "white" : "yellow"} title={title} action={action}><p>{help}</p></PlaceTop>
+      <PlaceTop tone={area === "guests" ? "white" : "pale"} title={title} action={action}><p>{help}</p></PlaceTop>
       <AreaTabs tabs={tabs} eventId={space.event.id} label={area === "guests" ? "Guests" : "Planner"} />
     </div>
   );

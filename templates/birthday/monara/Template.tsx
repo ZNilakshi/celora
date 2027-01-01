@@ -15,24 +15,24 @@ export default function Monara({ data, showReply = true, extra }: TemplateProps)
     <InvitationShell
       data={data}
       extra={extra}
-      className="bg-[color:var(--cfff7e3,#fff7e3)] text-[color:var(--c1b2358,#1b2358)]"
+      className="bg-[#fff7e3] text-[#1b2358]"
       colours={{
-        "--inv-gate": "radial-gradient(circle at 50% 35%, var(--cffdb85,#ffdb85), var(--cffc64a,#ffc64a))",
-        "--inv-gate-ink": "var(--c1b2358,#1b2358)",
-        "--inv-button": "var(--c0f6f70,#0f6f70)",
-        "--inv-button-ink": "var(--cffffff,#ffffff)",
+        "--inv-gate": "radial-gradient(circle at 50% 35%, #ffdb85, #ffc64a)",
+        "--inv-gate-ink": "#1b2358",
+        "--inv-button": "#0f6f70",
+        "--inv-button-ink": "#ffffff",
         "--inv-radius": "0.75rem",
-        "--env-paper": "var(--c0f6f70,#0f6f70)",
-        "--env-flap": "var(--c138183,#138183)",
-        "--env-liner": "var(--cef6a45,#ef6a45)",
-        "--env-ink": "var(--cffffff,#ffffff)",
-        "--env-card": "var(--cfff7e3,#fff7e3)",
-        "--env-card-ink": "var(--c1b2358,#1b2358)",
+        "--env-paper": "#0f6f70",
+        "--env-flap": "#138183",
+        "--env-liner": "#ef6a45",
+        "--env-ink": "#ffffff",
+        "--env-card": "#fff7e3",
+        "--env-card-ink": "#1b2358",
       }}
       seal={<FeatherSeal />}
       card={<span className="flex h-full flex-col items-center gap-1 pt-3 font-display text-2xl leading-tight"><FeatherMark className="h-10" />{data.names.join(" & ")}</span>}
     >
-      <header className="overflow-hidden bg-[color:var(--cffc64a,#ffc64a)] text-center">
+      <header className="overflow-hidden bg-[#ffc64a] text-center">
         <div className="mx-auto max-w-lg px-6 pt-12 pb-9">
           <Peacock age={data.detail} className="w-full" />
           <p className="mt-7 text-lg">{data.invitationLine}</p>
@@ -43,12 +43,12 @@ export default function Monara({ data, showReply = true, extra }: TemplateProps)
       </header>
       <CoverPhoto data={data} />
 
-      <section className="bg-[color:var(--c0f6f70,#0f6f70)] px-6 py-9 text-center text-white">
+      <section className="bg-[#0f6f70] px-6 py-9 text-center text-white">
         <p className="font-display text-3xl leading-tight">{formatDate(data.startsAt, data.language, { weekday: "long", day: "numeric", month: "long" })}</p>
         <p className="mt-1 text-lg">{formatTime(data.startsAt.slice(11, 16), data.language)}, {data.venue.name}</p>
         <Countdown startsAt={data.startsAt} labels={labels} className="mx-auto mt-7 max-w-md" cellClassName="border-l border-white/35 first:border-0" />
       </section>
-      <FeatherRow className="block h-12 w-full bg-[color:var(--cffc64a,#ffc64a)]" />
+      <FeatherRow className="block h-12 w-full bg-[#ffc64a]" />
 
       <div className="mx-auto max-w-lg px-6">
         {data.programme.length > 0 && (
@@ -56,11 +56,11 @@ export default function Monara({ data, showReply = true, extra }: TemplateProps)
             <h2 className="text-4xl">{labels.programme}</h2>
             <ol className="mt-5">
               {data.programme.map((item) => (
-                <li key={item.time + item.title} className="grid grid-cols-[2.25rem_1fr] items-center gap-4 border-b-2 border-[color:var(--cffc64a,#ffc64a)] py-4 last:border-0">
+                <li key={item.time + item.title} className="grid grid-cols-[2.25rem_1fr] items-center gap-4 border-b-2 border-[#ffc64a] py-4 last:border-0">
                   <FeatherMark className="w-9" />
                   <div>
                     <p className="font-display text-2xl leading-tight">{item.title}</p>
-                    <p className="font-semibold text-[color:var(--c0f6f70,#0f6f70)]">{formatTime(item.time, data.language)}</p>
+                    <p className="font-semibold text-[#0f6f70]">{formatTime(item.time, data.language)}</p>
                   </div>
                 </li>
               ))}
@@ -80,7 +80,7 @@ export default function Monara({ data, showReply = true, extra }: TemplateProps)
 
         <StoryAndPhotos data={data} heading="text-4xl" />
         {showReply && (
-          <section className="border-t-2 border-[color:var(--c0f6f70,#0f6f70)] pt-10 pb-28">
+          <section className="border-t-2 border-[#0f6f70] pt-10 pb-28">
             <h2 className="text-4xl">{labels.reply}</h2>
             <p className="mt-2 mb-6">{labels.replyBy}: {formatDate(data.replyBy, data.language, { day: "numeric", month: "long", year: "numeric" })}</p>
             <ReplyForm guest={data.guest} labels={labels} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SLIDE } from "@/components/account/slide";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -85,11 +86,12 @@ export function AddSecondCard({ eventId, type, joinable }: { eventId: string; ty
 export function EmptySpace({ eventId, type, joinable, ownDesign = false }: { /** Our team makes it a design too. */ ownDesign?: boolean; eventId: string; type: string; joinable: Joinable[] }) {
   const [open, setOpen] = useState(false);
   return (
-    <li>
-      <div className="grid justify-items-start gap-4 border-2 border-dashed border-violet/40 bg-white p-5">
-        <div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-9 place-items-center border-2 border-dashed border-violet/60 font-semibold text-violet">2</span><h3 className="text-2xl first-letter:uppercase">{type}</h3></div>
-        <p>Your plan includes a {type} invitation. It has its own date, venue, design and link.{ownDesign && ` Our team makes its design too.`}</p>
-        <Button onClick={() => setOpen(true)}>Create the {type}</Button>
+    <li className={`${SLIDE} grid grid-cols-1 content-start justify-items-center gap-5`}>
+      <div aria-hidden="true" className="grid h-98 w-48 place-items-center rounded-[2.1rem] border-2 border-dashed border-[#b8b19c] bg-ivory/90"><span className="text-5xl font-light text-ink-soft">+</span></div>
+      <div className="grid max-w-80 justify-items-center gap-2 text-center">
+        <h3 className="text-2xl first-letter:uppercase">{type}</h3>
+        <p>In your plan{ownDesign ? ", with its own new design" : ", with its own design and link"}</p>
+        <Button className="mt-1" onClick={() => setOpen(true)}>Create the {type}</Button>
       </div>
       <BottomSheet open={open} onClose={() => setOpen(false)} title={`Your ${type}`}>
         <AddSecondForm eventId={eventId} type={type} joinable={joinable} onDone={() => setOpen(false)} />

@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ErrorText, useAction } from "@/components/ui/submit";
 import { inviteUrl } from "@/lib/address";
+import { TrashIcon } from "@/components/ui/icons";
 import { callApi } from "@/lib/api-client";
 
 /** Publishes everything the payment covers with one tap. */
@@ -37,9 +38,9 @@ export function ShareLink({ slug, eventId, name }: { slug: string; eventId: stri
   useEffect(() => setOrigin(window.location.origin), []);
   const link = inviteUrl(origin, slug);
   return (
-    <div className="grid gap-3">
+    <div className="grid w-full min-w-0 gap-1">
       <a href={link} target="_blank" rel="noopener" className="flex min-h-11 items-center font-semibold break-all text-violet underline decoration-indigo underline-offset-4">{link}</a>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap justify-[inherit] gap-2">
         <ButtonLink href={`/app/guests?event=${eventId}`} aria-label={`Share with guests: ${name}`}>Share with guests</ButtonLink>
         <Button variant="secondary" aria-label={`Copy link: ${name}`} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied("yes"), () => setCopied("no"))}>Copy link</Button>
       </div>
@@ -48,18 +49,18 @@ export function ShareLink({ slug, eventId, name }: { slug: string; eventId: stri
   );
 }
 
-export function DeleteEventButton({ eventId, name }: { eventId: string; name: string }) {
+export function DeleteEventButton({ eventId, name, icon = false }: { eventId: string; name: string; /** Only a bin, where there is little room. */ icon?: boolean }) {
   const router = useRouter();
   const { busy, error, run } = useAction();
   return (
     <>
-      <Button variant="quiet" disabled={busy} aria-label={`Delete ${name}`} onClick={() => {
+      <Button variant="quiet" className={icon ? "size-12 px-0! text-ink-soft" : ""} disabled={busy} aria-label={`Delete ${name}`} title="Delete" onClick={() => {
         if (!window.confirm(`Delete the invitation for ${name}? This cannot be undone.`)) return;
         run(async () => {
           await callApi(`/api/events/${eventId}`, "DELETE");
           router.refresh();
         });
-      }}>Delete</Button>
+      }}>{icon ? <TrashIcon /> : "Delete"}</Button>
       <ErrorText>{error}</ErrorText>
     </>
   );

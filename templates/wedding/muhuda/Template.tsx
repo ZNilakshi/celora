@@ -9,19 +9,19 @@ export default function Muhuda({ data, showReply = true, extra }: TemplateProps)
     <InvitationShell
       data={data}
       extra={extra}
-      className={`${josefin.variable} bg-[color:var(--cf4e7cd,#f4e7cd)] text-[color:var(--c123f47,#123f47)] [--face-display:var(--font-josefin)]`}
+      className={`${josefin.variable} bg-[#f4e7cd] text-[#123f47] [--face-display:var(--font-josefin)]`}
       colours={{
-        "--inv-gate": "linear-gradient(var(--c0f6873,#0f6873), var(--c2b9ca3,#2b9ca3) 58%, var(--c79cfca,#79cfca) 84%, var(--cffffff,#ffffff) 84.2%, var(--cffffff,#ffffff) 84.9%, var(--cf4e7cd,#f4e7cd) 85.1%)",
-        "--inv-gate-ink": "var(--cffffff,#ffffff)",
-        "--inv-button": "var(--c0f6873,#0f6873)",
-        "--inv-button-ink": "var(--cffffff,#ffffff)",
+        "--inv-gate": "linear-gradient(#0f6873, #2b9ca3 58%, #79cfca 84%, #ffffff 84.2%, #ffffff 84.9%, #f4e7cd 85.1%)",
+        "--inv-gate-ink": "#ffffff",
+        "--inv-button": "#0f6873",
+        "--inv-button-ink": "#ffffff",
         "--inv-radius": "999px",
-        "--env-paper": "var(--cfffaf0,#fffaf0)",
-        "--env-flap": "var(--cf8ecd3,#f8ecd3)",
-        "--env-liner": "var(--c2b9ca3,#2b9ca3)",
-        "--env-ink": "var(--c123f47,#123f47)",
-        "--env-card": "var(--cdff1ec,#dff1ec)",
-        "--env-card-ink": "var(--c123f47,#123f47)",
+        "--env-paper": "#fffaf0",
+        "--env-flap": "#f8ecd3",
+        "--env-liner": "#2b9ca3",
+        "--env-ink": "#123f47",
+        "--env-card": "#dff1ec",
+        "--env-card-ink": "#123f47",
       }}
       seal={<ShellSeal />}
       card={<span className="block px-5 pt-6 text-left font-display text-2xl leading-tight font-light">{data.names.join(" & ")}</span>}
@@ -31,7 +31,7 @@ export default function Muhuda({ data, showReply = true, extra }: TemplateProps)
         <div className="relative mx-auto -mt-3 w-full max-w-5xl px-6 pb-10 md:text-center">
           <p>{data.invitationLine}</p>
           <h1 className="mt-3 font-display text-[clamp(2.9rem,15vw,5.5rem)] leading-[0.98] font-light tracking-tight">
-            {data.names.map((name, i) => <span key={i} className="block md:inline">{i > 0 && <span className="text-[color:var(--c1d7f86,#1d7f86)]">&amp; </span>}{name} </span>)}
+            {data.names.map((name, i) => <span key={i} className="block md:inline">{i > 0 && <span className="text-[#1d7f86]">&amp; </span>}{name} </span>)}
           </h1>
           <p className="mt-5 text-lg font-semibold">{longDate(data)}</p>
           <p>{timeAndPlace(data)}</p>
@@ -41,14 +41,14 @@ export default function Muhuda({ data, showReply = true, extra }: TemplateProps)
         data={data}
         showReply={showReply}
         look={{
-          ground: "bg-[color:var(--cfffaf0,#fffaf0)]",
+          ground: "bg-[#fffaf0]",
           heading: "font-display text-4xl font-light",
           message: "font-display text-2xl leading-snug font-light",
-          countdown: "rounded-[2rem] bg-[color:var(--c0f6873,#0f6873)] py-5 text-white",
+          countdown: "rounded-[2rem] bg-[#0f6873] py-5 text-white",
           programme: "cards",
-          card: "rounded-[1.5rem] bg-[color:var(--cdff1ec,#dff1ec)]",
-          rule: "border-[color:var(--c79cfca,#79cfca)]",
-          accent: "text-[color:var(--c136a72,#136a72)]",
+          card: "rounded-[1.5rem] bg-[#dff1ec]",
+          rule: "border-[#79cfca]",
+          accent: "text-[#136a72]",
           divider: <WaveLine />,
         }}
       />

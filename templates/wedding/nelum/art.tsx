@@ -11,34 +11,34 @@ const LAYERS: { angles: number[]; size: number; fill: string }[] = [
 function Flower({ id }: { id: string }) {
   return LAYERS.map(({ angles, size, fill }, layer) => angles.map((angle) => (
     <g key={`${layer}${angle}`} transform={`rotate(${angle}) scale(${size})`}>
-      <path d={PETAL} fill={`url(#${id}-${fill})`} stroke="var(--cc79a4e,#c79a4e)" strokeWidth="1.1" />
-      <path d={VEINS} fill="none" stroke="var(--cc0628d,#c0628d)" strokeOpacity="0.35" strokeWidth="0.7" />
+      <path d={PETAL} fill={`url(#${id}-${fill})`} stroke="#c79a4e" strokeWidth="1.1" />
+      <path d={VEINS} fill="none" stroke="#c0628d" strokeOpacity="0.35" strokeWidth="0.7" />
     </g>
   )));
 }
 
 const Colours = ({ id }: { id: string }) => (
   <defs>
-    {([["back", "var(--cf2a9c3,#f2a9c3)", "var(--cc9548a,#c9548a)"], ["middle", "var(--cfbd3df,#fbd3df)", "var(--cdd74a2,#dd74a2)"], ["front", "var(--cfff6f4,#fff6f4)", "var(--cf0a3c0,#f0a3c0)"]] as const).map(([name, base, tip]) => (
+    {([["back", "#f2a9c3", "#c9548a"], ["middle", "#fbd3df", "#dd74a2"], ["front", "#fff6f4", "#f0a3c0"]] as const).map(([name, base, tip]) => (
       <linearGradient key={name} id={`${id}-${name}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0.1" stopColor={base} /><stop offset="1" stopColor={tip} /></linearGradient>
     ))}
-    <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--c8db89a,#8db89a)" /><stop offset="1" stopColor="var(--c3f7a66,#3f7a66)" /></linearGradient>
+    <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8db89a" /><stop offset="1" stopColor="#3f7a66" /></linearGradient>
   </defs>
 );
 
 const Leaf = ({ x, y, r, tilt = 0 }: { x: number; y: number; r: number; tilt?: number }) => (
   <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(1 .36)`}>
-    <circle r={r} fill="url(#ne-leaf)" stroke="var(--cc79a4e,#c79a4e)" strokeWidth="1.6" />
-    {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M0 0L0 ${-r * 0.93}`} transform={`rotate(${(i * 360) / 14})`} stroke="var(--cd7e8d2,#d7e8d2)" strokeOpacity="0.55" strokeWidth="1.3" />)}
+    <circle r={r} fill="url(#ne-leaf)" stroke="#c79a4e" strokeWidth="1.6" />
+    {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M0 0L0 ${-r * 0.93}`} transform={`rotate(${(i * 360) / 14})`} stroke="#d7e8d2" strokeOpacity="0.55" strokeWidth="1.3" />)}
   </g>
 );
 
 /** A bud on a long stem. */
 const Bud = ({ x, top, lean }: { x: number; top: number; lean: number }) => (
   <g>
-    <path d={`M${x} ${top}Q${x + lean} ${(top + 330) / 2} ${x + lean * 1.4} 330`} fill="none" stroke="var(--c3f7a66,#3f7a66)" strokeWidth="4" />
+    <path d={`M${x} ${top}Q${x + lean} ${(top + 330) / 2} ${x + lean * 1.4} 330`} fill="none" stroke="#3f7a66" strokeWidth="4" />
     <g transform={`translate(${x} ${top + 4}) rotate(${-lean * 0.5}) scale(.62)`}>
-      {[-16, 16, 0].map((angle) => <path key={angle} d={PETAL} transform={`rotate(${angle})`} fill={`url(#ne-${angle ? "back" : "middle"})`} stroke="var(--cc79a4e,#c79a4e)" strokeWidth="1.4" />)}
+      {[-16, 16, 0].map((angle) => <path key={angle} d={PETAL} transform={`rotate(${angle})`} fill={`url(#ne-${angle ? "back" : "middle"})`} stroke="#c79a4e" strokeWidth="1.4" />)}
     </g>
   </g>
 );
@@ -68,7 +68,7 @@ export function LotusMark({ id, className = "", round = false }: { id: string; c
   return (
     <svg viewBox={round ? "-150 -150 300 300" : "-150 -150 300 160"} className={className} aria-hidden="true">
       <Colours id={id} />
-      {round && <circle r="146" fill="var(--c4a2140,#4a2140)" stroke="var(--cd9b06a,#d9b06a)" strokeWidth="6" />}
+      {round && <circle r="146" fill="#4a2140" stroke="#d9b06a" strokeWidth="6" />}
       <g transform={round ? "translate(0 56) scale(.86)" : undefined}><Flower id={id} /></g>
     </svg>
   );

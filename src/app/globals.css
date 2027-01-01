@@ -17,7 +17,7 @@
 
 /* Invitations and photo websites use the first fonts. .site-type gives our own pages theirs. */
 @theme inline {
-  --font-display: var(--face-display, var(--font-marcellus)), var(--font-sinhala), var(--font-tamil), serif;
+  --font-display: var(--own-display, var(--face-display, var(--font-marcellus))), var(--own-sinhala, var(--font-sinhala)), var(--own-tamil, var(--font-tamil)), serif;
   --font-sans: var(--face-text, var(--font-karla)), var(--font-sinhala), var(--font-tamil), sans-serif;
 }
 
@@ -42,7 +42,7 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
+    font-family: var(--own-display, var(--font-marcellus)), var(--own-sinhala, var(--font-sinhala)), var(--own-tamil, var(--font-tamil)), serif;
     line-height: 1.15;
     text-wrap: balance;
   }
@@ -95,16 +95,20 @@
     --button-hover: var(--color-violet-deep);
     --button-ink: var(--color-ivory);
   }
-  /* The dashboard is white and yellow, with warm dark words and no green. Yellow marks the main button and where you are. */
+  /* The dashboard is quiet, like paper: warm white, dark words and buttons, and a little yellow where they are. The rest of its colour comes from photos of real tulips. */
   .site-type.dash {
-    --color-violet: #40392a;
-    --color-violet-deep: #2b261b;
-    --color-ink: #2b2820;
-    --color-ink-soft: #625c4d;
-    background: linear-gradient(180deg, #fbeeb6 0, var(--color-ivory) 30rem);
-    --button: var(--sun);
-    --button-hover: #e8bc35;
-    --button-ink: var(--color-violet-deep);
+    --color-violet: #3b382e;
+    --color-violet-deep: #24221b;
+    --color-indigo: #6f6a58;
+    --color-ink: #2a2821;
+    --color-ink-soft: #66624f;
+    --color-line: #e6e2d6;
+    --color-mist: #f4f1e9;
+    --color-ivory: #fbfaf6;
+    --sun: #f7d96f;
+    --butter: #fdf3cb;
+    --cream: #fdf8e3;
+    background: linear-gradient(180deg, #fdf1c0 0, var(--color-ivory) 24rem);
   }
   .site-type :is(h1, h2, h3, h4, .font-display) {
     font-family: var(--face-display), var(--font-sinhala), var(--font-tamil), serif;
@@ -493,14 +497,6 @@ body:has(.story, .designs-page, .wide-page) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-.watermark {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='170'%3E%3Ctext x='95' y='90' transform='rotate(-28 95 85)' text-anchor='middle' font-family='sans-serif' font-size='24' letter-spacing='3' fill='%23fff' fill-opacity='.34' stroke='%23000' stroke-opacity='.2' stroke-width='.7'%3EPreview%3C/text%3E%3C/svg%3E");
 }
 
 .sheet {

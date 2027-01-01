@@ -1,3 +1,4 @@
+import type { Lettering } from "@/lib/lettering";
 import type { Cloth } from "@/lib/clothes";
 
 export type EventType = "wedding" | "homecoming" | "birthday" | "corporate" | "baby-shower";
@@ -41,8 +42,8 @@ export type InvitationData = {
   dressColours?: string[];
   /** Clothes to wear, shown on hangers. */
   clothes?: Cloth[];
-  /** The colours the host chose, for the variables of the design. */
-  colours?: Record<string, string>;
+  /** What the host chose instead of the lettering of the design. */
+  lettering?: Lettering;
   contacts?: { name: string; phone: string }[];
   /** The last words of the invitation. */
   thanks?: string;

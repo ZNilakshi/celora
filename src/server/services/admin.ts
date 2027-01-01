@@ -40,7 +40,7 @@ export async function adminOverview(admin: UserDoc) {
     User.countDocuments({ role: "customer" }),
     Event.countDocuments({ status: "published" }),
     Order.aggregate<{ total: number }>([{ $match: { status: "approved" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
-    Activity.find().sort({ createdAt: -1 }).limit(8),
+    Activity.find().sort({ createdAt: -1 }).limit(5),
     Support.countDocuments({ handled: false }),
     designsToDo(),
     albumsToDo(),

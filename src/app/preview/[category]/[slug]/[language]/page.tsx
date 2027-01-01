@@ -26,10 +26,5 @@ export default async function PreviewPage({ params }: PageProps<"/preview/[categ
   if (!entry || !lang) notFound();
 
   const Template = templateComponents[entry.id];
-  return (
-    <>
-      <Template data={sampleInvitation(category === "custom" ? `${entry.category}/custom` : entry.id, lang)} />
-      <div className="watermark" aria-hidden="true" />
-    </>
-  );
+  return <Template data={sampleInvitation(category === "custom" ? `${entry.category}/custom` : entry.id, lang)} />;
 }

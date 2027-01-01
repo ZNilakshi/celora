@@ -131,7 +131,7 @@ test("the editor shows a phone and a computer, and its parts close and open", as
   await signUp(page, `parts-${Date.now().toString(36)}@example.com`);
   await page.reload();
   const part = (name: string) => page.getByRole("button", { name, exact: true });
-  for (const name of ["Design", "Colours", "Dress code", "Names and words", "Date and venue", "Programme"]) {
+  for (const name of ["Design", "Font", "Dress code and colours", "Names and words", "Date and venue", "Programme"]) {
     await expect(part(name)).toHaveAttribute("aria-expanded", "false"); // every time they come back
     await part(name).click();
     await expect(part(name)).toHaveAttribute("aria-expanded", "true");
@@ -139,7 +139,7 @@ test("the editor shows a phone and a computer, and its parts close and open", as
     await expect(part(name)).toHaveAttribute("aria-expanded", "false");
   }
   await expect(field(page, "First name")).toHaveCount(0);
-  await expect(page.getByText("Ama & Ravi", { exact: true })).toBeVisible();
+  await expect(page.getByRole("paragraph").filter({ hasText: /^Ama & Ravi$/ })).toBeVisible();
   await expectFitsPhone(page);
 
   // What was typed is still there, also in the date, which keeps its own text.
@@ -167,7 +167,7 @@ test("Home opens every part with one tap, the menu stays in Studio, and the prev
   const id = await signUp(page, `places-${Date.now()}@example.com`);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }).click(); // the editor has the menu too
   const places = page.getByRole("navigation", { name: "Your places" }).getByRole("link");
-  await expect(places).toHaveText(["Invitation", "Guest list", "Replies", "Tables", "Photos", "Checklist", /Budget$/, "Vendors", "Drinks", "Publish", "Family", "Help"]);
+  await expect(places).toHaveText(["Guest list", "Replies", "Tables", "Photos", "Checklist", "Budget", "Vendors", "Drinks", "Payment", "Family", "Help"]);
   await expectFitsPhone(page);
   await expect(page.locator(`iframe[src="/my-invitation/${id}"]`).filter({ visible: true }).first().contentFrame().getByRole("heading", { level: 1 })).toContainText("Ama");
   await places.filter({ hasText: "Budget" }).click();
@@ -197,35 +197,40 @@ test("Change design shows every design with the customer's own names", async ({ 
   await expect(page.getByText("Beeralu", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
-test("the host chooses colours and clothes, and the invitation shows them", async ({ page }) => {
+test("the host chooses fonts, clothes and colours to wear, and the invitation shows them", async ({ page }) => {
   test.setTimeout(90_000);
   const id = await signUp(page, `looks-${Date.now()}@example.com`);
   const saved = () => expect(page.getByRole("status").filter({ hasText: /^Saved\./ })).toBeVisible();
+  const letters = () => page.getByRole("heading", { level: 1 }).evaluate((h) => getComputedStyle(h).fontFamily);
   const ground = () => page.locator("[lang=en] .gate").evaluate((gate) => getComputedStyle(gate.parentElement!).backgroundColor);
   await button(page, "Navy and gold").click();
   await expect(button(page, "Navy and gold")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Colour 1", { exact: true })).toHaveValue("#24407a");
   for (const name of ["Kandyan saree", "Suit", "Kurta"]) await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: "Kurta", exact: true }).click(); // and not this one
+  await button(page, "Calligraphy").click();
+  const alphabets = page.getByRole("group", { name: "Letters" });
+  await alphabets.getByText("Tamil").click();
+  await button(page, "Handwriting").click();
+  await alphabets.getByText("Sinhala").click();
+  await button(page, "Traditional").click();
   await saved();
   await expectFitsPhone(page);
-  await page.screenshot({ path: "screenshots/phone-colours-clothes.jpg", type: "jpeg", fullPage: true });
+  await page.screenshot({ path: "screenshots/phone-fonts-clothes.jpg", type: "jpeg", fullPage: true });
   await page.goto(`/my-invitation/${id}`);
   await expect(page.locator("[data-clothes] li")).toHaveText(["Kandyan saree", "Suit"]);
-  const navy = await ground();
-  await page.goto(`/my-invitation/${id}?design=wedding%2Fnelum`);
-  await expect(page.locator("[style*='--c']").first()).toBeAttached();
+  expect(await ground()).toBe("rgb(220, 234, 214)"); // the invitation keeps the colours of its design
+  for (const font of [/Pinyon/, /Abhaya/, /Kavivanar/]) expect(await letters()).toMatch(font);
+  await page.goto(`/my-invitation/${id}?design=wedding%2Fbeeralu`);
+  for (const font of [/Pinyon/, /Abhaya/, /Kavivanar/]) expect(await letters()).toMatch(font); // also in another design
   await page.goto(`/app/studio/${id}`);
+  await expect(page.getByText("English: Calligraphy, Sinhala: Traditional, Tamil: Handwriting")).toBeVisible();
   await openParts(page);
-  await page.getByLabel("Main colour").fill("#aa3366"); // their own
+  await page.getByLabel("Colour 1", { exact: true }).fill("#aa3366"); // their own
   await expect(button(page, "Navy and gold")).toHaveAttribute("aria-pressed", "false");
+  await button(page, "Font of the design").click();
   await saved();
   await page.goto(`/my-invitation/${id}`);
-  const own = await ground();
-  expect(own).not.toBe(navy);
-  await page.goto(`/app/studio/${id}`);
-  await openParts(page);
-  await button(page, "Colours of the design").click();
-  await saved();
-  await page.goto(`/my-invitation/${id}`);
-  expect(await ground()).toBe("rgb(220, 234, 214)");
+  expect(await letters()).toMatch(/Marcellus/);
+  expect(await letters()).toMatch(/Abhaya/);
 });

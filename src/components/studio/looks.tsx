@@ -1,38 +1,51 @@
 "use client";
 
+import { useState, type CSSProperties } from "react";
 import { OnHanger } from "@/components/invitation/clothes";
+import { lettersOf } from "@/components/invitation/fonts";
 import { DressColoursField } from "@/components/studio/extras";
 import { Section } from "@/components/studio/section";
+import { ChipGroup } from "@/components/ui/chip-group";
 import { TextField } from "@/components/ui/field";
 import { CLOTHES, CLOTH_IDS } from "@/lib/clothes";
-import { ownColours, THEMES, type ColourTheme } from "@/lib/colour-theme";
+import type { Language } from "@/lib/invitation";
+import { LETTERING, type Lettering } from "@/lib/lettering";
 import type { Draft } from "@/lib/draft";
 
 type Props = { draft: Draft; change: (changes: Partial<Draft>) => void };
-const tile = "relative flex min-h-14 w-full items-center gap-3 rounded-2xl max-sm:h-full max-sm:flex-col max-sm:items-start max-sm:gap-2 border border-line bg-white px-3 py-2 text-left leading-tight font-medium hover:border-(--sun) aria-pressed:border-(--sun) aria-pressed:bg-(--butter)";
-const Dots = ({ colours }: { colours: string[] }) => <span aria-hidden="true" className="flex shrink-0">{colours.map((colour, i) => <span key={i} style={{ backgroundColor: colour }} className="-ml-2.5 size-8 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.12)] first:ml-0" />)}</span>;
+const fontTile = "grid h-full min-h-20 w-full content-center rounded-2xl border border-line bg-white px-4 py-2 text-left hover:border-violet aria-pressed:border-violet aria-pressed:bg-(--butter)";
+const ALPHABETS = { en: "English", si: "Sinhala", ta: "Tamil" } as const satisfies Record<Language, string>;
+const TABS = (Object.keys(ALPHABETS) as Language[]).map((value) => ({ value, label: ALPHABETS[value] }));
+/** Shown when their names are not in this alphabet. */
+const SAMPLE: Record<Language, [letters: RegExp, words: string]> = { en: [/[a-z]/i, "Your names"], si: [/[\u0D80-\u0DFF]/, "ආයුබෝවන්"], ta: [/[\u0B80-\u0BFF]/, "வணக்கம்"] };
 
-/** Ready colour themes, and two colours of their own. */
-export function Colours({ draft, change }: Props) {
-  const { theme } = draft;
-  const ready = THEMES.find(({ main, accent }) => main === theme?.main && accent === theme.accent);
-  const mine = Boolean(theme && !ready);
-  const own = ownColours(draft.templateId);
-  const set = (colours: Partial<ColourTheme>) => change({ theme: { main: theme?.main ?? own.ink, accent: theme?.accent ?? own.accent, ...colours } });
+/** The letters of the names and headings, for each alphabet, shown with their own names. */
+export function Font({ draft, change }: Props) {
+  const [alphabet, setAlphabet] = useState<Language>(draft.language);
+  const chosen = draft.lettering ?? {};
+  const names = draft.names.map((name) => name.trim()).filter(Boolean).join(" & ");
+  const [letters, words] = SAMPLE[alphabet];
+  const fonts: Record<string, string> = LETTERING[alphabet];
+  const choose = (id?: string) => change({ lettering: { ...chosen, [alphabet]: id } as Lettering });
+  const summary = (Object.keys(ALPHABETS) as Language[]).flatMap((language) => chosen[language] ? [`${ALPHABETS[language]}: ${(LETTERING[language] as Record<string, string>)[chosen[language]]}`] : []).join(", ");
   return (
-    <Section title="Colours" summary={!theme ? "Colours of the design" : ready?.name ?? "Your own colours"}>
-      <ul aria-label="Colour themes" className="grid grid-cols-2 gap-2.5">
-        <li><button type="button" aria-pressed={!theme} onClick={() => change({ theme: undefined })} className={tile}><Dots colours={[own.background, own.accent]} />Colours of the design</button></li>
-        {THEMES.map(({ name, main, accent }) => <li key={name}><button type="button" aria-pressed={ready?.name === name} onClick={() => change({ theme: { main, accent } })} className={tile}><Dots colours={[main, accent]} />{name}</button></li>)}
+    <Section title="Font" summary={summary || "Font of the design"}>
+      <ChipGroup label="Letters" options={TABS} value={alphabet} onChange={setAlphabet} />
+      <p className="text-ink-soft">For the {ALPHABETS[alphabet]} names and headings in your invitation.</p>
+      <ul aria-label={`${ALPHABETS[alphabet]} fonts`} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <li><button type="button" aria-pressed={!chosen[alphabet]} onClick={() => choose()} className={fontTile}><span className="text-xl font-medium">Font of the design</span></button></li>
+        {Object.entries(fonts).map(([id, name]) => {
+          const { className, style } = lettersOf({ [alphabet]: id });
+          return (
+            <li key={id}>
+              <button type="button" aria-label={name} aria-pressed={chosen[alphabet] === id} onClick={() => choose(id)} className={fontTile}>
+                <span lang={alphabet} style={{ ...style, fontFamily: Object.keys(style).map((own) => `var(${own})`).join() } as CSSProperties} className={`block w-full truncate pt-1 pb-2 text-[1.75rem] leading-snug ${className}`}>{letters.test(names) ? names : words}</span>
+                <span className="text-ink-soft">{name}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
-      <div role="group" aria-label="Your own colours" className={`grid gap-3 rounded-2xl border p-4 ${mine ? "border-(--sun) bg-(--butter)" : "border-line"}`}>
-        <div><p className="font-semibold">Your own colours</p><p className={mine ? "" : "text-ink-soft"}>Choose two. Words stay easy to read.</p></div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {([["main", "Main colour", own.ink], ["accent", "Second colour", own.accent]] as const).map(([key, label, first]) => (
-            <label key={key} className="flex min-h-12 cursor-pointer items-center gap-2.5"><input type="color" value={theme?.[key] ?? first} onChange={(event) => set({ [key]: event.target.value })} className="size-12 cursor-pointer rounded-full border border-line bg-white p-1.5" />{label}</label>
-          ))}
-        </div>
-      </div>
     </Section>
   );
 }
@@ -42,7 +55,7 @@ export function DressCode({ draft, change }: Props) {
   const chosen = draft.clothes ?? [];
   const colours = draft.dressColours ?? [];
   return (
-    <Section title="Dress code" summary={[draft.dressCode, chosen.map((cloth) => CLOTHES[cloth].en).join(", "), colours.length > 0 && `${colours.length} ${colours.length === 1 ? "colour" : "colours"}`].filter(Boolean).join(", ") || "Nothing added yet"}>
+    <Section title="Dress code and colours" summary={[draft.dressCode, chosen.map((cloth) => CLOTHES[cloth].en).join(", "), colours.length > 0 && `${colours.length} ${colours.length === 1 ? "colour" : "colours"}`].filter(Boolean).join(", ") || "Clothes and colours to wear"}>
       <TextField label="Dress code (optional)" maxLength={100} value={draft.dressCode} onChange={(event) => change({ dressCode: event.target.value })} />
       <div role="group" aria-label="Clothes" className="grid gap-3">
         <div><p className="font-semibold">Clothes (optional)</p><p className="text-ink-soft">Tap what you would like guests to wear.</p></div>
@@ -51,7 +64,7 @@ export function DressCode({ draft, change }: Props) {
             const at = chosen.indexOf(cloth);
             return (
               <li key={cloth}>
-                <button type="button" aria-pressed={at >= 0} onClick={() => change({ clothes: at >= 0 ? chosen.filter((item) => item !== cloth) : [...chosen, cloth] })} className="relative grid h-full w-full content-start justify-items-center gap-1.5 rounded-2xl border border-line bg-white px-1.5 pt-3 pb-3 text-center leading-tight font-medium hover:border-(--sun) aria-pressed:border-(--sun) aria-pressed:bg-(--butter)">
+                <button type="button" aria-pressed={at >= 0} onClick={() => change({ clothes: at >= 0 ? chosen.filter((item) => item !== cloth) : [...chosen, cloth] })} className="relative grid h-full w-full content-start justify-items-center gap-1.5 rounded-2xl border border-line bg-white px-1.5 pt-3 pb-3 text-center leading-tight font-medium hover:border-violet aria-pressed:border-violet aria-pressed:bg-(--butter)">
                   <span aria-hidden="true" className="h-1 w-full rounded-full bg-[#b9ad8f]" />
                   <OnHanger cloth={cloth} colour={at >= 0 && colours.length ? colours[at % colours.length] : "#d8b24a"} className="-mt-2.5 w-full max-w-28" />
                   {CLOTHES[cloth].en}

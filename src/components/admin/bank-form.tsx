@@ -15,7 +15,7 @@ export function BankForm({ bank }: { bank: Bank | null }) {
   const [saved, setSaved] = useState(false);
   const { busy, error, run } = useAction();
   return (
-    <Card className="mt-5 max-w-lg">
+    <Card className="w-full max-w-lg">
       <form className="grid gap-5" onChange={() => setSaved(false)} onSubmit={(event) => {
         event.preventDefault();
         const input = Object.fromEntries(new FormData(event.currentTarget));

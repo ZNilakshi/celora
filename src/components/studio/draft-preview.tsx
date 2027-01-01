@@ -23,7 +23,6 @@ export function DraftPreview() {
   return (
     <Suspense fallback={<p className="p-6">Loading your preview…</p>}>
       {createElement(designs[draft.templateId], { data: draftToInvitation(draft) })}
-      <div className="watermark" aria-hidden="true" />
     </Suspense>
   );
 }

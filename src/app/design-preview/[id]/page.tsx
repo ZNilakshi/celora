@@ -21,7 +21,6 @@ export default async function DesignPreviewPage({ params, searchParams }: PagePr
     <>
       {cover && <style>{".gate { display: none !important; }"}</style>}
       <Template data={draftToInvitation(draft)} />
-      <div className="watermark" aria-hidden="true" />
     </>
   );
 }

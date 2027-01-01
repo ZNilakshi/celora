@@ -1,5 +1,5 @@
 import type { Cloth } from "@/lib/clothes";
-import { themeVariables, type ColourTheme } from "@/lib/colour-theme";
+import type { Lettering } from "@/lib/lettering";
 import { EVENT_KINDS, isCoupleEvent, type CoupleEvent } from "@/lib/event-types";
 import { cleanPhone, isPhone } from "@/lib/guests";
 import { fileUrl, MELODY, MELODY_SRC, type DraftFile } from "@/lib/invitation-files";
@@ -32,8 +32,8 @@ export type Draft = {
   story?: string;
   dressColours?: string[];
   clothes?: Cloth[];
-  /** Without it the design has its own colours. */
-  theme?: ColourTheme;
+  /** Without it the design has its own lettering. */
+  lettering?: Lettering;
   /** MELODY, or the id of the host's own song. */
   music?: string;
   meals?: string[];
@@ -104,7 +104,7 @@ export function draftToInvitation(draft: Draft): InvitationData {
     story: draft.story?.trim() || undefined,
     dressColours: draft.dressColours,
     clothes: draft.clothes,
-    colours: draft.theme && themeVariables(draft.templateId, draft.theme),
+    lettering: draft.lettering,
     contacts: draft.contacts?.map(({ name, phone }) => ({ name: name.trim(), phone: phone.trim() })).filter(({ phone }) => isPhone(cleanPhone(phone))),
     thanks: draft.thanks?.trim() || undefined,
   };

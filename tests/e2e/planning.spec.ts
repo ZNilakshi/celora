@@ -25,7 +25,7 @@ function excelFile() {
 }
 
 test("guests: add, import, send, reply, seat and share photos", async ({ page, browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000); // the longest way through the site, with two guests
   const errors = collectErrors(page);
   const id = await signUp(page, `guests-${run}@example.com`);
   await approvePlan(page, id);
@@ -385,4 +385,35 @@ test("a visitor sends a design idea and the admin sees it", async ({ browser }) 
   await expect(message.getByText(/Nadee Test, \+94770000009/)).toBeVisible();
   await expect(message.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+94770000009");
   await expectFitsPhone(admin);
+});
+
+test("a ready budget and the vendors a wedding needs, each counted once", async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = collectErrors(page);
+  await signUp(page, `ready-${run}@example.com`);
+  await page.goto("/app/planner/budget");
+  await button(page, "Rs. 3,000,000").click();
+  await expect(page.getByRole("region", { name: "Ready budget" }).getByText("Rs. 1,350,000")).toBeVisible(); // the hall, 45%
+  await expectFitsPhone(page);
+  await button(page, "Use this budget").click();
+  await expect(page.getByText("Rs. 0 left to plan")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ready budget" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Vendors" }).click();
+  await expect(page.getByText("0 of 11 found.")).toBeVisible();
+  await expectFitsPhone(page);
+  await button(page, "Add: Hall and food").click();
+  await expect(field(page, "Business name")).toHaveValue("Lake Hall"); // from the invitation
+  await field(page, "Cost (Rs.)").fill("1000000");
+  await expectFitsPhone(page);
+  await button(page, "Save vendor").click();
+  await expect(page.getByText("1 of 11 found.")).toBeVisible();
+  await expect(button(page, "Add: Hall and food")).toHaveCount(0);
+
+  // Their price takes the place of the estimate.
+  await page.getByRole("link", { name: "Budget", exact: true }).click();
+  await expect(page.getByText("Rs. 350,000 left to plan")).toBeVisible();
+  await expect(page.getByText("Lake Hall: Rs. 1,000,000, paid Rs. 0")).toBeVisible();
+  await expectFitsPhone(page);
+  expect(errors).toEqual([]);
 });

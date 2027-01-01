@@ -85,7 +85,7 @@ export type TableFields = { eventId: Types.ObjectId; name: string; group: string
 export type FloorAreaFields = { eventId: Types.ObjectId; name: string; x: number; y: number; w: number; h: number };
 export type TaskFields = { eventId: Types.ObjectId; title: string; done: boolean; key?: string; monthsBefore?: number; dueDate?: string };
 export type CostFields = { eventId: Types.ObjectId; title: string; category: CostCategory; estimated: number; actual: number; paid: number; key?: string };
-export type VendorFields = { eventId: Types.ObjectId; name: string; category: CostCategory; contact: string; phone: string; cost: number; paid: number; notes: string };
+export type VendorFields = { eventId: Types.ObjectId; name: string; category: CostCategory; contact: string; phone: string; cost: number; paid: number; notes: string; role?: string };
 export type MediaFields = {
   eventId: Types.ObjectId; guestId: Types.ObjectId; guestName: string;
   fileId: Types.ObjectId; kind: "image" | "video"; contentType: string; size: number;
@@ -253,7 +253,7 @@ export const Cost = model<CostFields>("Cost", () => {
 });
 
 export const Vendor = model<VendorFields>("Vendor", () => new Schema<VendorFields>({
-  eventId: { type: id, required: true, index: true }, name: { type: String, required: true }, category: { type: String, required: true }, contact: text, phone: text, cost: money, paid: money, notes: text,
+  eventId: { type: id, required: true, index: true }, name: { type: String, required: true }, category: { type: String, required: true }, contact: text, phone: text, cost: money, paid: money, notes: text, role: String,
 }, timestamps));
 
 export const Media = model<MediaFields>("Media", () => {

@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Flower } from "@/components/account/flower";
 import { OrderList } from "@/components/admin/order-list";
+import { box } from "@/components/admin/parts";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { DataPage } from "@/components/ui/page";
 import { formatLkr } from "@/config/plans";
 import { formatDate } from "@/lib/invitation";
@@ -12,41 +13,41 @@ import { pageAdmin } from "@/server/session";
 async function Overview() {
   const admin = await pageAdmin();
   const [overview, waiting, bank] = await Promise.all([adminOverview(admin), adminOrders(admin, "submitted"), getBankDetails()]);
-  const totals = [["Payments to check", overview.waiting], ["Customers", overview.customers], ["Live invitations", overview.published], ["Approved payments", formatLkr(overview.received)]];
+  const todo: [string, number, string][] = [["Payments", overview.waiting, "/admin/orders"], ["Designs", overview.designs, "/admin/designs"], ["Photo websites", overview.albums, "/admin/albums"], ["Messages", overview.messages, "/admin/messages"]];
+  const all = todo.reduce((sum, [, count]) => sum + count, 0);
   return (
-    <div className="grid gap-10">
-      <div>
-        <h1 className="text-4xl">Overview</h1>
-        <dl className="mt-5 grid grid-cols-2 divide-line border-y border-line lg:grid-cols-4 lg:divide-x">
-          {totals.map(([label, value]) => (
-            <div key={label} className="flex flex-col-reverse justify-end px-2 py-4 lg:px-5"><dt className="text-ink-soft">{label}</dt><dd className="font-display text-3xl">{value}</dd></div>
-          ))}
+    <div className="grid grid-cols-1 gap-10">
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#fbeebb] px-6 py-8 md:px-12 md:py-12">
+        <Flower kind="bouquet" className="absolute -right-12 -bottom-28 -z-10 h-80 max-sm:opacity-60 md:right-8 md:-bottom-44 md:h-136" />
+        <h1 className="text-[clamp(2.4rem,5vw,4.25rem)] leading-none!">Hello, {admin.name}</h1>
+        <p className="mt-3 text-lg">{all === 0 ? "Everything is done." : all === 1 ? "1 thing waits for you." : `${all} things wait for you.`}</p>
+        <dl className="mt-8 flex max-w-xl flex-wrap gap-x-10 gap-y-4">
+          {[["Received", formatLkr(overview.received)], ["Live invitations", overview.published], ["Customers", overview.customers]].map(([label, value]) => <div key={label} className="flex flex-col-reverse"><dt>{label}</dt><dd className="font-display text-3xl md:text-4xl">{value}</dd></div>)}
         </dl>
-      </div>
-      {overview.messages > 0 && <ButtonLink href="/admin/messages" variant="secondary" className="justify-self-start">{overview.messages === 1 ? "1 message to answer" : `${overview.messages} messages to answer`}</ButtonLink>}
-      {overview.designs > 0 && <ButtonLink href="/admin/designs" variant="secondary" className="justify-self-start">{overview.designs === 1 ? "1 design to work on" : `${overview.designs} designs to work on`}</ButtonLink>}
-      {overview.albums > 0 && <ButtonLink href="/admin/albums" variant="secondary" className="justify-self-start">{overview.albums === 1 ? "1 photo website to answer" : `${overview.albums} photo websites to answer`}</ButtonLink>}
-      {!bank && (
-        <Card className="grid justify-items-start gap-3 border-indigo">
-          <h2 className="text-2xl">Add your bank details first</h2>
-          <p>Customers cannot pay until your account number is on the payment page.</p>
-          <ButtonLink href="/admin/settings">Add bank details</ButtonLink>
-        </Card>
-      )}
-      <section>
-        <h2 className="mb-4 text-2xl">Payments to check</h2>
-        <OrderList orders={waiting} empty="Nothing is waiting. New bank slips appear here." />
       </section>
+      {!bank && (
+        <section className={`${box} flex flex-wrap items-center gap-4 p-5 md:px-7`}>
+          <div className="min-w-0 flex-1 basis-60"><h2 className="text-2xl">Add your bank details first</h2><p>Customers cannot pay until your account number is on the payment page.</p></div>
+          <ButtonLink href="/admin/settings">Add bank details</ButtonLink>
+        </section>
+      )}
+      <nav aria-label="To do">
+        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {todo.map(([label, count, href]) => (
+            <li key={href}><Link href={href} className={`${box} grid h-full content-start gap-1 p-5 transition-colors hover:border-violet md:p-6 ${count ? "" : "text-ink-soft"}`}><span className="font-display text-5xl leading-none md:text-6xl">{count}</span><span className="mt-2 text-lg leading-tight font-medium">{label}</span></Link></li>
+          ))}
+        </ul>
+      </nav>
+      {waiting.length > 0 && <section><h2 className="mb-4 text-3xl">Payments to check</h2><OrderList orders={waiting} empty="" /></section>}
       {overview.activity.length > 0 && (
         <section>
-          <h2 className="mb-2 text-2xl">Recent activity</h2>
-          <ul className="divide-y divide-line">
-            {overview.activity.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2">
-                <span>{item.text} {item.orderId && <Link className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4" href={`/admin/orders/${item.orderId}`}>See it</Link>}</span>
-                <span className="text-ink-soft">{item.by}, {formatDate(item.at, "en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
-              </li>
-            ))}
+          <h2 className="mb-4 text-3xl">Lately</h2>
+          <ul className={`${box} divide-y divide-line/70 px-5 md:px-7`}>
+            {overview.activity.map((item) => {
+              const line = <><span className="min-w-0 wrap-anywhere">{item.text}</span><span className="text-ink-soft">{formatDate(item.at, "en", { day: "numeric", month: "short" })}</span></>;
+              const row = "flex min-h-13 flex-wrap items-center justify-between gap-x-4 py-2.5";
+              return <li key={item.id}>{item.orderId ? <Link href={`/admin/orders/${item.orderId}`} className={`${row} underline-offset-4 hover:underline`}>{line}</Link> : <div className={row}>{line}</div>}</li>;
+            })}
           </ul>
         </section>
       )}

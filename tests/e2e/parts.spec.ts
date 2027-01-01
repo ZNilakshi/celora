@@ -91,3 +91,22 @@ test("a change made while the editor is saving does not stop later changes from 
   await expect.poll(() => sent).toEqual(["One", "Two", "Three"]);
   await expect(page.getByRole("status").filter({ hasText: /^Saved\./ })).toBeVisible();
 });
+
+test("music stops when the page is left, also in a preview", async ({ page }) => {
+  test.setTimeout(60_000);
+  await signUp(page, `quiet-${Date.now()}@example.com`);
+  await button(page, "Celora melody").click();
+  await button(page, "Preview").click();
+  const preview = page.frames().find((frame) => frame.url().endsWith("/studio/preview"))!;
+  const silent = () => preview.evaluate(() => document.querySelector("audio")!.paused);
+  await preview.getByRole("button", { name: /Open invitation/ }).click();
+  await expect.poll(silent).toBe(false);
+  await button(page, "Edit").click();
+  await expect.poll(silent).toBe(true);
+  await button(page, "Preview").click();
+  await preview.locator("[data-music]").click();
+  await expect.poll(silent).toBe(false);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Guests" }).click();
+  await expect(page.getByRole("heading", { name: "Guest list", level: 1 })).toBeVisible();
+  if (!preview.isDetached()) expect(await silent()).toBe(true);
+});

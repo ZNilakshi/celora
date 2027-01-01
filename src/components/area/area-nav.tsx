@@ -26,7 +26,7 @@ export function AreaTabs({ tabs, eventId, label }: { tabs: readonly (readonly [l
       <ul className="flex w-max min-w-full gap-1 rounded-full border border-line bg-white p-1 md:min-w-0">
         {tabs.map(([text, href]) => (
           <li key={href} className="flex-1">
-            <Link href={`${href}?event=${eventId}`} aria-current={path === href ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-full px-2.5 font-medium whitespace-nowrap text-ink-soft hover:bg-mist hover:text-ink aria-[current=page]:bg-(--button) aria-[current=page]:font-semibold aria-[current=page]:text-(--button-ink) md:px-6">{text}</Link>
+            <Link href={`${href}?event=${eventId}`} aria-current={path === href ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-full px-2.5 font-medium whitespace-nowrap text-ink-soft hover:bg-mist hover:text-ink aria-[current=page]:bg-(--sun) aria-[current=page]:font-semibold aria-[current=page]:text-violet-deep md:px-6">{text}</Link>
           </li>
         ))}
       </ul>

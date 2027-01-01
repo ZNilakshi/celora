@@ -1,5 +1,5 @@
 const around = (count: number, half = false) => Array.from({ length: count }, (_, i) => Math.round((((i + (half ? 0.5 : 0)) * 360) / count) * 100) / 100);
-const thread = { fill: "none", stroke: "var(--cffffff,#ffffff)", strokeLinecap: "round" } as const;
+const thread = { fill: "none", stroke: "#ffffff", strokeLinecap: "round" } as const;
 
 /** A round piece of beeralu (bobbin) lace. The middle is empty cloth, up to radius 98. */
 export function Lace({ className = "" }: { className?: string }) {
@@ -22,12 +22,12 @@ export function Lace({ className = "" }: { className?: string }) {
       {/* Leaves of close thread, in pairs. */}
       {around(36).map((a) => (
         <g key={a} transform={`rotate(${a})`}>
-          <path d="M0-103C-6-110-6-119 0-126 6-119 6-110 0-103z" fill="var(--cffffff,#ffffff)" fillOpacity="0.92" />
-          <circle cy="-115" cx="10" r="1.800" fill="var(--cffffff,#ffffff)" />
+          <path d="M0-103C-6-110-6-119 0-126 6-119 6-110 0-103z" fill="#ffffff" fillOpacity="0.92" />
+          <circle cy="-115" cx="10" r="1.800" fill="#ffffff" />
         </g>
       ))}
-      <circle r="102" {...thread} strokeWidth="4" /><circle r="97" fill="var(--cfbfdff,#fbfdff)" />
-      <circle r="92" fill="none" stroke="var(--c9db6cd,#9db6cd)" strokeWidth="0.900" strokeDasharray="2.500 3" />
+      <circle r="102" {...thread} strokeWidth="4" /><circle r="97" fill="#fbfdff" />
+      <circle r="92" fill="none" stroke="#9db6cd" strokeWidth="0.900" strokeDasharray="2.500 3" />
     </svg>
   );
 }
@@ -36,7 +36,7 @@ export function Lace({ className = "" }: { className?: string }) {
 export function LaceEdge({ flip = false }: { flip?: boolean }) {
   return (
     <svg viewBox="0 0 400 34" preserveAspectRatio="xMidYMin meet" overflow="visible" className={`block h-9 w-full ${flip ? "-scale-y-100" : ""}`} aria-hidden="true">
-      <path d="M-1600 1H2000M-1600 6H2000" stroke="var(--cffffff,#ffffff)" strokeWidth="2" />
+      <path d="M-1600 1H2000M-1600 6H2000" stroke="#ffffff" strokeWidth="2" />
       <g {...thread}>
         {Array.from({ length: 84 }, (_, i) => (
           <g key={i} transform={`translate(${-1060 + i * 30} 6)`}>
@@ -51,9 +51,9 @@ export function LaceEdge({ flip = false }: { flip?: boolean }) {
 
 export const LaceSeal = () => (
   <svg viewBox="-50 -50 100 100" aria-hidden="true">
-    <circle r="48" fill="var(--c3d6a94,#3d6a94)" />
+    <circle r="48" fill="#3d6a94" />
     <g {...thread}>
-      {around(12).map((a) => <g key={a} transform={`rotate(${a})`}><circle cy="-38" r="8" strokeWidth="1.800" /><path d="M0-12C-7-18-7-25 0-30 7-25 7-18 0-12z" fill="var(--cffffff,#ffffff)" stroke="none" /></g>)}
+      {around(12).map((a) => <g key={a} transform={`rotate(${a})`}><circle cy="-38" r="8" strokeWidth="1.800" /><path d="M0-12C-7-18-7-25 0-30 7-25 7-18 0-12z" fill="#ffffff" stroke="none" /></g>)}
       <circle r="9" strokeWidth="2" />
     </g>
   </svg>

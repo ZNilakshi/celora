@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextArea, TextField } from "@/components/ui/field";
 import { CloseIcon } from "@/components/ui/icons";
+import { DRESS_COLOURS } from "@/lib/clothes";
 import { cleanList, type Draft } from "@/lib/draft";
 import { fileUrl, MAX_GALLERY, MAX_MUSIC_BYTES, MELODY, type DraftFile } from "@/lib/invitation-files";
 import { MAX_VIDEO_BYTES } from "@/lib/gallery";
@@ -118,14 +119,27 @@ export function DressColoursField({ draft, change }: Omit<Props, "eventId">) {
   const colours = draft.dressColours ?? [];
   return (
     <Part title="Colours to wear (optional)">
-      <ul className="flex flex-wrap gap-3">
+      <ul aria-label="Ready colours" className="grid grid-cols-2 gap-2.5">
+        {DRESS_COLOURS.map(({ name, colours: pair }) => {
+          const on = pair.join() === colours.join();
+          return (
+            <li key={name}>
+              <button type="button" aria-pressed={on} onClick={() => change({ dressColours: on ? [] : [...pair] })} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-white px-3 py-2 text-left leading-tight font-medium hover:border-violet aria-pressed:border-violet aria-pressed:bg-(--butter) max-sm:h-full max-sm:flex-col max-sm:items-start max-sm:gap-2">
+                <span aria-hidden="true" className="flex shrink-0">{pair.map((colour) => <span key={colour} style={{ backgroundColor: colour }} className="-ml-2.5 size-8 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.12)] first:ml-0" />)}</span>{name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p>{colours.length ? "Your colours. Tap one to change it." : "Or add your own colours."}</p>
+      {colours.length > 0 && <ul className="flex flex-wrap gap-3">
         {colours.map((colour, i) => (
           <li key={i} className="flex items-center rounded-full border border-line bg-white">
             <input type="color" aria-label={`Colour ${i + 1}`} value={colour} onChange={(event) => change({ dressColours: colours.map((item, at) => (at === i ? event.target.value : item)) })} className="size-12 cursor-pointer rounded-full bg-transparent p-1.5" />
             <button type="button" aria-label={`Remove colour ${i + 1}`} onClick={() => change({ dressColours: colours.filter((_, at) => at !== i) })} className="grid size-11 place-items-center"><CloseIcon /></button>
           </li>
         ))}
-      </ul>
+      </ul>}
       {colours.length < 5 && <Button variant="secondary" className="justify-self-start" onClick={() => change({ dressColours: [...colours, ["#f3cd4e", "#f4e3d7", "#b9c9a8", "#8fa9bf", "#6b3f4b"][colours.length]] })}>Add a colour</Button>}
     </Part>
   );

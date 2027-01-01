@@ -1,7 +1,7 @@
 import "server-only";
 import type { Model } from "mongoose";
 import type { z } from "zod";
-import { DEFAULT_KINDS, drinksEstimate, monthsBefore, readyTasks, type CostView, type DrinksPlan, type TaskView, type VendorView } from "@/lib/planner";
+import { DEFAULT_KINDS, drinksEstimate, monthsBefore, readyBudget, readyTasks, type CostView, type DrinksPlan, type TaskView, type VendorView } from "@/lib/planner";
 import { isCoupleEvent, type CoupleEvent } from "@/lib/event-types";
 import { AppError, notFoundError } from "@/server/errors";
 import { Cost, Event, Task, Vendor, type EventDoc, type UserDoc } from "@/server/models";
@@ -27,11 +27,11 @@ export async function listTasks(event: EventDoc): Promise<TaskView[]> {
 }
 export async function listCosts(event: EventDoc): Promise<CostView[]> {
   const costs = await Cost.find({ eventId: event._id }).sort({ category: 1, createdAt: 1 });
-  return costs.map((c) => ({ id: c.id, title: c.title, category: c.category, estimated: c.estimated, actual: c.actual, paid: c.paid }));
+  return costs.map((c) => ({ id: c.id, title: c.title, category: c.category, estimated: c.estimated, actual: c.actual, paid: c.paid, key: c.key }));
 }
 export async function listVendors(event: EventDoc): Promise<VendorView[]> {
   const vendors = await Vendor.find({ eventId: event._id }).sort({ category: 1, name: 1 });
-  return vendors.map((v) => ({ id: v.id, name: v.name, category: v.category, contact: v.contact, phone: v.phone, cost: v.cost, paid: v.paid, notes: v.notes }));
+  return vendors.map((v) => ({ id: v.id, name: v.name, category: v.category, contact: v.contact, phone: v.phone, cost: v.cost, paid: v.paid, notes: v.notes, role: v.role }));
 }
 
 /** The saved plan, or a start that uses the guests who said yes. */
@@ -70,6 +70,13 @@ export async function savePlannerSettings(user: UserDoc, eventId: string, input:
     await Event.updateOne({ _id: event._id }, { $set: { drinks: input.drinks } });
     // One line in the budget, updated each time.
     if (input.addToBudget) await Cost.updateOne({ eventId: event._id, key: "drinks" }, { $set: { estimated: drinksEstimate(input.drinks).cost }, $setOnInsert: { title: "Drinks", category: "Drinks", actual: 0, paid: 0 } }, { upsert: true });
+  } else if ("readyBudget" in input) {
+    const total = input.readyBudget;
+    // What they already have stays as it is.
+    await Cost.bulkWrite(readyBudget(event.draft.eventType as CoupleEvent, total).map(({ key, label, category, amount }) => ({
+      updateOne: { filter: { eventId: event._id, key }, update: { $setOnInsert: { title: label, category, estimated: amount, actual: 0, paid: 0 } }, upsert: true },
+    })));
+    await Event.updateOne({ _id: event._id }, { $set: { budgetTotal: total } });
   } else {
     await Task.bulkWrite(readyTasks(event.draft.eventType as CoupleEvent).map((task) => ({
       updateOne: { filter: { eventId: event._id, key: task.key }, update: { $setOnInsert: { title: task.title, monthsBefore: task.months, done: false } }, upsert: true },

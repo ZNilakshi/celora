@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Karla, Marcellus, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
+import { Suspense } from "react";
+import { QuietOnLeave } from "@/components/ui/quiet-on-leave";
 import "./globals.css";
 
 const marcellus = Marcellus({ variable: "--font-marcellus", subsets: ["latin"], weight: "400" });
@@ -23,7 +25,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${marcellus.variable} ${karla.variable} ${sinhala.variable} ${tamil.variable} antialiased`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Suspense fallback={null}><QuietOnLeave /></Suspense>
+      </body>
     </html>
   );
 }

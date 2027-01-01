@@ -8,6 +8,7 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+export const TrashIcon = () => <Icon><path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.300 10.500v5.500M13.700 10.500v5.500" /></Icon>;
 export const CloseIcon = () => <Icon><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const HomeIcon = () => <Icon><path d="M3.5 11.5L12 4.5l8.5 7M6 9.8v9.7h12V9.8M10 19.5v-5h4v5" /></Icon>;
 /** Paper plane */

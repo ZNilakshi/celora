@@ -14,3 +14,12 @@ export const CLOTHES = {
 } as const satisfies Record<string, Record<Language, string>>;
 export type Cloth = keyof typeof CLOTHES;
 export const CLOTH_IDS = Object.keys(CLOTHES) as Cloth[];
+
+/** Ready pairs of colours to wear. A host can also choose their own. */
+export const DRESS_COLOURS = [
+  { name: "Yellow and green", colours: ["#f0c63c", "#6f8f3f"] }, { name: "Blush and gold", colours: ["#e3a5ae", "#c79a3b"] },
+  { name: "Maroon and gold", colours: ["#8a1f3d", "#c79a3b"] }, { name: "Navy and gold", colours: ["#24407a", "#c79a3b"] },
+  { name: "Emerald and gold", colours: ["#1d6b4c", "#c79a3b"] }, { name: "Lavender and rose", colours: ["#a48fcf", "#d98aa8"] },
+  { name: "Sky and peach", colours: ["#8fbfdd", "#f0b293"] }, { name: "Teal and coral", colours: ["#17797c", "#e57f6b"] },
+  { name: "Ivory and brown", colours: ["#f2e8d5", "#8b6444"] }, { name: "Black and white", colours: ["#1f1f1f", "#ffffff"] },
+] as const;

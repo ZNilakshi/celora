@@ -1,3 +1,4 @@
+import { PlaceTop } from "@/components/account/places";
 import { BankForm } from "@/components/admin/bank-form";
 import { DataPage } from "@/components/ui/page";
 import { getBankDetails } from "@/server/services/settings";
@@ -11,8 +12,7 @@ async function Settings() {
 export default function AdminSettingsPage() {
   return (
     <DataPage>
-      <h1 className="text-4xl">Bank details</h1>
-      <p className="mt-2 max-w-lg">Customers see these on the payment page. Check the account number carefully.</p>
+      <PlaceTop title="Bank details"><p>Customers see these on the payment page. Check the account number carefully.</p></PlaceTop>
       <Settings />
     </DataPage>
   );

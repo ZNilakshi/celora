@@ -9,8 +9,8 @@ export const HELP = [
   { id: "tables", title: "Arrange tables", href: "/app/guests/tables", steps: ["Choose a hall design. Tables, poruwa, buffet and more are placed for you.", "Drag anything to move it. On a phone, press and hold first. Tap a table or area for more: edit, size, copy or delete. Add has more pieces to drag in.", "Tap a guest, then tap a table. Or drag them to a chair. Seat guests finds a place for everyone else.", "When it is ready, tap Show tables to guests. Print it, or export it for the hall."] },
   { id: "gallery", title: "Check guest photos", href: "/app/guests/gallery", steps: ["Guests add photos and videos from their private link.", "Tap Show to let other guests see a photo, or Hide to keep it away.", "Download all saves everything that is not hidden in one zip file."] },
   { id: "checklist", title: "Use the checklist", href: "/app/planner", steps: ["Tap Use the ready list to start with common tasks.", "Tick a task when it is done. Late tasks and this week come first.", "Add your own tasks, or edit any task."] },
-  { id: "budget", title: "Follow your budget", href: "/app/planner/budget", steps: ["Set your total budget.", "Add costs with an estimate, then the actual price and what you have paid.", "Vendors are counted by themselves, so do not add them again."] },
-  { id: "vendors", title: "Keep your vendors", href: "/app/planner/vendors", steps: ["Add each vendor with their phone number, cost and what you have paid.", "Call or message them from the card."] },
+  { id: "budget", title: "Follow your budget", href: "/app/planner/budget", steps: ["Choose your total and tap Use this budget. The usual costs are added for you, and you can change each one.", "Add other costs with an estimate, then the actual price and what you have paid.", "Vendors are counted by themselves, so do not add them again."] },
+  { id: "vendors", title: "Keep your vendors", href: "/app/planner/vendors", steps: ["Tap what you need, such as Photographer, and write who you booked, with their phone number, cost and what you have paid.", "Call or message them from the card."] },
   { id: "drinks", title: "Plan the drinks", href: "/app/planner/drinks", steps: ["Enter how many guests drink, for how many hours.", "Set the share of each drink, and type your shop's prices.", "Tap Save and add to budget to put the estimate in your budget."] },
   { id: "members", title: "Invite someone to help", href: "/app/members", steps: ["Type their name and make a link.", "Send them the link. It works once, for 14 days.", "They can manage guests and planning. They cannot pay, publish or change the invitation."] },
 ] as const;
@@ -27,7 +27,7 @@ export const QUESTIONS = [
 
 /** Pages of the tour. Each address stays on its page, so the tour never gets lost. */
 export const TOUR = [
-  { href: "/app", title: "This is Home", text: "“What to do next” always shows the one thing to do now. Each invitation has its own box below it." },
+  { href: "/app", title: "This is Home", text: "“What to do next” always shows the one thing to do now. Your invitation is beside it, as your guests will see it." },
   { href: "/app", title: "Studio", text: "In Studio you change names, words, date and venue, and see the invitation as your guests will." },
   { href: "/app/guests", title: "Guests", text: "Add guests here. After you publish, each one gets a private link to send on WhatsApp." },
   { href: "/app/guests/replies", title: "Replies", text: "See who is coming. You can also record replies people give you by phone." },

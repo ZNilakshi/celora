@@ -11,7 +11,8 @@ import { cleanPhone, GUEST_CATEGORIES, isPhone, MAX_GUESTS, MAX_SEATS, BATCH, SI
 import { MAX_GALLERY, MELODY } from "@/lib/invitation-files";
 import { HALL_KEYS } from "@/lib/halls";
 import { AREA_SIZE, FLOOR, MAX_AREAS, MAX_CHAIRS, MAX_TABLES, SHAPES } from "@/lib/seating";
-import { COST_CATEGORIES } from "@/lib/planner";
+import { letteringIds } from "@/lib/lettering";
+import { COST_CATEGORIES, SERVICES } from "@/lib/planner";
 import { notFoundError } from "@/server/errors";
 
 const text = (max: number) => z.string().max(max, `Use ${max} characters or fewer`);
@@ -43,7 +44,7 @@ export const draftSchema: z.ZodType<Draft> = z.object({
   story: text(1500).optional(),
   dressColours: z.array(colour).max(5).optional(),
   clothes: z.array(z.enum(CLOTH_IDS)).max(CLOTH_IDS.length).optional(),
-  theme: z.object({ main: colour, accent: colour }).optional(),
+  lettering: z.object({ en: z.enum(letteringIds("en")).optional(), si: z.enum(letteringIds("si")).optional(), ta: z.enum(letteringIds("ta")).optional() }).optional(),
   music: z.union([z.literal(MELODY), fileId]).optional(),
   meals: z.array(text(40)).max(6, "Add up to 6 meals").optional(),
   contacts: z.array(z.object({ name: text(40), phone: text(20) })).max(2).optional(),
@@ -152,7 +153,7 @@ const category = z.enum(COST_CATEGORIES);
 export const plannerSchemas = {
   tasks: z.object({ title: needed(120, "Enter the task"), dueDate: date.optional(), done: z.boolean().default(false) }),
   costs: z.object({ title: needed(80, "Enter what it is for"), category, estimated: money, actual: money, paid: money }),
-  vendors: z.object({ name: needed(80, "Enter the vendor's name"), category, contact: z.string().trim().max(80).default(""), phone: optionalPhone.default(""), cost: money, paid: money, notes: z.string().trim().max(500).default("") }),
+  vendors: z.object({ name: needed(80, "Enter the vendor's name"), category, contact: z.string().trim().max(80).default(""), phone: optionalPhone.default(""), cost: money, paid: money, notes: z.string().trim().max(500).default(""), role: z.enum(["", ...SERVICES.map((item) => item.key)]).default("") }),
 };
 export type PlannerKind = keyof typeof plannerSchemas;
 export function plannerKind(value: string): PlannerKind {
@@ -170,6 +171,7 @@ export const plannerSettingsSchema = z.union([
   z.object({ budgetTotal: amount }).strict(),
   z.object({ drinks: drinksSchema, addToBudget: z.boolean() }).strict(),
   z.object({ readyTasks: z.literal(true) }).strict(),
+  z.object({ readyBudget: amount.min(10_000, "Enter your total budget, Rs. 10,000 or more") }).strict(),
 ]);
 
 export const mediaStatusSchema = z.object({ status: z.enum(["approved", "hidden"]) });

@@ -10,11 +10,12 @@ import { CloseIcon } from "@/components/ui/icons";
 import { VenueFields } from "@/components/ui/venue-fields";
 import { DesignChoice, type DesignOption } from "@/components/studio/design-choice";
 import { Music, PhotosAndStory, RepliesAndThanks } from "@/components/studio/extras";
-import { Colours, DressCode } from "@/components/studio/looks";
-import { Section } from "@/components/studio/section";
+import { DressCode, Font } from "@/components/studio/looks";
+import { Section, SectionGroup } from "@/components/studio/section";
 import { ScreenFrame, type Screen } from "@/components/studio/screen-frame";
 import { templates } from "@/generated/templates";
 import { callApi } from "@/lib/api-client";
+import { quiet } from "@/lib/quiet";
 import { isDate, isTime, type Draft } from "@/lib/draft";
 import { EVENT_KINDS, isCoupleEvent } from "@/lib/event-types";
 import type { ProgrammeItem } from "@/lib/invitation";
@@ -119,14 +120,15 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
       <div role="group" aria-label="Show" className="sticky top-0 z-20 bg-(--cream)/90 px-5 py-2 backdrop-blur lg:hidden">
         <div className="mx-auto grid max-w-sm grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
           {(["edit", "preview"] as const).map((each) => (
-            <button key={each} type="button" aria-pressed={view === each} onClick={() => setView(each)} className="min-h-11 rounded-full font-semibold text-ink-soft aria-pressed:bg-(--button) aria-pressed:text-(--button-ink)">{each === "edit" ? "Edit" : "Preview"}</button>
+            <button key={each} type="button" aria-pressed={view === each} onClick={() => { setView(each); if (each === "edit") quiet(); }} className="min-h-11 rounded-full font-semibold text-ink-soft aria-pressed:bg-(--sun) aria-pressed:text-violet-deep">{each === "edit" ? "Edit" : "Preview"}</button>
           ))}
         </div>
       </div>
       <main className={`page-width grid grid-cols-1 gap-10 lg:py-10 ${screen === "phone" ? "lg:grid-cols-[minmax(0,1fr)_23rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"}`}>
-        <div className={`gap-6 py-6 lg:grid lg:py-0 ${view === "edit" ? "grid" : "hidden"}`}>
+        <div className={`min-w-0 grid-cols-1 content-start gap-8 py-6 lg:grid lg:py-0 ${view === "edit" ? "grid" : "hidden"}`}>
           <PlaceTop tone="white" title="Your invitation">
-            <p role="status">
+            <p role="status" className="flex items-center gap-2.5 text-base">
+              <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${saveState === "saved" ? "bg-[#1a9c50]" : saveState === "saving" ? "bg-[#e2a11f]" : "bg-danger"}`} />
               {saveState === "saving" && "Saving…"}
               {saveState === "saved" && `Saved. ${note}`}
               {saveState === "failed" && <span className="text-danger">Not saved. {problem}</span>}
@@ -134,14 +136,19 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             {saveState === "failed" && <Button variant="secondary" className="mt-3" onClick={save}>Try saving again</Button>}
           </PlaceTop>
 
+          <SectionGroup title="How it looks">
           <Section title="Design" summary={designs.find((d) => d.id === draft.templateId)?.name}>
             <DesignChoice eventId={eventId} designs={designs} value={draft.templateId} save={save} onChange={(templateId) => change({ templateId })} />
             <ChipGroup label="Language of headings and buttons" options={LANGUAGES} value={draft.language} onChange={(language) => change({ language })} />
             <p className="text-ink-soft">Language changes the headings, buttons and dates. Your own words stay as you type them.</p>
           </Section>
 
-          <Colours draft={draft} change={change} />
+          <Font draft={draft} change={change} />
+          <PhotosAndStory eventId={eventId} draft={draft} change={change} />
+          <Music eventId={eventId} draft={draft} change={change} />
+          </SectionGroup>
 
+          <SectionGroup title="What it says">
           <Section title="Names and words" summary={draft.names.filter(Boolean).join(" & ")}>
             <TextField label={kind.first.label} maxLength={40} value={draft.names[0]} onChange={(e) => change({ names: [e.target.value, draft.names[1]] })} />
             {kind.second && <TextField label={kind.second.label} maxLength={40} value={draft.names[1]} onChange={(e) => change({ names: [draft.names[0], e.target.value] })} />}
@@ -157,12 +164,11 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             <TextField type="date" label="Reply by" defaultValue={draft.replyBy} onChange={(e) => isDate(e.target.value) && change({ replyBy: e.target.value })} error={lateReply} />
             <VenueFields addressLabel="Town or address" name={draft.venueName} address={draft.venueAddress} onChange={change} />
           </Section>
-          <DressCode draft={draft} change={change} />
 
           <Section title="Programme" summary={draft.programme.length === 1 ? "1 item" : `${draft.programme.length} items`}>
             <ul className="grid gap-5">
               {draft.programme.map((item, i) => (
-                <li key={i} className="grid gap-3 border-b border-line pb-5">
+                <li key={i} className="grid gap-3 rounded-2xl border border-line bg-white p-4">
                   <div className="grid grid-cols-[1fr_auto] items-end gap-2">
                     <TextField type="time" label={`Time of item ${i + 1}`} value={item.time} onChange={(e) => changeItem(i, { time: e.target.value })} />
                     <button type="button" aria-label={`Remove item ${i + 1}`} onClick={() => change({ programme: draft.programme.filter((_, at) => at !== i) })} className="grid size-12 place-items-center hover:bg-mist">
@@ -179,11 +185,16 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             </ul>
             <Button variant="secondary" disabled={draft.programme.length >= 20} onClick={() => change({ programme: [...draft.programme, { time: draft.time, title: "" }] })}>Add to programme</Button>
           </Section>
-          <PhotosAndStory eventId={eventId} draft={draft} change={change} />
-          <Music eventId={eventId} draft={draft} change={change} />
+          </SectionGroup>
+
+          <SectionGroup title="For your guests">
+          <DressCode draft={draft} change={change} />
           <RepliesAndThanks draft={draft} change={change} />
-          {planCard}
-          <Button onClick={finish}>Pay and publish</Button>
+          </SectionGroup>
+          <div className="mt-2 grid grid-cols-1 gap-4">
+            {planCard}
+            <Button onClick={finish} className="min-h-14 text-lg">Pay and publish</Button>
+          </div>
         </div>
 
         <div className={`-mx-5 h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] flex-col md:mx-0 md:h-[calc(100dvh-4.5rem)] md:pb-4 lg:sticky lg:top-6 lg:flex lg:h-[min(calc(100dvh-3rem),50rem)] lg:pb-0 ${view === "preview" ? "flex" : "hidden"}`}>

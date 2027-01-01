@@ -1,3 +1,4 @@
+import { PlaceTop } from "@/components/account/places";
 import { SupportForm } from "@/components/help/support-form";
 import { ButtonLink } from "@/components/ui/button";
 import { DataPage, StatusBadge } from "@/components/ui/page";
@@ -14,16 +15,10 @@ async function Help() {
   const messages = await mySupport(await pageUser());
   return (
     <div className="mx-auto grid max-w-3xl grid-cols-1 gap-10">
-      <div className="grid justify-items-start gap-4">
-        <h1 className="text-4xl md:text-5xl">Help</h1>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/app?tour=1">Take the tour</ButtonLink>
-          <WhatsAppUs message="Hello, I need help with Celora." />
-        </div>
-      </div>
+      <PlaceTop tone="white" title="Help" action={<div className="flex flex-wrap gap-3"><ButtonLink href="/app?tour=1">Take the tour</ButtonLink><WhatsAppUs message="Hello, I need help with Celora." /></div>} />
       <section>
         <h2 className="mb-3 text-2xl">How to use Celora</h2>
-        <div className="divide-y divide-line border-y border-line">
+        <div className="divide-y divide-line/70 rounded-3xl border border-line bg-white px-5 md:px-7">
           {HELP.map((topic) => (
             <details key={topic.id} name="how-to">
               <summary className={summary}>{topic.title}</summary>
@@ -35,12 +30,12 @@ async function Help() {
       </section>
       <section>
         <h2 className="mb-3 text-2xl">Common questions</h2>
-        <div className="divide-y divide-line border-y border-line">{QUESTIONS.map(([question, answer]) => <details key={question}><summary className={summary}>{question}</summary><p className="pb-4">{answer}</p></details>)}</div>
+        <div className="divide-y divide-line/70 rounded-3xl border border-line bg-white px-5 md:px-7">{QUESTIONS.map(([question, answer]) => <details key={question}><summary className={summary}>{question}</summary><p className="pb-4">{answer}</p></details>)}</div>
       </section>
       <section className="grid grid-cols-1 gap-4">
         <h2 className="text-2xl">Write to us</h2>
         <SupportForm topics={SUPPORT_TOPICS} />
-        {messages.length > 0 && <ul className="divide-y divide-line border-y border-line">{messages.map((message) => (
+        {messages.length > 0 && <ul className="divide-y divide-line/70 rounded-3xl border border-line bg-white px-5 md:px-7">{messages.map((message) => (
           <li key={message.id} className="flex flex-wrap items-start justify-between gap-2 py-3"><div className="min-w-0"><p className="font-semibold">{message.topic}</p><p className="wrap-anywhere">{message.text}</p><p className="text-ink-soft">{formatDate(message.at, "en", { day: "numeric", month: "long", year: "numeric" })}</p></div><StatusBadge tone={message.handled ? "good" : "wait"}>{message.handled ? "Answered" : "Sent"}</StatusBadge></li>
         ))}</ul>}
       </section>

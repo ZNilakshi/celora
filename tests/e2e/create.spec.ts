@@ -17,7 +17,7 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   await button(page, "Preview").click();
   const phone = page.frameLocator("iframe[title='Live preview']");
   await phone.getByRole("button", { name: /Open invitation/ }).click();
-  await expect(phone.locator(".watermark")).toBeVisible();
+  await expect(phone.getByRole("heading", { level: 1 })).toBeVisible();
   await button(page, "Edit").click();
   await field(page, "First name").fill("Amaya");
   await button(page, "Preview").click();
@@ -127,7 +127,6 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   const guest = await (await browser.newContext({ viewport: { width: 360, height: 740 } })).newPage();
   expect((await guest.goto(link!))?.status()).toBe(200);
   await expect(guest).toHaveTitle("Amaya & Ravi: wedding invitation");
-  await expect(guest.locator(".watermark")).toHaveCount(0);
   await guest.getByRole("button", { name: /Open invitation/ }).click();
   await expect(guest.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(guest.getByText("Will you join us?")).toHaveCount(0);
@@ -181,6 +180,15 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await expect(page.getByRole("link", { name: "Edit Ama & Ravi, homecoming" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit Ama & Ravi, wedding" })).toBeVisible();
   await expectFitsPhone(page);
+  // Two phones, one swipe apart.
+  const middle = (type: string) => page.getByRole("region", { name: "Your websites" }).getByRole("listitem").filter({ has: page.getByRole("link", { name: `Edit Ama & Ravi, ${type}` }) }).evaluate((item) => { const box = item.getBoundingClientRect(); return Math.round(box.left + box.width / 2); });
+  const which = page.getByRole("group", { name: "Which website" });
+  await which.getByRole("button", { name: "Wedding" }).click();
+  await expect.poll(() => middle("wedding")).toBe(180); // in the middle of the screen
+  await which.getByRole("button", { name: "Homecoming" }).click();
+  await expect.poll(() => middle("homecoming")).toBe(180);
+  await expect(which.getByRole("button", { name: "Homecoming" })).toHaveAttribute("aria-pressed", "true");
+  await page.screenshot({ path: "screenshots/phone-two-websites.jpg", type: "jpeg" });
   await changePlan(page, "Essential");
   // What the plan does not pay for moves to its own place.
   const saved = page.locator("details").filter({ hasText: "Saved from before", visible: true });
@@ -191,6 +199,7 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await expect(websites.getByRole("link", { name: /^Edit Ama/ })).toHaveCount(1);
   await page.screenshot({ path: "screenshots/phone-saved.jpg", type: "jpeg", fullPage: true });
   await changePlan(page, "Signature Custom");
+  await page.getByRole("region", { name: "Your plan" }).getByText("What you get").click();
   await expect(page.getByRole("region", { name: "Your plan" }).getByRole("listitem")).toContainText(["A new design for your wedding", "A different design for your homecoming", "Wedding website", "Homecoming website", "Guest gallery, free"]);
   if (!(await saved.evaluate((el: HTMLDetailsElement) => el.open))) await saved.locator("summary").click();
   await expect(websites.getByText("Gets your new design when you approve it.")).toHaveCount(2);

@@ -177,7 +177,7 @@ On phones the sections stack in one column. Birthday accounts show days to the p
 - Several themes in each category, such as floral, minimal, traditional, dark and playful.
 - Each card has Preview (a phone frame on the same page) and Create (sign up or sign in, keeping the chosen template).
 - After sign-in the user picks Wedding, Homecoming, Birthday, Corporate or Baby Shower. Form fields change to match.
-- Template folder: `templates/<category>/<template-name>/` with `Template.tsx`, `config.ts` (name, theme, colours) and `thumbnail.jpg`. Colours in `.tsx` files are written `var(--cdcead6,#dcead6)`, so that hosts can choose a colour theme.
+- Template folder: `templates/<category>/<template-name>/` with `Template.tsx`, `config.ts` (name, theme, colours) and `thumbnail.jpg`.
 - A build script scans the folders, so a new template appears after commit and deployment with no other code changes. Custom customer designs stay out of the gallery.
 
 ## Several events per account
@@ -196,7 +196,7 @@ On phones the sections stack in one column. Birthday accounts show days to the p
 | Upload photos and music, preview, add guests | Guest links and QR code |
 | Try planning tools, choose or change plan | WhatsApp sharing and collecting replies |
 
-Previews carry a "Preview" watermark so screenshots cannot be used as the real invitation.
+Previews have no watermark (the owner's wish).
 
 ## Plan changes
 

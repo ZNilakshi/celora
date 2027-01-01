@@ -19,7 +19,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 const computer = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
 async function shoot(page, url, file) {
   await page.goto(url);
-  await page.addStyleTag({ content: ".watermark, [data-music], [data-cover], nextjs-portal { display: none !important }" });
+  await page.addStyleTag({ content: "[data-music], [data-cover], nextjs-portal { display: none !important }" });
   await page.locator(".gate button").click({ timeout: 5000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
   await photosReady(page);
@@ -34,7 +34,7 @@ await Promise.all(
     const wide = category !== "custom" && !onlyInside && (await computer.newPage());
     if (wide) await shoot(wide, `${base}/preview/${category}/${slug}/en`, path.join(folder, category, slug, "wide.jpg"));
     await page.goto(`${base}/preview/${category}/${slug}/en`);
-    await page.addStyleTag({ content: ".watermark, [data-music], [data-cover], nextjs-portal { display: none !important }" });
+    await page.addStyleTag({ content: "[data-music], [data-cover], nextjs-portal { display: none !important }" });
     await page.locator(".gate button").click();
     await page.evaluate(() => document.fonts.ready);
     const save = async (file) => {
