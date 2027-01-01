@@ -40,11 +40,11 @@ function check(step: number, values: Values, eventType: EventType) {
   return found;
 }
 
-export function CreateForm({ templateId, category, planId, signedIn }: { planId?: string; templateId: string; category: TemplateCategory; signedIn: boolean }) {
+export function CreateForm({ templateId, category, homecoming = false, planId, signedIn }: { /** Start with Homecoming chosen. */ homecoming?: boolean; planId?: string; templateId: string; category: TemplateCategory; signedIn: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [hasAccount, setHasAccount] = useState(signedIn);
-  const [eventType, setEventType] = useState<EventType>(category);
+  const [eventType, setEventType] = useState<EventType>(homecoming ? "homecoming" : category);
   const [values, setValues] = useState({ ...EMPTY, time: EVENT_KINDS[category].startTime });
   const [errors, setErrors] = useState<Partial<Values>>({});
   const { busy: saving, error, run } = useAction();
@@ -124,7 +124,7 @@ export function CreateForm({ templateId, category, planId, signedIn }: { planId?
       </Card>
       <p className="mt-3 text-ink-soft">Step {step} of {steps}. Creating and previewing is free.</p>
       {!signedIn && (
-        <Link href={`/sign-in?next=${encodeURIComponent(`/sign-up?template=${templateId}${planId ? `&plan=${planId}` : ""}`)}`} className="flex min-h-11 items-center font-semibold text-violet underline decoration-indigo underline-offset-4">
+        <Link href={`/sign-in?next=${encodeURIComponent(`/sign-up?template=${templateId}${planId ? `&plan=${planId}` : ""}${homecoming ? "&event=homecoming" : ""}`)}`} className="flex min-h-11 items-center font-semibold text-violet underline decoration-indigo underline-offset-4">
           I already have an account
         </Link>
       )}

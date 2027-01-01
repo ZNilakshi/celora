@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlbumGallery } from "@/components/albums/album-gallery";
+import { AlbumDecks } from "@/components/albums/album-decks";
 import { ALBUM_PACKAGES, formatLkr } from "@/config/plans";
 
 export const metadata: Metadata = { title: "Photo websites", description: "Your wedding, pre-shoot, newborn or pregnancy photos on a website of their own, made in your theme." };
@@ -11,7 +11,7 @@ export default function AlbumsPage() {
     <div className="page-width py-10 md:py-16">
       <h1 className="text-4xl md:text-6xl">Your photos on a website of their own</h1>
       <p className="mt-3 mb-8 max-w-[60ch]">These are examples, not templates. We make each website in your own theme.</p>
-      <AlbumGallery />
+      <AlbumDecks level={2} />
       <section className="mt-14 md:mt-20">
         <h2 className="text-3xl md:text-4xl">How it works</h2>
         <ol className="mt-6 grid gap-6 md:grid-cols-3">{steps.map(([title, text], i) => <li key={title}><span aria-hidden="true" className="font-display text-4xl leading-none text-indigo">{i + 1}</span><h3 className="mt-2 text-xl">{title}</h3><p className="mt-1 text-ink-soft">{text}</p></li>)}</ol>

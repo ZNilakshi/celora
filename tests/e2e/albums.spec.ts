@@ -8,8 +8,13 @@ test("a visitor previews, joins, and follows a photo website with the team", asy
   test.setTimeout(90_000);
   const run = `${Date.now()}${test.info().workerIndex}`;
   await page.goto("/albums");
-  await expect(button(page, /^Preview/)).toHaveCount(4);
-  await button(page, "Preview Newborn baby").click();
+  const piles = page.getByRole("list", { name: "Photo websites" }).getByRole("link");
+  await expect(piles).toHaveCount(4);
+  await piles.filter({ hasText: "Newborn baby" }).click();
+  await expect(page).toHaveURL("/albums/newborn", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Newborn baby");
+  await expectFitsPhone(page);
+  await button(page, "Try the website").click();
   const phone = page.frameLocator("dialog iframe");
   await expect(phone.getByRole("heading", { level: 1 })).toHaveText("Senuli");
   // A tap before the preview has finished loading does nothing, so tap again.

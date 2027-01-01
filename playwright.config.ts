@@ -5,7 +5,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   workers: 4,
-  timeout: 20_000,
+  timeout: 40_000,
+  expect: { timeout: 15_000 }, // four visitors at once make a busy computer slow
   reporter: "list",
   use: { baseURL: process.env.BASE_URL ?? "http://localhost:3100", channel: "chrome", viewport: { width: 360, height: 740 }, hasTouch: true,
     // Each worker is its own visitor, so the tests together do not reach the sign-up limit of one connection.

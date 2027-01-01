@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Make a wedding, homecoming, birthday, corporate or baby shower invitation online, share it on WhatsApp and see who is coming.",
 };
 
-export const viewport: Viewport = { themeColor: "#7a0f1f" };
+export const viewport: Viewport = { themeColor: "#f9e391" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -20,7 +20,7 @@ export function ScreenFrame({ screen, children }: { screen: Screen; children: Re
   }, []);
 
   return (
-    <div className={computer ? "mx-3 rounded-xl bg-[#2b1114] p-1.5 shadow-xl md:mx-0 md:rounded-2xl md:p-2.5" : "min-h-0 w-full flex-1 md:mx-auto md:w-[23rem] md:rounded-[2.75rem] md:bg-[#2b1114] md:p-2.5"}>
+    <div className={computer ? "mx-3 rounded-xl bg-[#2a2c1c] p-1.5 shadow-xl md:mx-0 md:rounded-2xl md:p-2.5" : "min-h-0 w-full flex-1 md:mx-auto md:w-[23rem] md:rounded-[2.75rem] md:bg-[#2a2c1c] md:p-2.5"}>
       <div ref={box} className={`overflow-hidden bg-white ${computer ? "rounded-lg" : "size-full md:rounded-[2.2rem]"}`} style={computer ? { height: (width * HEIGHT) / WIDTH } : undefined}>
         <div className={computer ? "origin-top-left" : "size-full"} style={computer ? { width: WIDTH, height: HEIGHT, transform: `scale(${width / WIDTH})` } : undefined}>{children}</div>
       </div>

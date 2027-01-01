@@ -1,55 +1,35 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createHref } from "@/components/site/phone-preview";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { PauseIcon } from "@/components/ui/icons";
 import { PhoneFrame } from "@/components/ui/phone-frame";
+import type { EventType } from "@/lib/invitation";
 import type { TemplateEntry } from "@/lib/templates";
 
-const SECONDS = 4.5;
 const control = "grid size-11 place-items-center rounded-full border border-violet text-violet hover:bg-violet hover:text-ivory";
 const Arrow = ({ back = false }: { back?: boolean }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={back ? "rotate-180" : ""}><path d="M4 12h15M13 6l6 6-6 6" /></svg>;
-const Play = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>;
 
-/** A slide show that moves by itself: the design in the middle is large, and the ones beside it are smaller. */
-export function DesignSlides({ id, title, note, designs, level, stopped, onPreview }: {
-  /** For links straight to it. */ id: string; title: string; note?: string; designs: TemplateEntry[]; /** Of the title. */ level: 2 | 3; /** A preview is open. */ stopped: boolean; onPreview: (design: TemplateEntry) => void;
+/** Designs to swipe. They only move when the visitor moves them: the design in the middle is large, and the ones beside it are smaller. */
+export function DesignSlides({ event, title, alone, designs, onPreview }: {
+  event: EventType; title: string; /** The only row: the page already says what it is. */ alone: boolean; designs: TemplateEntry[]; onPreview: (design: TemplateEntry) => void;
 }) {
   // Two designs are shown twice, so there is always one on each side.
   const slides = designs.length === 2 ? [...designs, ...designs] : designs;
   const count = slides.length;
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [held, setHeld] = useState(false);
   const touch = useRef({ x: 0, at: 0, width: 1, on: false, moved: false });
   /** How far a finger has pulled the slides, where 1 is one whole design. Null when nothing is pulled. */
   const [pull, setPull] = useState<number | null>(null);
   const pulling = pull !== null;
   const move = (by: number) => setActive((now) => (now + by + count) % count);
 
-  useEffect(() => {
-    if (!playing || held || pulling || stopped || count < 2) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setActive((now) => (now + 1) % count);
-    }, SECONDS * 1000);
-    return () => clearInterval(timer);
-  }, [playing, held, pulling, stopped, count, active]);
-
-  const [Title, Name] = level === 2 ? (["h2", "h3"] as const) : (["h3", "h4"] as const);
   return (
-    <section id={id} className="glide scroll-mt-28 md:scroll-mt-40" aria-label={`${title} designs`} aria-roledescription="slide show">
-      <div className="text-center">
-        <Title className="text-3xl md:text-4xl">{title}</Title>
-        {note && <p className="mt-1 text-ink-soft">{note}</p>}
-      </div>
+    <section className="glide scroll-mt-28 md:scroll-mt-40" aria-label={`${title} designs`} aria-roledescription="carousel">
+      <h2 className={alone ? "sr-only" : "text-center text-3xl md:text-4xl"}>{title}</h2>
       <ul
         className="-mx-5 grid cursor-grab touch-pan-y select-none active:cursor-grabbing justify-items-center overflow-x-clip py-7 md:-mx-10 lg:mx-0"
-        onPointerEnter={(event) => { if (event.pointerType === "mouse") setHeld(true); }}
-        onPointerLeave={() => setHeld(false)}
-        onFocus={(event) => { if (event.target.matches(":focus-visible")) setHeld(true); }}
-        onBlur={() => setHeld(false)}
         // The slides follow the finger or the mouse, then settle on the nearest design. A quick flick is enough.
         // Up and down stays with the page (touch-pan-y): the browser then sends onPointerCancel.
         onPointerDown={(event) => {
@@ -60,7 +40,6 @@ export function DesignSlides({ id, title, note, designs, level, stopped, onPrevi
           if (!now.on || (!now.moved && Math.abs(by) < 6)) return;
           if (!now.moved) {
             now.moved = true;
-            setPlaying(false); // from here on the visitor moves them
             event.currentTarget.setPointerCapture(event.pointerId);
           }
           setPull(Math.max(-1, Math.min(1, by / now.width)));
@@ -101,12 +80,12 @@ export function DesignSlides({ id, title, note, designs, level, stopped, onPrevi
               </PhoneFrame>
               <div className="flex flex-1 flex-col gap-4 bg-ivory pt-5 text-center">
                 <div className="flex-1">
-                  <Name className="text-2xl">{design.name}</Name>
+                  <h3 className="text-2xl">{design.name}</h3>
                   <p className="mt-1.5 leading-snug text-ink-soft">{design.description}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Button className="min-h-14 px-2" tabIndex={copy ? -1 : undefined} onClick={() => onPreview(design)} aria-label={`Preview ${design.name}`}>Preview</Button>
-                  <ButtonLink variant="secondary" className="min-h-14 px-2" tabIndex={copy ? -1 : undefined} href={createHref(design.id)} aria-label={`Create with ${design.name}`}>Create</ButtonLink>
+                  <ButtonLink variant="secondary" className="min-h-14 px-2" tabIndex={copy ? -1 : undefined} href={createHref(design.id, event)} aria-label={`Create with ${design.name}`}>Create</ButtonLink>
                 </div>
               </div>
             </li>
@@ -116,7 +95,6 @@ export function DesignSlides({ id, title, note, designs, level, stopped, onPrevi
       {count > 1 && (
         <div className="flex items-center justify-center gap-3">
           <button type="button" className={control} aria-label={`Previous ${title} design`} onClick={() => move(-1)}><Arrow back /></button>
-          <button type="button" className={`${control} motion-reduce:hidden`} aria-label={`${playing ? "Pause" : "Play"} the ${title} slide show`} onClick={() => setPlaying(!playing)}>{playing ? <PauseIcon /> : <Play />}</button>
           <button type="button" className={control} aria-label={`Next ${title} design`} onClick={() => move(1)}><Arrow /></button>
         </div>
       )}

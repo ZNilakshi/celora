@@ -3,20 +3,24 @@
 import { useState } from "react";
 import { DesignSlides } from "@/components/site/design-slides";
 import { PhonePreview } from "@/components/site/phone-preview";
-import { CATEGORY_LABELS, TEMPLATE_CATEGORIES, type TemplateEntry } from "@/lib/templates";
+import { EVENT_KINDS } from "@/lib/event-types";
+import type { EventType } from "@/lib/invitation";
+import { CATEGORY_LABELS, type TemplateEntry } from "@/lib/templates";
 
-/** One slide show for each kind of event, in the order of TEMPLATE_CATEGORIES. */
-export function DesignGallery({ templates, level = 3 }: { templates: TemplateEntry[]; /** Of the titles. */ level?: 2 | 3 }) {
-  const [preview, setPreview] = useState<TemplateEntry | null>(null);
+/** One row of designs for each kind of event. */
+export function DesignGallery({ templates, events }: { templates: TemplateEntry[]; events: readonly EventType[] }) {
+  const [preview, setPreview] = useState<{ design: TemplateEntry; event: EventType } | null>(null);
   return (
     <div className="grid grid-cols-1 gap-16 md:gap-24">
-      {TEMPLATE_CATEGORIES.map((category) => {
-        const designs = templates.filter((template) => template.category === category);
+      {events.map((event) => {
+        const found = templates.filter((template) => template.category === EVENT_KINDS[event].group);
+        // Homecomings use the wedding designs. They start with another one, so the two rows do not look the same.
+        const designs = event === "homecoming" ? [...found.slice(1), ...found.slice(0, 1)] : found;
         return designs.length > 0 && (
-          <DesignSlides key={category} id={category} title={CATEGORY_LABELS[category]} note={category === "wedding" ? "Also for homecomings" : undefined} designs={designs} level={level} stopped={preview !== null} onPreview={setPreview} />
+          <DesignSlides key={event} event={event} title={event === "homecoming" ? "Homecoming" : CATEGORY_LABELS[EVENT_KINDS[event].group]} alone={events.length === 1} designs={designs} onPreview={(design) => setPreview({ design, event })} />
         );
       })}
-      <PhonePreview template={preview} onClose={() => setPreview(null)} />
+      <PhonePreview template={preview?.design ?? null} event={preview?.event} onClose={() => setPreview(null)} />
     </div>
   );
 }

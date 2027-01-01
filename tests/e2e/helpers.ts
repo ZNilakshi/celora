@@ -22,7 +22,7 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole("but
 
 export async function signUp(page: Page, email: string) {
   await page.emulateMedia({ reducedMotion: "reduce" }); // the slides wait for the test
-  await page.goto("/designs");
+  await page.goto("/designs/wedding");
   await page.getByRole("link", { name: "Create with Araliya" }).click();
   await page.emulateMedia({ reducedMotion: null });
   await button(page, /^Next$/).click();

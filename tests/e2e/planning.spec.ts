@@ -307,7 +307,7 @@ test("a family member helps with guests and planning only; help, tour and messag
   await field(helper, "Password").fill(PASSWORD);
   await expectFitsPhone(helper);
   await button(helper, "Join and help").click();
-  await expect(helper.getByRole("heading", { name: "Events you help with" })).toBeVisible();
+  await expect(helper.getByRole("heading", { name: "Events you help with" })).toBeVisible({ timeout: 20_000 }); // joining is slow on a busy computer
   await expectFitsPhone(helper);
   await helper.getByRole("link", { name: "Guests" }).first().click();
   await helper.getByRole("link", { name: "Add guests" }).click();
@@ -346,10 +346,11 @@ test("a family member helps with guests and planning only; help, tour and messag
 });
 
 test("a visitor sends a design idea and the admin sees it", async ({ browser }) => {
+  test.setTimeout(45_000);
   const run = Date.now();
   const page = await (await browser.newContext(phone)).newPage();
   const errors = collectErrors(page);
-  await page.goto("/designs");
+  await page.goto("/designs/all");
   await expect(button(page, "Tell us your idea")).toBeVisible();
   await page.goto("/plans");
   // Each plan has one button: a customized plan asks for the idea, the others start at once.

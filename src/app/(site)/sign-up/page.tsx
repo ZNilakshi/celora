@@ -8,7 +8,7 @@ import { currentUser } from "@/server/session";
 export const metadata: Metadata = { title: "Create your invitation" };
 
 async function Create({ searchParams }: Pick<PageProps<"/sign-up">, "searchParams">) {
-  const { template: templateId, plan: planId } = await searchParams;
+  const { template: templateId, plan: planId, event } = await searchParams;
   const plan = PLANS.find((item) => item.id === planId);
   const template = templates.find((t) => t.id === templateId) ?? templates.find((t) => t.category === (plan?.group ?? "wedding"))!;
   const user = await currentUser();
@@ -16,7 +16,7 @@ async function Create({ searchParams }: Pick<PageProps<"/sign-up">, "searchParam
     <>
       <p className="mt-3">Design: <strong>{template.name}</strong>. You can switch to another one while editing.</p>
       {plan?.group === template.category && <p>Plan: <strong>{plan.name}</strong>. You can change it before you pay.</p>}
-      <CreateForm key={template.id} planId={plan?.group === template.category ? plan.id : undefined} templateId={template.id} category={template.category} signedIn={Boolean(user)} />
+      <CreateForm key={`${template.id} ${event}`} planId={plan?.group === template.category ? plan.id : undefined} templateId={template.id} category={template.category} homecoming={event === "homecoming" && template.category === "wedding"} signedIn={Boolean(user)} />
     </>
   );
 }

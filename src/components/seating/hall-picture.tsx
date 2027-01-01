@@ -9,8 +9,8 @@ export function HallPicture({ tables, areas, guests = [], small = false, label, 
   return (
     <svg viewBox={`0 0 ${end.w + 1} ${end.h + 1}`} role="img" aria-label={label} className={className}>
       {areas.map((area) => (
-        <g key={area.id} transform={`translate(${area.x} ${area.y})`} textAnchor="middle" fill="#2b1114">
-          <rect width={area.w} height={area.h} rx=".6" fill="#f7e7df" stroke="#7a0f1f" strokeWidth={small ? 0.25 : 0.12} />
+        <g key={area.id} transform={`translate(${area.x} ${area.y})`} textAnchor="middle" fill="#2a2c1c">
+          <rect width={area.w} height={area.h} rx=".6" fill="#fbf3d3" stroke="#4a5a24" strokeWidth={small ? 0.25 : 0.12} />
           <AreaArt name={area.name} w={area.w} h={area.h} />
           {(!small || area.w > 7) && <text x={area.w / 2} y={area.h / 2 + 0.35} fontSize={small ? 1.9 : Math.min(1.1, (area.w / area.name.length) * 1.7)} fontWeight="600" stroke="#fff" strokeWidth=".35" paintOrder="stroke">{short(area.name, 18)}</text>}
         </g>
@@ -20,13 +20,13 @@ export function HallPicture({ tables, areas, guests = [], small = false, label, 
         const plan = chairPlan(table.seats, guestsAt(guests, table.id));
         const middle = { x: top.x + top.w / 2, y: top.y + top.h / 2 };
         return (
-          <g key={table.id} transform={`translate(${table.x} ${table.y})`} textAnchor="middle" fill="#2b1114">
-            <rect x={top.x} y={top.y} width={top.w} height={top.h} rx={table.shape === "round" ? top.w / 2 : 0.6} fill={small ? "#f3cfc9" : "#fff"} stroke="#7a0f1f" strokeWidth={small ? 0.25 : 0.12} />
+          <g key={table.id} transform={`translate(${table.x} ${table.y})`} textAnchor="middle" fill="#2a2c1c">
+            <rect x={top.x} y={top.y} width={top.w} height={top.h} rx={table.shape === "round" ? top.w / 2 : 0.6} fill={small ? "#f7e39a" : "#fff"} stroke="#4a5a24" strokeWidth={small ? 0.25 : 0.12} />
             {chairs.map((chair, i) => {
               const sitter = plan[i];
               return (
                 <g key={i}>
-                  <circle cx={chair.x} cy={chair.y} r={small ? 0.6 : 0.8} fill={small ? "#b23a4a" : sitter ? "#f3cfc9" : "#fff"} stroke={small ? "none" : "#7a0f1f"} strokeWidth=".06" />
+                  <circle cx={chair.x} cy={chair.y} r={small ? 0.6 : 0.8} fill={small ? "#a87c12" : sitter ? "#f7e39a" : "#fff"} stroke={small ? "none" : "#4a5a24"} strokeWidth=".06" />
                   {!small && <text x={chair.x} y={chair.y + 0.24} fontSize=".65">{sitter ? initials(personName(sitter)) : i + 1}</text>}
                 </g>
               );

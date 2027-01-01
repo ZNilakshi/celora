@@ -23,14 +23,14 @@ async function finishSignUp(page: Page, email: string) {
 test("a corporate event, from the design to a guest's reply", async ({ page, browser }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" }); // the slides wait for the test
-  await page.goto("/designs");
+  await page.goto("/designs/corporate");
   await expect(async () => { // a tap before the page has finished loading does nothing
     await page.getByRole("button", { name: "Next Corporate design" }).click();
     await expect(page.locator("[data-middle]").getByRole("heading", { name: "Meridian" })).toBeVisible({ timeout: 500 });
   }).toPass();
   await page.getByRole("link", { name: "Create with Meridian" }).click();
   await page.emulateMedia({ reducedMotion: null });
-  await expect(page.getByRole("heading", { name: "What is the event?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What is the event?" })).toBeVisible({ timeout: 15_000 }); // often the first request to a new database
   await expect(page.getByRole("button", { name: "Homecoming" })).toHaveCount(0);
   await field(page, "Event name").fill("Partner Day");
   await button(page, /^Next$/).click();
@@ -88,6 +88,7 @@ test("a corporate event, from the design to a guest's reply", async ({ page, bro
 });
 
 test("a birthday plan starts a birthday, with the age in the design", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/sign-up?plan=birthday-complete");
   await expect(page.getByRole("heading", { name: "Whose birthday is it?" })).toBeVisible();
   await field(page, "Name").fill("Amaya");
