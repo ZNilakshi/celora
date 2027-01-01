@@ -7,13 +7,16 @@ import { BottomBar } from "@/components/ui/bottom-bar";
 import { Logo } from "@/components/ui/logo";
 
 const ITEMS = Object.values(PLACES).map((place) => ({ ...place, key: place.href as string, href: place.href as string }));
+/** Pages without a place of their own in the menu. */
+const PART_OF = { "/app/design": "/app/studio", "/app/details": "/app/studio" };
 const ACCOUNT = ["/app/account", "/app/members", "/app/help"];
 
 /** The five places. Going from Guests to Planner stays with the same event. */
 function usePlaces() {
   const path = usePathname();
   const event = useSearchParams().get("event");
-  const current = ACCOUNT.includes(path) ? "" : (ITEMS.findLast((item) => path === item.key || path.startsWith(`${item.key}/`))?.key ?? "/app");
+  const part = Object.entries(PART_OF).find(([start]) => path.startsWith(`${start}/`))?.[1];
+  const current = part ?? (ACCOUNT.includes(path) ? "" : (ITEMS.findLast((item) => path === item.key || path.startsWith(`${item.key}/`))?.key ?? "/app"));
   const items = ITEMS.map((item) => (event && /guests|planner/.test(item.key) ? { ...item, href: `${item.href}?event=${encodeURIComponent(event)}` } : item));
   return { path, current, items };
 }

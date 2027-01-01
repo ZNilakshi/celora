@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { PlaceIcon, type PlacePicture } from "@/components/account/place-icons";
-import { briefOf, NextStep, projectName, projectsOf } from "@/components/account/next-step";
+import { briefOf, NextStep, projectsOf } from "@/components/account/next-step";
 import { PlaceTop } from "@/components/account/places";
 import { joinableOptions, packageTypes, SavedBefore } from "@/components/account/package-parts";
 import { PlanCard } from "@/components/account/plan-card";
 import { EmptySpace, type Joinable } from "@/components/account/second-invitation";
-import { DesignPart, Websites } from "@/components/account/websites";
+import { Websites } from "@/components/account/websites";
 import { SkipTourButton } from "@/components/help/tour";
 import type { Contact } from "@/components/site/design-request";
 import { buttonClass, ButtonLink } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import { formatDate, timeLeft } from "@/lib/invitation";
 import { sharedEvents } from "@/server/services/access";
 import { myAlbums } from "@/server/services/albums";
 import { myDesigns } from "@/server/services/designs";
-import { joinableEvents, listPackages, type EventView, type PackageView } from "@/server/services/events";
+import { joinableEvents, listPackages, type PackageView } from "@/server/services/events";
 import { listGuests } from "@/server/services/guests";
 import { eventOrders } from "@/server/services/orders";
 import { pageUser } from "@/server/session";
@@ -67,19 +67,10 @@ function PackageCard({ albums, welcome, pack, now, reason, totals, contact, desi
   const secondType = otherType(pack.main.draft.eventType);
   const projects = projectsOf(pack);
   const twoDesigns = hasTwoDesigns(plan.id);
-  const brief = briefOf(pack, designs);
   const coming = pack.events.map((event) => ({ event, left: timeLeft(startsAt(event.draft), now) })).filter((item) => item.left).sort((a, b) => a.event.draft.date.localeCompare(b.event.draft.date))[0];
   const days = coming?.left?.days;
   const allLive = pack.isPaid && pack.toPublish.length === 0;
   const two = pack.planCoversBoth && Boolean(pack.second || pack.hasEmptySpace); // each has its own date, under its phone
-  const designPart = (event: EventView) => (
-    <DesignPart
-      key={event.id}
-      title={twoDesigns ? `Your ${projectName(pack, event)}` : "Your own design"}
-      about={`Our team makes this design only for ${twoDesigns ? `your ${eventLabel(event.draft).toLowerCase()}` : "you"}. Tell us your idea to start.`}
-      planId={plan.id} eventId={brief ? pack.main.id : event.id} parts={brief} contact={contact} design={designs.find((design) => design.eventId === event.id)}
-    />
-  );
   return (
     <div className="grid grid-cols-1">
       <div className="grid gap-x-12 gap-y-14 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_28.5rem]">
@@ -94,12 +85,11 @@ function PackageCard({ albums, welcome, pack, now, reason, totals, contact, desi
           <NextStep pack={pack} designs={designs} contact={contact} reason={reason} />
         </div>
         <div className="min-w-0 lg:col-start-2">
-          <Websites pack={pack}>{pack.hasEmptySpace && secondType && <EmptySpace eventId={pack.main.id} type={secondType} joinable={joinable} ownDesign={twoDesigns} />}</Websites>
+          <Websites pack={pack} team={plan.customDesign && { designs, contact, parts: briefOf(pack, designs) }}>{pack.hasEmptySpace && secondType && <EmptySpace eventId={pack.main.id} type={secondType} joinable={joinable} ownDesign={twoDesigns} />}</Websites>
         </div>
         <div className="min-w-0 lg:col-span-2"><Places pack={pack} totals={totals} albums={albums} />{welcome}</div>
       </div>
 
-      {projects.length > 0 && <div className={`mt-12 grid grid-cols-1 gap-5 ${projects.length > 1 ? "lg:grid-cols-2" : ""}`}>{projects.map(designPart)}</div>}
       <div className="mt-12 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {status !== "payment_submitted" && !pack.isWaiting && (
           <PlanCard type={mainType} eventId={pack.main.id} plan={plan} options={planOptions} paidPlanId={planId} contact={contact} ideaBelow>

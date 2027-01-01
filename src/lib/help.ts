@@ -2,7 +2,7 @@
 export const HELP = [
   { id: "invitation", title: "Edit your invitation", href: "/app/studio", steps: ["Open Studio and choose the invitation.", "Change the names, date, venue, words and programme.", "Tap Preview to see it as a guest does. Changes save by themselves."] },
   { id: "publish", title: "Pay and publish", href: "/app/pay", steps: ["Check your plan on Home. To choose another one, tap Change plan. Then tap Pay and publish.", "Pay by bank transfer, using the details and reference on the page.", "Upload a photo or PDF of your bank slip.", "When we approve it, tap the publish button. Your links open at once.", "To choose the name in your link, tap Edit link on Home. We tell you if a name is not available."] },
-  { id: "own-design", title: "Follow your own design", href: "/app", steps: ["On Home, tap Tell us your idea. You need a customized plan.", "Your idea opens the messages with our team. Write there any time, and add pictures.", "When the design is ready, open the preview, then approve it or ask for changes."] },
+  { id: "own-design", title: "Follow your own design", href: "/app", steps: ["On Home, tap Tell us your idea. You need a customized plan.", "Your idea opens the messages with our team. Write there any time, and add pictures.", "The phone on Home shows your design as we make it. Our team does the design, so there is nothing for you to edit.", "When it is ready, open the preview, then approve it or ask for changes.", "If a name, date or venue changes, tap Names, date and venue under the phone."] },
   { id: "add-guests", title: "Add guests", href: "/app/guests/add", steps: ["Choose the category for these guests, and the side and events for a wedding.", "Type one name for each invitation, and how many seats it has.", "For a long list, choose Import a file and pick an Excel or CSV file. Rows with a problem are shown, so you can fix them."] },
   { id: "links", title: "Send private links", href: "/app/guests", steps: ["Publish first. Each guest then has a private link.", "Tap Send on WhatsApp beside a guest. WhatsApp opens with the message ready.", "To change the words, tap WhatsApp message. To change the name in a guest's link, tap Edit link.", "If a link reaches the wrong person, tap Edit guest, then Switch off the link. You can make a new one after that."] },
   { id: "replies", title: "Follow replies", href: "/app/guests/replies", steps: ["Guests answer on their private link, and you see it here.", "If someone answers by phone, tap Record a reply.", "Choose No reply yet, then Remind, to send a WhatsApp reminder."] },
@@ -17,7 +17,7 @@ export const HELP = [
 
 export const QUESTIONS = [
   ["Do guests need an account?", "No. A guest opens their private link and replies there."],
-  ["Can I change the invitation after I publish it?", "Yes. Edit it, then tap Update. The links stay the same."],
+  ["Can I change the invitation after I publish it?", "Yes. Change it, then tap Update. The links stay the same."],
   ["How do I pay?", "By bank transfer. Upload your bank slip on the payment page, and we check it by hand."],
   ["How do I get a design of my own?", "Choose a customized plan, such as Signature Custom for a wedding or Complete for a birthday. Tap Tell us your idea on Home. You can then send messages and pictures to our team, and follow the progress."],
   ["Can I change my plan?", "You can move to a higher plan by paying the difference. Plans cannot be lowered after a payment is approved."],
@@ -28,7 +28,7 @@ export const QUESTIONS = [
 /** Pages of the tour. Each address stays on its page, so the tour never gets lost. */
 export const TOUR = [
   { href: "/app", title: "This is Home", text: "“What to do next” always shows the one thing to do now. Your invitation is beside it, as your guests will see it." },
-  { href: "/app", title: "Studio", text: "In Studio you change names, words, date and venue, and see the invitation as your guests will." },
+  { href: "/app", title: "Studio", text: "In Studio you change names, words, date and venue, and see the invitation as your guests will. If our team makes your design, you follow it there." },
   { href: "/app/guests", title: "Guests", text: "Add guests here. After you publish, each one gets a private link to send on WhatsApp." },
   { href: "/app/guests/replies", title: "Replies", text: "See who is coming. You can also record replies people give you by phone." },
   { href: "/app/guests/tables", title: "Tables", text: "Add tables and areas, then drag or tap guests to their chairs." },

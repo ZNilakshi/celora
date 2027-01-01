@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { button, changePlan, expectFitsPhone, field, newAdmin, signUp, slip, openParts } from "./helpers";
+import { approvePlan, button, changePlan, expectFitsPhone, field, newAdmin, signUp, slip, testDb } from "./helpers";
 
 const run = Date.now().toString(36);
 const phone = { viewport: { width: 360, height: 740 }, hasTouch: true };
@@ -11,7 +11,7 @@ const code = existsSync("templates/custom") ? readdirSync("templates/custom").fi
 
 test("a custom design is made, followed on the dashboard and approved", async ({ page, browser }) => {
   test.skip(!code, "templates/custom/wv-e2etest is not there");
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const id = await signUp(page, `design-${run}@example.com`);
@@ -37,7 +37,8 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await expectFitsPhone(page);
   await page.screenshot({ path: "screenshots/phone-design-chat.jpg", type: "jpeg", fullPage: true });
   await page.goto("/app");
-  const card = page.getByRole("region", { name: "Your wedding design" });
+  const card = page.getByRole("region", { name: "Your websites" }).getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Wedding", exact: true }) });
+  await expect(card.getByText("Your new design will appear here")).toBeVisible();
   await expect(card.getByText("We have your idea. We will contact you soon.")).toBeVisible();
 
   const admin = await newAdmin(browser, `design-admin-${run}@example.com`);
@@ -55,9 +56,7 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await button(admin, "Send update").click();
   await expect(admin.getByText("Sent. The customer sees it on their dashboard.")).toBeVisible();
   await page.goto("/app");
-  await expect(card.getByText("Our first sketch")).toBeVisible();
-  await expect(button(page, "Tell us your idea")).toHaveCount(0);
-  await expect.poll(() => card.getByRole("img", { name: "Progress picture of the design" }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(600);
+  await expect.poll(() => card.getByRole("img", { name: "The latest picture of your design from our team" }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(600);
   await page.screenshot({ path: "screenshots/phone-design-sketch.jpg", type: "jpeg", fullPage: true });
 
   // Then the live design.
@@ -72,13 +71,13 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await admin.screenshot({ path: "screenshots/phone-admin-design.jpg", type: "jpeg", fullPage: true });
 
   await page.goto("/app");
-  await expect(card.getByText("Your design is ready.")).toBeVisible();
+  await expect(card.getByText("Your design is ready.", { exact: false })).toBeVisible();
   await expectFitsPhone(page);
   await expect(card.frameLocator("iframe").getByRole("heading", { level: 1 })).toContainText("Ama");
   await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   await page.screenshot({ path: "screenshots/phone-design-progress.jpg", type: "jpeg", fullPage: true });
-  await button(page, "Open the preview").click();
+  await card.getByRole("button", { name: /^Open the preview/ }).click();
   const preview = page.frameLocator("dialog iframe");
   await preview.getByRole("button", { name: /Open invitation/ }).click();
   await expect(preview.getByRole("heading", { level: 1 })).toContainText("Ravi");
@@ -89,17 +88,33 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await stranger.goto(`/design-preview/${id}`);
   await expect(stranger.getByRole("heading", { level: 1 })).not.toContainText("Ama");
 
-  await card.getByRole("link", { name: "Approve or ask for changes" }).click();
+  await card.getByRole("link", { name: /^Approve or ask for changes/ }).click();
   await expectFitsPhone(page);
   page.on("dialog", (dialog) => dialog.accept());
   await button(page, "Approve this design").click();
   await expect(page.getByText("You approved this design. It is now on your invitation.").filter({ visible: true })).toBeVisible();
   await expect(button(page, "Send message")).toBeVisible();
-  await page.goto(`/app/studio/${id}`);
-  await openParts(page);
-  await button(page, "Change design").click();
-  await expect(button(page, "Your own design")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Close").click();
-  await expect(page.frameLocator("iframe[title='Live preview']").getByText("Loading your preview…")).toHaveCount(0);
+  await page.goto(`/app/studio/${id}`); // there is no editor for a design that our team made
+  await expect(page).toHaveURL(new RegExp(`/app/design/${id}$`));
+  await page.goto("/app");
+  await expect(card.getByText("You approved this design.", { exact: false })).toBeVisible();
+  await expect(card.locator("iframe")).toHaveAttribute("src", `/my-invitation/${id}`);
+  await expect(card.getByRole("link", { name: /^Edit/ })).toHaveCount(0);
+
+  // After paying they publish, and the phone still shows their own design.
+  await approvePlan(page, id);
+  await page.goto("/app");
+  const early = page.getByText("Need the links before your design is ready?"); // the homecoming has no design yet
+  await early.click();
+  await button(page, "Publish both invitations").click();
+  await expect(card.getByText("Published", { exact: true })).toBeVisible({ timeout: 30_000 });
+  const slug = await testDb(async (db) => (await db.collection("events").findOne({ "draft.templateId": `custom/${code}`, ownerId: (await db.collection("users").findOne({ email: `design-${run}@example.com` }))!._id, coveredBy: { $exists: false } }))!.slug as string);
+  expect(slug).toBeTruthy();
+  await page.waitForTimeout(500);
+  await expectFitsPhone(page);
+  await page.screenshot({ path: "screenshots/phone-design-live.jpg", type: "jpeg", fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "screenshots/computer-design-live.jpg", type: "jpeg", fullPage: true });
   expect(errors).toEqual([]);
 });

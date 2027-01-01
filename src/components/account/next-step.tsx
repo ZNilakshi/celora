@@ -3,6 +3,7 @@ import { PublishButton } from "@/components/account/event-actions";
 import { publishLabel, waitsForDesign } from "@/components/account/package-parts";
 import { DesignRequestButton, type Contact } from "@/components/site/design-request";
 import { ButtonLink } from "@/components/ui/button";
+import { ChevronIcon } from "@/components/ui/icons";
 import { formatLkr, hasTwoDesigns } from "@/config/plans";
 import type { BriefPart, DesignView } from "@/lib/design";
 import { eventLabel } from "@/lib/draft";
@@ -49,6 +50,7 @@ function step(pack: PackageView, designs: DesignView[], contact: Contact, reason
 export function NextStep({ pack, designs, contact, reason }: { pack: PackageView; designs: DesignView[]; contact: Contact; reason?: string }) {
   const { title, text, action } = step(pack, designs, contact, reason);
   const publish = publishLabel(pack);
+  const main = pack.events.find((event) => waitsForDesign(pack, event)) ?? pack.main;
   // A paid customer may publish at any time, also while the design is being made.
   const early = publish && pack.toPublish.length > 0 && pack.events.some((event) => pack.toPublish.includes(event.id) && waitsForDesign(pack, event));
   return (
@@ -58,10 +60,13 @@ export function NextStep({ pack, designs, contact, reason }: { pack: PackageView
       <p>{text}</p>
       {action}
       {early && (
-        <div className="grid w-full justify-items-start gap-3 border-t border-violet/25 pt-4">
-          <p><strong>Your own design is not approved yet.</strong> You can publish now, and guests see the ready-made design until then.</p>
-          <PublishButton eventId={pack.main.id} label={publish} />
-        </div>
+        <details className="group w-full border-t border-line pt-2">
+          <summary className="flex min-h-11 w-fit list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">Need the links before your design is ready?<span aria-hidden="true" className="group-open:rotate-180"><ChevronIcon /></span></summary>
+          <div className="grid justify-items-start gap-3 pt-1 pb-2">
+            <p>You can publish now. Guests see the ready-made {main.templateName} design first. Your own design takes its place on the same links when you approve it.</p>
+            <PublishButton eventId={main.id} label={publish} />
+          </div>
+        </details>
       )}
     </section>
   );

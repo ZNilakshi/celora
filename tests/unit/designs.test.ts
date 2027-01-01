@@ -7,6 +7,7 @@ import { draftSchema } from "@/server/schemas";
 import { signUp } from "@/server/services/accounts";
 import { adminDesign, adminDesigns, designPreview, designsToDo, findPicture, myDesign, myDesigns, replyToDesign, saveDesignSettings, sendDesignUpdate, startBothDesigns, startDesign } from "@/server/services/designs";
 import { addSecond, createEvent, listEvents, listPackages, ownEvent, publishPackage, saveDraft } from "@/server/services/events";
+import { choosePlan } from "@/server/services/orders";
 
 vi.mock("@/generated/custom-templates", () => {
   const design = { name: "Your own design", theme: "floral", description: "", colours: { background: "#fff", ink: "#000", accent: "#000" }, slug: "", thumbnail: "" };
@@ -59,6 +60,23 @@ test("from idea to approved design", async () => {
   expect([(await adminDesigns(admin))[0].waitsForAnswer, await designsToDo()]).toEqual([false, 0]);
   await replyToDesign(ama, event.id, { action: "reply", text: "Thank you!" }); // they can still write
   expect([(await myDesign(ama, event.id)).design.stage, await designsToDo()]).toEqual(["approved", 1]);
+});
+
+test("the customer changes the words but not the look of a design our team makes", async () => {
+  const event = await createEvent(ama, { ...draft, lettering: { en: "script" } }, "wedding-signature-custom");
+  await startDesign(ama, event.id, "Blue lotus");
+  await saveDesignSettings(admin, event.id, { templateId: "custom/wv-one", dueDate: "" });
+  expect((await designPreview(ama, event.id)).draft.lettering).toBeUndefined(); // the preview has the design's own letters
+  await sendDesignUpdate(admin, event.id, { stage: "review", text: "Ready" });
+  await replyToDesign(ama, event.id, { action: "approve" });
+  // A page left open from before sends the old look again.
+  await saveDraft(ama, event.id, { ...draft, venueName: "New Hall", lettering: { en: "script" } });
+  const saved = (await listEvents(ama))[0].draft;
+  expect([saved.templateId, saved.venueName, saved.lettering]).toEqual(["custom/wv-one", "New Hall", undefined]);
+  // With a ready-made plan again, before paying, the look is theirs to choose.
+  await choosePlan(ama, event.id, "wedding-complete");
+  await saveDraft(ama, event.id, draft);
+  expect((await listEvents(ama))[0].draft.templateId).toBe(draft.templateId);
 });
 
 test("Signature Custom has one project for the wedding and one for the homecoming", async () => {

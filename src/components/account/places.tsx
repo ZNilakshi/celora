@@ -5,7 +5,7 @@ import { GuestsIcon, HomeIcon, PlannerIcon, PublishIcon, StudioIcon } from "@/co
 /** The five places of the dashboard. Each keeps its icon in the menus, on Home and at the top of its own pages. */
 export const PLACES = {
   home: { href: "/app", label: "Home", text: "What to do next", icon: <HomeIcon /> },
-  studio: { href: "/app/studio", label: "Studio", text: "Edit your invitation", icon: <StudioIcon /> },
+  studio: { href: "/app/studio", label: "Studio", text: "Your invitation", icon: <StudioIcon /> },
   guests: { href: "/app/guests", label: "Guests", text: "List, replies and tables", icon: <GuestsIcon /> },
   planner: { href: "/app/planner", label: "Planner", text: "Tasks, budget and vendors", icon: <PlannerIcon /> },
   publish: { href: "/app/pay", label: "Publish", text: "Pay and go live", icon: <PublishIcon /> },

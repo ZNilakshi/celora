@@ -36,7 +36,7 @@ async function CustomDesign({ params }: Pick<PageProps<"/app/design/[id]">, "par
             <h3 className="text-xl">What happens next</h3>
             <ol className="mt-2 grid list-decimal gap-2 pl-5">{STAGE_NEXT[design.stage].map((line) => <li key={line}>{line}</li>)}</ol>
           </div>
-          <ButtonLink href={`/app/studio/${event.id}`} variant="secondary" className="justify-self-start">Edit names, date and venue</ButtonLink>
+          <ButtonLink href={`/app/details/${event.id}`} variant="secondary" className="justify-self-start">Names, date and venue</ButtonLink>
         </Card>
         <Card className="grid grid-cols-1 gap-5">
           <h2 className="text-2xl">Messages with our team</h2>

@@ -95,7 +95,7 @@ export function SavedBefore({ pack, designs }: { pack: PackageView; /** Projects
               </li>
             ))}
           </ul>
-          <p className="text-ink-soft">To use a ready-made design again, choose it in the editor.</p>
+          {pack.main.planId !== plan.id && <p className="text-ink-soft">To use it again, tap Change plan and choose a plan with a ready-made design.</p>}
         </>
       )}
       {second && <ul><InvitationRow event={second} note={notCovered(pack, second)} /></ul>}

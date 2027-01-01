@@ -30,7 +30,8 @@ const SCREENS = [{ value: "phone", label: "Phone" }, { value: "computer", label:
 
 type SaveState = "saved" | "saving" | "failed";
 
-export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Their custom design, once approved. */ ownDesign?: DesignOption; /** Shown above the pay button until the invitation is paid. */ planCard?: ReactNode; eventId: string; initial: Draft; note: string }) {
+/** With `details`, only what the invitation says: our team makes the design, so there is no design, font or preview here. */
+export function Editor({ eventId, initial, note, planCard, ownDesign, details = false }: { details?: boolean; /** Their custom design, once approved. */ ownDesign?: DesignOption; /** Shown above the pay button until the invitation is paid. */ planCard?: ReactNode; eventId: string; initial: Draft; note: string }) {
   const kind = EVENT_KINDS[initial.eventType];
   const designs = [...(ownDesign ? [ownDesign] : []), ...templates.filter((t) => t.category === kind.group).map(({ id, name, thumbnail }) => ({ id, name, thumbnail }))];
   const [draft, setDraft] = useState(initial);
@@ -106,7 +107,7 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
   }, [save]);
 
   async function finish() {
-    if (await save()) router.push(`/app/pay/${eventId}`);
+    if (await save()) router.push(details ? `/app?event=${eventId}` : `/app/pay/${eventId}`);
   }
 
   const changeItem = (index: number, changes: Partial<ProgrammeItem>) =>
@@ -114,19 +115,26 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
 
   const lateReply = draft.replyBy > draft.date ? "This is after the event" : undefined;
 
+  const language = (
+    <>
+      <ChipGroup label="Language of headings and buttons" options={LANGUAGES} value={draft.language} onChange={(value) => change({ language: value })} />
+      <p className="text-ink-soft">Language changes the headings, buttons and dates. Your own words stay as you type them.</p>
+    </>
+  );
+
   return (
     <div>
       {/* On phones and tablets you see one at a time. */}
-      <div role="group" aria-label="Show" className="sticky top-0 z-20 bg-(--cream)/90 px-5 py-2 backdrop-blur lg:hidden">
+      {!details && <div role="group" aria-label="Show" className="sticky top-0 z-20 bg-(--cream)/90 px-5 py-2 backdrop-blur lg:hidden">
         <div className="mx-auto grid max-w-sm grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
           {(["edit", "preview"] as const).map((each) => (
             <button key={each} type="button" aria-pressed={view === each} onClick={() => { setView(each); if (each === "edit") quiet(); }} className="min-h-11 rounded-full font-semibold text-ink-soft aria-pressed:bg-(--sun) aria-pressed:text-violet-deep">{each === "edit" ? "Edit" : "Preview"}</button>
           ))}
         </div>
-      </div>
-      <main className={`page-width grid grid-cols-1 gap-10 lg:py-10 ${screen === "phone" ? "lg:grid-cols-[minmax(0,1fr)_23rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"}`}>
+      </div>}
+      <main className={`page-width grid grid-cols-1 gap-10 lg:py-10 ${details ? "max-w-4xl!" : screen === "phone" ? "lg:grid-cols-[minmax(0,1fr)_23rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"}`}>
         <div className={`min-w-0 grid-cols-1 content-start gap-8 py-6 lg:grid lg:py-0 ${view === "edit" ? "grid" : "hidden"}`}>
-          <PlaceTop tone="white" title="Your invitation">
+          <PlaceTop tone="white" title={details ? "Your details" : "Your invitation"}>
             <p role="status" className="flex items-center gap-2.5 text-base">
               <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${saveState === "saved" ? "bg-[#1a9c50]" : saveState === "saving" ? "bg-[#e2a11f]" : "bg-danger"}`} />
               {saveState === "saving" && "Saving…"}
@@ -136,14 +144,13 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             {saveState === "failed" && <Button variant="secondary" className="mt-3" onClick={save}>Try saving again</Button>}
           </PlaceTop>
 
-          <SectionGroup title="How it looks">
-          <Section title="Design" summary={designs.find((d) => d.id === draft.templateId)?.name}>
+          <SectionGroup title={details ? "Photos and music" : "How it looks"}>
+          {!details && <Section title="Design" summary={designs.find((d) => d.id === draft.templateId)?.name}>
             <DesignChoice eventId={eventId} designs={designs} value={draft.templateId} save={save} onChange={(templateId) => change({ templateId })} />
-            <ChipGroup label="Language of headings and buttons" options={LANGUAGES} value={draft.language} onChange={(language) => change({ language })} />
-            <p className="text-ink-soft">Language changes the headings, buttons and dates. Your own words stay as you type them.</p>
-          </Section>
+            {language}
+          </Section>}
 
-          <Font draft={draft} change={change} />
+          {!details && <Font draft={draft} change={change} />}
           <PhotosAndStory eventId={eventId} draft={draft} change={change} />
           <Music eventId={eventId} draft={draft} change={change} />
           </SectionGroup>
@@ -155,6 +162,7 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             {kind.detail && <TextField label={kind.detail.label} hint={kind.detail.hint} maxLength={kind.detail.max} inputMode={kind.detail.digits && "numeric"} value={draft.detail ?? ""} onChange={(e) => change({ detail: kind.detail?.digits ? e.target.value.replace(/\D/g, "") : e.target.value })} />}
             <TextField label={kind.second?.missing ? "Line above the names" : "Line above the name"} maxLength={80} value={draft.invitationLine} onChange={(e) => change({ invitationLine: e.target.value })} />
             <TextArea label="Message" maxLength={300} value={draft.message} onChange={(e) => change({ message: e.target.value })} />
+            {details && language}
           </Section>
 
           <Section title="Date and venue" summary={[draft.date, draft.time, draft.venueName].filter(Boolean).join(", ")} problem={lateReply && `Reply by: ${lateReply}`}>
@@ -193,14 +201,14 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
           </SectionGroup>
           <div className="mt-2 grid grid-cols-1 gap-4">
             {planCard}
-            <Button onClick={finish} className="min-h-14 text-lg">Pay and publish</Button>
+            <Button onClick={finish} className="min-h-14 text-lg">{details ? "Done" : "Pay and publish"}</Button>
           </div>
         </div>
 
-        <div className={`-mx-5 h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] flex-col md:mx-0 md:h-[calc(100dvh-4.5rem)] md:pb-4 lg:sticky lg:top-6 lg:flex lg:h-[min(calc(100dvh-3rem),50rem)] lg:pb-0 ${view === "preview" ? "flex" : "hidden"}`}>
+        {!details && <div className={`-mx-5 h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] flex-col md:mx-0 md:h-[calc(100dvh-4.5rem)] md:pb-4 lg:sticky lg:top-6 lg:flex lg:h-[min(calc(100dvh-3rem),50rem)] lg:pb-0 ${view === "preview" ? "flex" : "hidden"}`}>
           <ChipGroup label="See it on" options={SCREENS} value={screen} onChange={setScreen} className="justify-center py-2.5 lg:pt-0" />
           <ScreenFrame screen={screen}><iframe ref={frame} title="Live preview" src="/studio/preview" className="size-full border-0 bg-white" /></ScreenFrame>
-        </div>
+        </div>}
       </main>
     </div>
   );

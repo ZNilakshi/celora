@@ -19,7 +19,7 @@ export default async function DesignPreviewPage({ params, searchParams }: PagePr
   if (!Template) notFound();
   return (
     <>
-      {cover && <style>{".gate { display: none !important; }"}</style>}
+      {cover && <style>{".gate, [data-music] { display: none !important; }"}</style>}
       <Template data={draftToInvitation(draft)} />
     </>
   );

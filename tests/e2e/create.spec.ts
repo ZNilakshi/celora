@@ -202,14 +202,18 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await page.getByRole("region", { name: "Your plan" }).getByText("What you get").click();
   await expect(page.getByRole("region", { name: "Your plan" }).getByRole("listitem")).toContainText(["A new design for your wedding", "A different design for your homecoming", "Wedding website", "Homecoming website", "Guest gallery, free"]);
   if (!(await saved.evaluate((el: HTMLDetailsElement) => el.open))) await saved.locator("summary").click();
-  await expect(websites.getByText("Gets your new design when you approve it.")).toHaveCount(2);
+  // Our team makes the design, so there is nothing to edit. The phones wait for the new designs.
+  await expect(websites.getByText("Your new design will appear here")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /^Edit/ })).toHaveCount(0);
+  await expect(websites.locator("iframe")).toHaveCount(0);
   await expect(saved.getByText("Araliya")).toHaveCount(2);
   await expect(websites.getByText("Araliya")).toHaveCount(0);
   await expectFitsPhone(page);
   await page.screenshot({ path: "screenshots/phone-custom-space.jpg", type: "jpeg", fullPage: true });
   // A different design, and its own project, for each.
-  await expect(page.getByRole("region", { name: "Your wedding design" }).getByRole("button", { name: "Tell us your idea" })).toBeVisible();
-  const homecoming = page.getByRole("region", { name: "Your homecoming design" });
+  const one = (name: string) => websites.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await expect(one("Wedding").getByRole("button", { name: "Tell us your idea" })).toBeVisible();
+  const homecoming = one("Homecoming");
   await homecoming.getByRole("button", { name: "Tell us your idea" }).click();
   await field(page, "Your idea for the wedding").fill(`Blue lotus ${run}`);
   await field(page, "Your idea for the homecoming (optional)").fill(`Gold lamps ${run}`);
@@ -225,9 +229,24 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await expectFitsPhone(page);
   const admin = await newAdmin(browser, `spaces-admin-${run}@example.com`);
   await admin.setViewportSize({ width: 360, height: 740 });
-  await page.getByRole("link", { name: "Edit Ama & Ravi, homecoming" }).click();
-  await expect(page).toHaveURL(/studio/);
-  await admin.goto(`/admin/designs/${page.url().split("/").pop()}`);
+  // Only the details can be changed. The editor leads to the design.
+  await page.getByRole("link", { name: "Names, date and venue: Ama & Ravi, homecoming" }).click();
+  await expect(page).toHaveURL(/\/app\/details\/[a-f0-9]{24}$/);
+  const homecomingId = page.url().split("/").pop();
+  await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
+  await openParts(page);
+  for (const name of ["Design", "Font"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+  await field(page, "Venue").fill("Garden House");
+  await expectFitsPhone(page);
+  await page.screenshot({ path: "screenshots/phone-details.jpg", type: "jpeg", fullPage: true });
+  await button(page, "Done").click();
+  await expect(page).toHaveURL(/\/app\?event=/);
+  await page.goto(`/app/studio/${homecomingId}`);
+  await expect(page).toHaveURL(new RegExp(`/app/design/${homecomingId}$`));
+  await page.goto(`/app/details/${homecomingId}`);
+  await openParts(page);
+  await expect(field(page, "Venue")).toHaveValue("Garden House");
+  await admin.goto(`/admin/designs/${homecomingId}`);
   await expect(admin.getByRole("heading", { name: "This plan has 2 projects" })).toBeVisible();
   await expect(admin.getByText(`Gold lamps ${run}`).first()).toBeVisible();
   await expectFitsPhone(admin);
@@ -242,6 +261,10 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await expect(homecoming).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: "screenshots/computer-custom-space.jpg", type: "jpeg", fullPage: true });
+  await page.setViewportSize({ width: 360, height: 740 });
+  // Not paid yet, so they can go back to a ready-made design, and then the editor is there again.
+  await changePlan(page, "Complete");
+  await expect(page.getByRole("link", { name: "Edit Ama & Ravi, wedding" })).toBeVisible();
 });
 
 test("the Complete plan has one payment and one publish button for both invitations", async ({ page, browser }) => {

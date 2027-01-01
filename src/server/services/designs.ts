@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { CUSTOM_DESIGN_PLANS, hasTwoDesigns, PLANS } from "@/config/plans";
 import { customTemplates } from "@/generated/custom-templates";
 import { APPROVED_TEXT, designCode, isCustomDesign, type DesignView } from "@/lib/design";
-import { coupleNames, eventLabel, otherType } from "@/lib/draft";
+import { coupleNames, eventLabel, otherType, type Draft } from "@/lib/draft";
 import { EVENT_KINDS } from "@/lib/event-types";
 import { currentPlan } from "@/lib/pricing";
 import { AppError, notFoundError } from "@/server/errors";
@@ -68,6 +68,8 @@ export async function startBothDesigns(user: UserDoc, eventId: string, input: Br
   }
 }
 
+export const hasDesign = async (event: EventDoc) => Boolean(await Design.exists({ eventId: event._id }));
+
 export async function myDesigns(user: UserDoc): Promise<DesignView[]> {
   return (await Design.find({ ownerId: user._id })).map(designView);
 }
@@ -100,9 +102,12 @@ export async function replyToDesign(user: UserDoc, eventId: string, input: z.out
   const approved = design.templateId && (await Design.findOneAndUpdate({ _id: design._id, stage: "review", templateId: design.templateId }, { $set: { stage: "approved" } }));
   if (!approved) throw new AppError(409, "This design is not ready to approve yet. Refresh the page and look again.");
   const before = project.draft.templateId;
-  await Event.updateOne({ _id: project._id }, { $set: { "draft.templateId": approved.templateId, ...(!isCustomDesign(before) && { earlierTemplateId: before }) } });
+  await Event.updateOne({ _id: project._id }, { $set: { "draft.templateId": approved.templateId, ...(!isCustomDesign(before) && { earlierTemplateId: before }) }, $unset: { "draft.lettering": 1 } }); // the design brings its own letters
   await addUpdate(project, { by: "customer", text: APPROVED_TEXT }, "approved");
 }
+
+/** The font they chose for a ready-made design does not belong on the one our team made. */
+const withoutLettering = (draft: Draft): Draft => ({ ...draft, lettering: undefined });
 
 /** For the live preview: the owner sees the design chosen for them, and an admin may try any design first. */
 export async function designPreview(user: UserDoc, eventId: string, wanted?: unknown) {
@@ -111,12 +116,12 @@ export async function designPreview(user: UserDoc, eventId: string, wanted?: unk
     if (!event) throw notFoundError();
     const templateId = customTemplates.find((t) => t.id === wanted)?.id ?? (await Design.findOne({ eventId: event._id }))?.templateId;
     if (!templateId) throw notFoundError();
-    return { draft: event.draft, templateId };
+    return { draft: withoutLettering(event.draft), templateId };
   }
   const event = await projectOf(user, eventId);
   const design = await Design.findOne({ eventId: event._id });
   if (!design?.templateId) throw notFoundError();
-  return { draft: event.draft, templateId: design.templateId };
+  return { draft: withoutLettering(event.draft), templateId: design.templateId };
 }
 
 export async function findPicture(user: UserDoc, id: string) {

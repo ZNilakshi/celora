@@ -71,8 +71,16 @@ export async function ownDesign(event: EventDoc) {
   return allTemplates.find((t) => t.id === design?.templateId);
 }
 
-export async function saveDraft(user: UserDoc, id: string, draft: Draft) {
+/** Whether the plan pays our team to make the design. Then the customer does not change how it looks. They see this at once when they choose the plan, also before paying. */
+export async function designedByTeam(event: EventDoc) {
+  const main = event.coveredBy ? await Event.findById(event.coveredBy) : event;
+  return Boolean(main && currentPlan(EVENT_KINDS[main.draft.eventType].group, main).customDesign);
+}
+
+export async function saveDraft(user: UserDoc, id: string, sent: Draft) {
   const event = await ownEvent(user, id);
+  // A page that was left open must not put an older look over the design our team made.
+  const draft = (await designedByTeam(event)) ? { ...sent, templateId: event.draft.templateId, lettering: event.draft.lettering } : sent;
   // Plans have different prices, so an invitation stays the kind of event it was made for.
   if (EVENT_KINDS[draft.eventType].group !== EVENT_KINDS[event.draft.eventType].group) throw new AppError(400, "The kind of event cannot be changed. Create a new invitation instead.");
   if (isCustomDesign(draft.templateId) && draft.templateId !== event.draft.templateId && (await ownDesign(event))?.id !== draft.templateId) throw new AppError(400, "Choose a design");

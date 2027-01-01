@@ -1,16 +1,20 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PlanCard } from "@/components/account/plan-card";
 import { eventLabel, otherType } from "@/lib/draft";
 import { Editor } from "@/components/studio/editor";
 import { orNotFound } from "@/server/page-data";
-import { eventView, ownDesign, ownEvent, ownPackage, packageView } from "@/server/services/events";
+import { hasDesign } from "@/server/services/designs";
+import { designedByTeam, eventView, ownDesign, ownEvent, ownPackage, packageView } from "@/server/services/events";
 import { pageUser } from "@/server/session";
 
 async function LoadEditor({ params }: Pick<PageProps<"/app/studio/[id]">, "params">) {
   const { id } = await params;
   const user = await pageUser();
   const doc = await orNotFound(ownEvent(user, id));
+  // Our team makes the design, so there is nothing to design here. They follow it instead.
+  if (await designedByTeam(doc)) redirect((await hasDesign(doc)) ? `/app/design/${id}` : `/app?event=${id}`);
   const event = eventView(doc);
   const own = await ownDesign(doc);
   const choosing = !event.mainId && (event.status === "draft" || event.status === "rejected");
