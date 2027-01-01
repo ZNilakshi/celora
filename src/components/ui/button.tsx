@@ -6,6 +6,8 @@ const base =
 const variants = {
   primary: "bg-violet text-ivory border border-violet hover:border-violet-deep hover:bg-violet-deep",
   secondary: "border border-violet bg-transparent text-violet hover:bg-violet hover:text-ivory",
+  /** Starts an invitation: yellow with green words, and the other way round when it is pointed at. */
+  create: "bg-(--sun) text-violet-deep border border-(--sun) hover:border-violet-deep hover:bg-violet-deep hover:text-(--sun)",
   light: "bg-ivory text-violet hover:bg-white",
   quiet: "px-4 text-violet underline decoration-indigo underline-offset-4 hover:decoration-2",
 };

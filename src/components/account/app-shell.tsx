@@ -6,6 +6,7 @@ import { BottomBar } from "@/components/ui/bottom-bar";
 import { GuestsIcon, HomeIcon, MemoriesIcon, PlannerIcon, StudioIcon } from "@/components/ui/icons";
 import { SideMenu } from "@/components/ui/side-menu";
 import { barLink, TopBar } from "@/components/ui/top-bar";
+import { WhatsAppFloat } from "@/components/ui/whatsapp";
 
 // Memories takes Publish's place when it is built. Publish is also on Home.
 const ITEMS = [
@@ -39,6 +40,7 @@ export function AppNav() {
   return (
     <>
       <SideMenu label="Dashboard" title="Dashboard" items={items} current={items.find((item) => item.key === current)?.href ?? ""} className="hidden md:block" />
+      <WhatsAppFloat className="bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-7" />
       <BottomBar items={items} current={current} className="fixed inset-x-0 bottom-0 z-20 md:hidden print:hidden" />
     </>
   );

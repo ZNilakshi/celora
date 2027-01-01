@@ -1,15 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Laptop, Phone } from "@/components/site/design-card";
+import { Laptop, PhoneView } from "@/components/site/devices";
 import { DesignRequestSheet } from "@/components/site/design-request";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ChipGroup } from "@/components/ui/chip-group";
 import { Rail, RAIL_CARD } from "@/components/ui/rail";
 import { formatLkr, GUEST_GALLERY_PRICE, PLAN_GROUP_LABELS, PLAN_GROUPS, plansFor, PRICES_PROVISIONAL, type Plan, type PlanGroup } from "@/config/plans";
 import type { TemplateEntry } from "@/lib/templates";
 
-const OPTIONS = PLAN_GROUPS.map((value) => ({ value, label: PLAN_GROUP_LABELS[value] }));
+/** Two rings, a cake, a case and a pram. */
+const ICONS: Record<PlanGroup, string> = {
+  wedding: "M14.500 14.500a5.500 5.500 0 1 1-11 0 5.500 5.500 0 0 1 11 0zM12 9.600a5.500 5.500 0 1 1 0 9.800M7.500 9l-1.500-3 1.500-2h3L12 6l-1.500 3",
+  birthday: "M4 20.500h16v-8H4zM4 16c1.300 0 1.300 1 2.700 1s1.300-1 2.600-1 1.400 1 2.700 1 1.300-1 2.700-1 1.300 1 2.600 1 1.400-1 2.700-1M12 12.500v-4M12 6c1-1.200 1-2 0-3-1 1-1 1.800 0 3z",
+  corporate: "M3.500 8h17v11.500h-17zM9 8V5h6v3M3.500 13h17M12 12v2.500",
+  "baby-shower": "M4 11h16a8 7 0 0 1-16 0zM12 11V4a8 7 0 0 1 8 7M4 11L2.500 7.500M8 20.500a1.300 1.300 0 1 0 0-.1M16 20.500a1.300 1.300 0 1 0 0-.1",
+};
 
 /** An invitation that is not drawn yet: the customer's own design. */
 function Sketch({ className }: { className: string }) {
@@ -30,8 +35,8 @@ function Sketch({ className }: { className: string }) {
 function Picture({ plan, designs: [first, second] }: { plan: Plan; designs: TemplateEntry[] }) {
   const left = "top-[24%] left-[9%] w-[39%]", right = "top-[11%] right-[9%] w-[39%]", middle = "top-[13%] left-1/2 w-[43%] -translate-x-1/2";
   if (plan.customDesign) return plan.invitations === 2 ? <><Sketch className={left} /><Sketch className={right} /></> : <Sketch className={middle} />;
-  if (plan.group === "corporate") return <><Laptop design={first} className="top-[15%] left-[9%] w-[76%]" /><Phone design={first} className="top-[36%] right-[7%] w-[25%]" /></>;
-  return plan.invitations === 2 ? <><Phone design={first} className={left} /><Phone design={second} className={right} /></> : <Phone design={first} className={middle} />;
+  if (plan.group === "corporate") return <><Laptop src={first.wide} className="top-[15%] left-[9%] w-[76%]" /><PhoneView src={first.thumbnail} className="top-[36%] right-[7%] w-[25%]" /></>;
+  return plan.invitations === 2 ? <><PhoneView src={first.thumbnail} className={left} /><PhoneView src={second.thumbnail} className={right} /></> : <PhoneView src={first.thumbnail} className={middle} />;
 }
 
 const Mark = ({ add }: { add: boolean }) => <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-5 shrink-0 fill-none stroke-current stroke-[1.8]"><path d={add ? "M12 5.500v13M5.500 12h13" : "M5 12.500l4.500 4.500L19 7.500"} /></svg>;
@@ -72,7 +77,14 @@ export function PlanPicker({ designs }: { /** Two for each kind of event, for th
   const plans = plansFor(group);
   return (
     <div>
-      <ChipGroup label="Event type" options={OPTIONS} value={group} onChange={setGroup} />
+      <div role="group" aria-label="Event type" className="grid grid-cols-2 gap-2 rounded-2xl bg-violet-deep p-2 md:grid-cols-4 md:gap-3 md:p-3">
+        {PLAN_GROUPS.map((one) => (
+          <button key={one} type="button" aria-pressed={one === group} onClick={() => setGroup(one)} className="flex min-h-22 flex-col items-start justify-between gap-2 rounded-xl px-3.5 py-3 text-left text-ivory transition-colors hover:bg-ivory/12 aria-pressed:bg-(--sun) aria-pressed:text-violet-deep md:min-h-20 md:flex-row md:items-center md:justify-start md:gap-4 md:px-5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-7 shrink-0 fill-none stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round] md:size-8"><path d={ICONS[one]} /></svg>
+            <span className="font-display text-[1.2rem] leading-[1.1] md:text-2xl">{PLAN_GROUP_LABELS[one]}</span>
+          </button>
+        ))}
+      </div>
       <div className="h-6 md:h-8" />
       <Rail key={group} label="Plans" wide={`sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 lg:gap-6 ${plans.length > 2 ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>
         {plans.map((plan) => <PlanCardBig key={plan.id} plan={plan} designs={designs[group]} beside={plans.length < 3} onIdea={() => setIdea(plan.id)} />)}

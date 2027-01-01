@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DesignCard, OwnDesignCard, PairCard } from "@/components/site/design-card";
 import { PhonePreview } from "@/components/site/phone-preview";
+import { CUSTOM_DESIGN_PLANS } from "@/config/plans";
 import { EVENING_FIRST, PAIRS, type DesignLook } from "@/lib/design-choices";
 import type { EventType } from "@/lib/invitation";
 import { CATEGORY_LABELS, type TemplateCategory, type TemplateEntry } from "@/lib/templates";
@@ -38,7 +39,7 @@ export function DesignGallery({ look, title, designs }: { look: DesignLook; titl
           <p className="mt-12 text-lg md:mt-16">Or choose each one yourself: <Link href="/designs/wedding" className="inline-flex min-h-11 items-center font-semibold text-violet underline underline-offset-4">all wedding designs</Link> and <Link href="/designs/homecoming" className="inline-flex min-h-11 items-center font-semibold text-violet underline underline-offset-4">all homecoming designs</Link>.</p>
         </>
       ) : (
-        <ul className={grid}>{shown.map((design, i) => <DesignCard key={design.id} design={design} event={eventOf(design)} look={look} i={i} onPreview={() => setPreview({ design, event: eventOf(design) })} />)}{designs.length < 4 && <OwnDesignCard />}</ul>
+        <ul className={grid}>{shown.map((design, i) => <DesignCard key={design.id} design={design} event={eventOf(design)} look={look} i={i} onPreview={() => setPreview({ design, event: eventOf(design) })} />)}{designs.length < 4 && <OwnDesignCard planId={CUSTOM_DESIGN_PLANS.find((plan) => plan.group === look && !plan.retired)?.id} />}</ul>
       )}
       <PhonePreview template={preview?.design ?? null} event={preview?.event} onClose={() => setPreview(null)} />
     </section>

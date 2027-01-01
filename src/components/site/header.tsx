@@ -2,67 +2,83 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, use, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { SignOutButton } from "@/components/account/auth-forms";
+import { Logo } from "@/components/ui/logo";
 
 /** One kind of event in the menu. */
 export type MenuEvent = { slug: string; name: string; tint: string; picture: string };
 
 const link = "flex min-h-11 items-center rounded-full px-4 font-medium transition-colors hover:bg-ivory/12";
-const more = [["Photo websites", "/albums"], ["Plans", "/plans"], ["Sign in", "/sign-in"]];
+const more = [["Photo websites", "/albums"], ["Plans", "/plans"]];
+const row = "flex min-h-13 items-center font-display text-xl underline-offset-4 hover:underline";
 
-/** The tulip of the tab icon (app/icon.svg), without its ground. */
-const Tulip = () => (
-  <svg viewBox="10 4 44 56" aria-hidden="true" className="h-8 md:h-9">
-    <path d="M32 36V58" stroke="#8fae4e" strokeWidth="4.5" strokeLinecap="round" /><path d="M32 57C20 56 14 49 13 40c10 1 17 7 19 17Z" fill="#8fae4e" /><path d="M32 57c12-1 18-8 19-17-10 1-17 7-19 17Z" fill="#a9c466" />
-    <path d="M15 9c7 2 11 6 13 11l4-14 4 14c2-5 6-9 13-11 3 15-2 33-17 33S12 24 15 9Z" fill="#f3cd4e" /><path d="M32 6c9 9 11 26 0 36-11-10-9-27 0-36Z" fill="#fbe69a" />
-  </svg>
-);
+/** The person who is signed in. */
+export type Member = { name: string; email: string; admin: boolean };
+
+/** Shows one thing to visitors and another to members. Until the answer comes, it is the one for visitors. */
+function Who({ member, visitor, children }: { member: Promise<Member | null>; visitor: ReactNode; children: (member: Member) => ReactNode }) {
+  const found = use(member);
+  return found ? children(found) : visitor;
+}
 
 /**
  * One dark green bar that floats over the page and stays at the top. It opens downwards: the kinds of events, and on phones the whole menu.
  * It is --bar high with its space. A page with a colour of its own at the top lies under it (.under-bar in globals.css).
  */
-export function SiteHeader({ events }: { events: MenuEvent[] }) {
-  const [open, setOpen] = useState(false);
+export function SiteHeader({ events, member }: { events: MenuEvent[]; member: Promise<Member | null> }) {
+  const [panel, setPanel] = useState<"menu" | "profile" | null>(null);
+  const open = panel !== null, menu = panel === "menu", profile = panel === "profile";
   const root = useRef<HTMLElement>(null);
-  const close = () => setOpen(false);
+  const close = () => setPanel(null);
 
   useEffect(() => {
     if (!open) return;
     const key = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setOpen(false);
+      setPanel(null);
       // Only the button for this size of screen can take it.
-      root.current!.querySelectorAll<HTMLElement>("[aria-expanded]").forEach((button) => button.focus());
+      root.current!.querySelectorAll<HTMLElement>("[aria-expanded=true]").forEach((button) => button.focus());
     };
-    const away = (event: Event) => { if (!root.current!.contains(event.target as Node)) setOpen(false); };
+    const away = (event: Event) => { if (!root.current!.contains(event.target as Node)) setPanel(null); };
     addEventListener("keydown", key);
     addEventListener("pointerdown", away);
     return () => { removeEventListener("keydown", key); removeEventListener("pointerdown", away); };
   }, [open]);
 
-  const toggle = { type: "button", "aria-expanded": open, "aria-controls": "site-menu", onClick: () => setOpen(!open) } as const;
+  const toggle = { type: "button", "aria-expanded": menu, "aria-controls": "site-menu", onClick: () => setPanel(menu ? null : "menu") } as const;
+  const signIn = <Link href="/sign-in" onClick={close} className={`${link} max-md:hidden`}>Sign in</Link>;
+  const signInRow = <li><Link href="/sign-in" onClick={close} className={row}>Sign in</Link></li>;
   return (
     <header ref={root} className="pointer-events-none sticky top-0 z-30 h-(--bar) px-3 pt-3 md:px-6 md:pt-4 print:hidden">
       <a href="#main" className="sr-only focus:not-sr-only focus:pointer-events-auto focus:absolute focus:z-50 focus:bg-ivory focus:p-3 focus:text-violet">Skip to content</a>
       <nav aria-label="Main" className="pointer-events-auto mx-auto max-w-[calc(var(--page,72rem)-3rem)] overflow-hidden rounded-[1.9rem] bg-violet-deep text-ivory shadow-[0_0.9rem_2rem_-0.9rem_rgb(30_38_14/0.65)]">
         <div className="flex min-h-15 items-center pr-2 pl-4 md:min-h-16 md:pr-2.5 md:pl-6">
-          <Link href="/" onClick={close} className="mr-auto flex min-h-11 items-center gap-2 font-display text-[1.75rem] leading-none md:mr-6 md:text-[2rem]"><Tulip />Celora</Link>
+          <Link href="/" onClick={close} className="mr-auto flex min-h-11 items-center md:mr-6"><Logo dark className="h-9 md:h-10" /></Link>
           <div className="mr-auto hidden items-center md:flex">
-            <button {...toggle} className={`${link} gap-2 ${open ? "bg-ivory/12" : ""}`}>
+            <button {...toggle} className={`${link} gap-2 ${menu ? "bg-ivory/12" : ""}`}>
               Designs
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-4 fill-none stroke-current stroke-2 transition-transform ${open ? "rotate-180" : ""}`}><path d="M5 9l7 7 7-7" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-4 fill-none stroke-current stroke-2 transition-transform ${menu ? "rotate-180" : ""}`}><path d="M5 9l7 7 7-7" /></svg>
             </button>
-            {more.slice(0, 2).map(([label, href]) => <Link key={href} href={href} onClick={close} className={link}>{label}</Link>)}
+            {more.map(([label, href]) => <Link key={href} href={href} onClick={close} className={link}>{label}</Link>)}
           </div>
-          <Link href="/sign-in" onClick={close} className={`${link} max-md:hidden`}>Sign in</Link>
-          <Link href="/sign-up" onClick={close} className="ml-1 flex min-h-11 items-center rounded-full bg-ivory px-5 font-semibold text-violet-deep transition-colors hover:bg-(--butter)">Create<span className="max-lg:sr-only">&nbsp;your invitation</span></Link>
-          <button {...toggle} aria-label="Menu" className="ml-1 grid size-11 place-items-center rounded-full md:hidden">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-[1.8]"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 8.500h16M4 15.500h16"} /></svg>
+          <Suspense fallback={signIn}>
+            <Who member={member} visitor={signIn}>
+              {({ name }) => (
+                <button type="button" aria-label={`Your profile, ${name}`} aria-expanded={profile} aria-controls="site-menu" onClick={() => setPanel(profile ? null : "profile")} className="order-1 ml-1 flex min-h-11 items-center gap-2.5 rounded-full p-1 transition-colors hover:bg-ivory/12 md:order-none md:pr-4">
+                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-(--butter) font-semibold text-violet-deep uppercase">{name.trim().slice(0, 1)}</span>
+                  <span className="hidden max-w-32 truncate font-medium md:block">{name.trim().split(/\s+/)[0]}</span>
+                </button>
+              )}
+            </Who>
+          </Suspense>
+          <Link href="/sign-up" onClick={close} className="ml-1 flex min-h-11 items-center rounded-full bg-(--sun) px-5 font-semibold text-violet-deep transition-colors hover:bg-[#a9c466]">Create<span className="max-lg:sr-only">&nbsp;your invitation</span></Link>
+          <button {...toggle} aria-label="Menu" className="order-2 ml-0.5 grid size-11 place-items-center rounded-full md:hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-[1.8]"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M4 8.500h16M4 15.500h16"} /></svg>
           </button>
         </div>
         <div id="site-menu" hidden={!open} className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain px-3 pt-1 pb-3 md:px-4 md:pb-4">
-          {open && <>
+          {menu && <>
             <ul aria-label="Designs for" className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
               {events.map(({ slug, name, tint, picture }) => (
                 <li key={slug} className="last:col-span-2">
@@ -74,9 +90,19 @@ export function SiteHeader({ events }: { events: MenuEvent[] }) {
               ))}
             </ul>
             <ul className="mt-2 divide-y divide-ivory/15 px-2 md:hidden">
-              {more.map(([label, href]) => <li key={href}><Link href={href} onClick={close} className="flex min-h-13 items-center font-display text-xl">{label}</Link></li>)}
+              {more.map(([label, href]) => <li key={href}><Link href={href} onClick={close} className={row}>{label}</Link></li>)}
+              <Suspense fallback={signInRow}><Who member={member} visitor={signInRow}>{() => null}</Who></Suspense>
             </ul>
           </>}
+          {profile && <Suspense fallback={null}><Who member={member} visitor={null}>{({ name, email, admin }) => (
+            <div className="grid gap-4 px-2 pt-2 pb-2 md:flex md:flex-wrap md:items-center md:justify-end md:gap-x-8 md:border-t md:border-ivory/15 md:pt-4">
+              <p className="wrap-anywhere md:mr-auto"><span className="block font-display text-2xl leading-tight">{name}</span><span className="text-ivory/75">{email}</span></p>
+              <ul className="divide-y divide-ivory/15 border-y border-ivory/15 md:flex md:gap-8 md:divide-y-0 md:border-0">
+                {(admin ? [["Admin", "/admin"], ["My account", "/app/account"]] : [["My dashboard", "/app"], ["My account", "/app/account"]]).map(([label, href]) => <li key={href}><Link href={href} onClick={close} className={row}>{label}</Link></li>)}
+              </ul>
+              <div className="grid *:border-ivory *:text-ivory *:hover:bg-ivory *:hover:text-violet-deep"><SignOutButton /></div>
+            </div>
+          )}</Who></Suspense>}
         </div>
       </nav>
     </header>

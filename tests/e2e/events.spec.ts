@@ -97,8 +97,9 @@ test("a birthday plan starts a birthday, with the age in the design", async ({ p
   // The plan from the Plans page stays, and this one is a customized service.
   await expect(page.getByRole("heading", { name: "Complete plan" })).toBeVisible();
   await button(page, "Tell us your idea").click();
-  await expect(field(page, "Plan")).toHaveValue("birthday-complete");
-  await expect(field(page, "Plan").locator("option")).toHaveText(["Birthday Complete"]);
+  // We know who they are, so there is only the idea.
+  await expect(page.getByRole("dialog").getByRole("textbox")).toHaveCount(1);
+  await expect(field(page, "Your idea")).toBeVisible();
   await button(page, "Close").click();
   await changePlan(page, "Essential");
   await expect(button(page, "Tell us your idea")).toHaveCount(0);

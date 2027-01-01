@@ -7,6 +7,7 @@ import table from "@/components/albums/samples/table.jpg";
 import { PhonePreview } from "@/components/site/phone-preview";
 import { HallPicture } from "@/components/seating/hall-picture";
 import { PhoneFrame } from "@/components/ui/phone-frame";
+import { Arrow } from "@/components/ui/arrow";
 import { Rail, RAIL_CARD } from "@/components/ui/rail";
 import { templates } from "@/generated/templates";
 import { hallPlan } from "@/lib/halls";
@@ -156,18 +157,17 @@ function Website({ onOpen }: Open) {
 }
 
 type Open = { /** Opens the preview of a design. */ onOpen: (id: string) => void };
-type Feature = { name: string; text: string; link: [label: string, href: string]; picture: (props: Open) => ReactNode; /** Only to look at. */ still?: boolean };
-const START: Feature["link"] = ["Start free", "/sign-up"];
+type Feature = { name: string; text: string; link?: [label: string, href: string]; picture: (props: Open) => ReactNode; /** Only to look at. */ still?: boolean };
 const FEATURES: Feature[] = [
   { name: "Invitation", text: "It opens from an envelope with your guest's name on it. Tap one to look inside.", link: ["See all designs", "/designs"], picture: Phones },
-  { name: "Event website", text: "Your programme, map and countdown on a website that works on phones and computers.", link: ["See all designs", "/designs"], picture: Website },
-  { name: "Guest list", text: "Add or import your guests, and send each one a personal link on WhatsApp.", link: START, picture: GuestScene, still: true },
-  { name: "Replies", text: "Guests answer in one tap, without making an account. You see who is coming.", link: START, picture: ReplyScene, still: true },
-  { name: "Table seating", text: "Start with a ready hall, then drag tables and guests. See which seats are still free.", link: START, picture: TableScene, still: true },
-  { name: "Planner", text: "Keep your wedding checklist, budget and vendors in one place.", link: START, picture: PlannerScene, still: true },
+  { name: "Event website", text: "Your programme, map and countdown on a website that works on phones and computers.", link: ["See photo websites", "/albums"], picture: Website },
+  { name: "Guest list", text: "Add or import your guests, and send each one a personal link on WhatsApp.", picture: GuestScene, still: true },
+  { name: "Replies", text: "Guests answer in one tap, without making an account. You see who is coming.", picture: ReplyScene, still: true },
+  { name: "Table seating", text: "Start with a ready hall, then drag tables and guests. See which seats are still free.", picture: TableScene, still: true },
+  { name: "Planner", text: "Keep your wedding checklist, budget and vendors in one place.", picture: PlannerScene, still: true },
 ];
 
-const linkClass = "inline-flex min-h-11 items-center font-semibold text-violet underline decoration-indigo underline-offset-6 hover:decoration-2";
+const linkClass = "group inline-flex min-h-11 items-center gap-2.5 font-semibold text-violet underline decoration-indigo underline-offset-6 hover:decoration-2";
 const Picture = ({ of: { picture: Part, still }, onOpen }: { of: Feature } & Open) => <div aria-hidden={still || undefined} className="absolute inset-0"><Part onOpen={onOpen} /></div>;
 
 /** Where the names begin to stand still, and how far the page scrolls until they move on. Zero on phones, where they are hidden. */
@@ -214,7 +214,7 @@ export function Features() {
               <div className={`relative h-[25rem] overflow-hidden rounded-[2rem] max-sm:h-[clamp(20.5rem,calc(100svh-18.5rem),27rem)]`}><Picture of={one} onOpen={setOpen} /></div>
               <h3 className="mt-5 text-2xl">{one.name}</h3>
               <p className="mt-1.5 flex-1 text-ink-soft">{one.text}</p>
-              <Link href={one.link[1]} className={linkClass}>{one.link[0]}</Link>
+              {one.link && <Link href={one.link[1]} className={linkClass}>{one.link[0]}<Arrow className="size-9" /></Link>}
             </li>
           ))}
         </Rail>
@@ -225,7 +225,7 @@ export function Features() {
             {FEATURES.map(({ name }, i) => (
               <li key={name}>
                 <h3><button type="button" aria-expanded={i === chosen} onClick={() => goTo(i)} className={`tour-name flex min-h-11 w-full items-center text-left whitespace-nowrap transition-colors hover:text-violet ${i === chosen ? "text-violet" : "text-ink"}`}>{name}<svg viewBox="0 0 24 24" className={`ml-4 size-7 transition-[opacity,translate] duration-500 ${i === chosen ? "" : "-translate-x-4 opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button></h3>
-                {i === chosen && <div className="pb-2"><p className="max-w-[36ch] text-lg text-ink-soft">{text}</p><Link href={link[1]} className={linkClass}>{link[0]}</Link></div>}
+                {i === chosen && <div className="pb-2"><p className="max-w-[36ch] text-lg text-ink-soft">{text}</p>{link && <Link href={link[1]} className={linkClass}>{link[0]}<Arrow className="size-9" /></Link>}</div>}
               </li>
             ))}
           </ul>

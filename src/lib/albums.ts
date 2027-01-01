@@ -1,13 +1,13 @@
 /** Sample photo websites. They are examples to look at, not templates to choose: our team makes each one in the customer's own theme. */
-export type AlbumSample = { slug: AlbumSlug; name: string; description: string; /** Prices exist only for wedding albums (`ALBUM_PACKAGES`). */ priced: boolean; /** What the four pictures in public/photo-pages show (scripts/make-photo-pages.mjs). */ pages: readonly [string, string, string, string] };
+export type AlbumSample = { slug: AlbumSlug; name: string; description: string; /** The quiet ground behind it. */ tint: string; /** Prices exist only for wedding albums (`ALBUM_PACKAGES`). */ priced: boolean; /** What the four pictures in public/photo-pages show (scripts/make-photo-pages.mjs). */ pages: readonly [string, string, string, string] };
 export const ALBUM_SLUGS = ["wedding", "wedding-pre-shoot", "newborn", "pregnancy"] as const;
 export type AlbumSlug = (typeof ALBUM_SLUGS)[number];
 
 export const ALBUM_SAMPLES: readonly AlbumSample[] = [
-  { slug: "wedding", name: "Wedding", description: "Your wedding day on one website, from the first lamp to the last dance.", priced: true, pages: ["The first page", "The ceremony", "The party", "Space for your own photos"] },
-  { slug: "wedding-pre-shoot", name: "Wedding and pre-shoot", description: "Two chapters: your pre-shoot first, then the wedding day.", priced: true, pages: ["The first page", "The pre-shoot", "The wedding day", "Space for your own photos"] },
-  { slug: "newborn", name: "Newborn baby", description: "The first days, with the name, the birth details and the first photos.", priced: false, pages: ["The first page", "My first days", "Small moments", "A note, and space for your own photos"] },
-  { slug: "pregnancy", name: "Pregnancy shoot", description: "The months of waiting, told in photos from early days to nearly there.", priced: false, pages: ["The first page", "Month by month", "Nearly there", "Space for your own photos"] },
+  { slug: "wedding", tint: "#e9e7de", name: "Wedding", description: "Your wedding day on one website, from the first lamp to the last dance.", priced: true, pages: ["The first page", "The ceremony", "The party", "Space for your own photos"] },
+  { slug: "wedding-pre-shoot", tint: "#dae4e4", name: "Wedding and pre-shoot", description: "Two chapters: your pre-shoot first, then the wedding day.", priced: true, pages: ["The first page", "The pre-shoot", "The wedding day", "Space for your own photos"] },
+  { slug: "newborn", tint: "#dfe9f2", name: "Newborn baby", description: "The first days, with the name, the birth details and the first photos.", priced: false, pages: ["The first page", "My first days", "Small moments", "A note, and space for your own photos"] },
+  { slug: "pregnancy", tint: "#e0e8da", name: "Pregnancy shoot", description: "The months of waiting, told in photos from early days to nearly there.", priced: false, pages: ["The first page", "Month by month", "Nearly there", "Space for your own photos"] },
 ];
 /** A picture of one place in an example website. */
 export const albumPage = (slug: AlbumSlug, page: number, screen: "page" | "phone" = "page") => `/photo-pages/${slug}/${screen}-${page + 1}.jpg`;

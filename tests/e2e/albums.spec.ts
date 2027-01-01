@@ -26,10 +26,12 @@ test("a visitor previews, joins, and follows a photo website with the team", asy
   await expect(phone.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("link", { name: "Ask for a website like this" }).click();
 
-  await expect(field(page, "What is it for?")).toHaveValue("newborn");
-  await expect(field(page, "How many photos?").locator("option")).toHaveText(["25 photos", "50 photos"]); // no price is decided for this one
-  await field(page, "What is it for?").selectOption("wedding-pre-shoot");
-  await expect(field(page, "How many photos?").locator("option")).toHaveText(["25 photos, Rs. 25,000", "50 photos, Rs. 35,000"]);
+  await expect(page.getByRole("radio", { name: "Newborn baby" })).toBeChecked();
+  const sizes = page.getByRole("group", { name: "How many photos?" }).locator("label");
+  await expect(sizes).toHaveText(["25 photos", "50 photos"]); // no price is decided for this one
+  await page.getByRole("group", { name: "What is it for?" }).getByText("Wedding and pre-shoot", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Wedding and pre-shoot" })).toBeChecked();
+  await expect(sizes).toHaveText(["25 photos Rs. 25,000", "50 photos Rs. 35,000"]);
   await button(page, "Send request").click();
   await expect(page.getByText("Tell us a little about your theme")).toBeVisible();
   await field(page, "Your theme").fill("Tea hills at sunset");
@@ -95,7 +97,19 @@ test("a visitor previews, joins, and follows a photo website with the team", asy
   await field(other, "Password").fill(PASSWORD);
   await button(other, "Sign in").click();
   await expect(other).toHaveURL(/\/albums\/request\?kind=pregnancy$/);
-  await expect(field(other, "What is it for?")).toHaveValue("pregnancy");
+  await expect(other.getByRole("radio", { name: "Pregnancy shoot" })).toBeChecked();
   await expect(field(other, "Phone number")).toHaveValue("+94770000011");
   await expect(field(other, "Password")).toHaveCount(0);
+
+  // The header shows who is signed in, until they sign out.
+  await other.setViewportSize({ width: 360, height: 740 });
+  await other.goto("/plans");
+  await button(other, `Your profile, Ishara ${run}`).click();
+  await expect(other.getByText(`album-${run}@example.com`)).toBeVisible();
+  await expect(other.getByRole("link", { name: "My dashboard" })).toHaveAttribute("href", "/app");
+  await expectFitsPhone(other);
+  await other.screenshot({ path: "screenshots/phone-profile.jpg", type: "jpeg" });
+  await button(other, "Sign out").click();
+  await expect(other).toHaveURL("/");
+  await expect(other.getByRole("button", { name: /^Your profile/ })).toHaveCount(0);
 });

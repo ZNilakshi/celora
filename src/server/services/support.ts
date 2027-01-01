@@ -10,10 +10,8 @@ export async function sendSupport(user: UserDoc, input: z.output<typeof supportS
 }
 
 /** An idea for a custom design. It joins the same list as the help messages. */
-export async function sendDesignRequest(user: UserDoc | null, { planId, name, phone, idea, couple, wedding, homecoming }: z.output<typeof designRequestSchema>) {
-  const parts = ([["Wedding", wedding], ["Homecoming", homecoming]] as const).flatMap(([label, part]) => part
-    ? [`${label}: ${[part.date, part.date && part.time, part.venueName, part.venueAddress].filter(Boolean).join(", ") || "date and venue not decided"}\n${part.idea}`] : []);
-  const text = [couple && `Couple: ${couple}`, ...parts, idea].filter(Boolean).join("\n\n");
+export async function sendDesignRequest(user: UserDoc | null, { planId, name, phone, idea, wedding, homecoming }: z.output<typeof designRequestSchema>) {
+  const text = [wedding && `Wedding: ${wedding}`, homecoming && `Homecoming: ${homecoming}`, idea].filter(Boolean).join("\n\n");
   await Support.create({ userId: user?._id, name, phone, topic: `${fullPlanName(PLANS.find((plan) => plan.id === planId)!)} design idea`, text });
 }
 

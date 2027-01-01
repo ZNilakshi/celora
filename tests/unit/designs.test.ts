@@ -93,18 +93,19 @@ test("Signature Custom has one project for the wedding and one for the homecomin
   expect(await status(adminDesign(admin, (await listEvents(other))[1].id))).toBe(404);
 });
 
-test("the wedding and homecoming details and ideas are sent together", async () => {
-  const part = { time: "10:15", venueName: "Lake Hall", venueAddress: "", idea: "Blue lotus", date: "2028-03-11" };
+test("the ideas for the wedding and the homecoming are sent together", async () => {
   const event = await createEvent(ama, draft, "wedding-signature-custom");
-  expect(await status(startBothDesigns(ama, event.id, { wedding: part, homecoming: { ...part, date: "" } }))).toBe(400);
-  expect([await myDesigns(ama), (await listEvents(ama)).length]).toEqual([[], 1]); // never half saved
-  expect(await status(startBothDesigns(other, event.id, { wedding: part }))).toBe(404);
-  await startBothDesigns(ama, event.id, { wedding: part, homecoming: { ...part, date: "2028-03-14", venueName: "Family Home", idea: "Gold lamps" } });
-  const events = await listEvents(ama);
-  expect(events.map((e) => [e.draft.eventType, e.draft.date, e.draft.venueName, e.draft.names.join()])).toEqual([["wedding", "2028-03-11", "Lake Hall", "Ama,Ravi"], ["homecoming", "2028-03-14", "Family Home", "Ama,Ravi"]]);
-  expect(await Promise.all(events.map(async (e) => (await myDesign(ama, e.id)).design.updates[0].text))).toEqual(["Blue lotus", "Gold lamps"]);
+  expect(await status(startBothDesigns(other, event.id, { wedding: "Blue lotus" }))).toBe(404);
+  const ideas = async (id: string) => (await myDesign(ama, id)).design.updates.map((u) => u.text).toSorted();
+  // There is no homecoming yet, so nothing is made for it and the idea is not lost.
+  await startBothDesigns(ama, event.id, { wedding: "Blue lotus", homecoming: "Gold lamps" });
+  expect([(await listEvents(ama)).length, await ideas(event.id)]).toEqual([1, ["Blue lotus", "For the homecoming: Gold lamps"]]);
+  await addSecond(ama, event.id, { date: "2028-03-14", time: "10:15", venueName: "Family Home", venueAddress: "" });
+  const second = (await listEvents(ama))[1];
+  await startBothDesigns(ama, event.id, { homecoming: "Silver lamps" });
+  expect(await ideas(second.id)).toEqual(["Silver lamps"]);
   const essential = await createEvent(ama, draft, "wedding-essential");
-  expect(await status(startBothDesigns(ama, essential.id, { wedding: part }))).toBe(409);
+  expect(await status(startBothDesigns(ama, essential.id, { wedding: "Blue lotus" }))).toBe(409);
 });
 
 test("a design is seen and used only by its own customer", async () => {

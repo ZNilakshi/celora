@@ -11,11 +11,10 @@ const BEAT = 1100; // milliseconds. Every beat, one of the four websites goes to
 const SHEETS = ["z-30", "z-20 translate-x-[5%] translate-y-[9%] rotate-3", "z-10 -translate-x-[3%] translate-y-[15%] -rotate-3", "z-40 -translate-x-[70%] -translate-y-[6%] -rotate-12 opacity-0"];
 
 /** Each photo website is a pile of its own pages. The front page goes away by itself and the next one comes. The whole pile leads to the page of that website. */
-export function AlbumDecks({ level = 3 }: { /** Of the titles. */ level?: 2 | 3 }) {
+export function AlbumDecks() {
   const box = useRef<HTMLDivElement>(null);
   const [beat, setBeat] = useState(0);
   const [moving, setMoving] = useState(true);
-  const Title = level === 2 ? "h2" : "h3";
 
   useEffect(() => {
     if (!moving || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -40,7 +39,7 @@ export function AlbumDecks({ level = 3 }: { /** Of the titles. */ level?: 2 | 3 
                     return <Image key={page} data-front={place === 0 || undefined} src={albumPage(slug, n)} alt="" width={1280} height={800} sizes="(min-width: 1024px) 20vw, 45vw" className={`absolute inset-0 size-full rounded-none! object-cover shadow-[0_18px_36px_-14px_rgb(60_54_18/0.5)] transition-[translate,rotate,opacity] duration-1000 ease-in-out motion-reduce:transition-none ${SHEETS[place]}`} />;
                   })}
                 </div>
-                <Title className="text-xl leading-tight md:text-2xl"><span className="bg-[linear-gradient(var(--sun),var(--sun))] bg-size-[100%_0.28em] bg-position-[0_88%] bg-no-repeat transition-[background-size] duration-300 group-hover:bg-size-[100%_0.6em]">{name}</span></Title>
+                <h3 className="text-xl leading-tight md:text-2xl"><span className="bg-[linear-gradient(var(--sun),var(--sun))] bg-size-[100%_0.28em] bg-position-[0_88%] bg-no-repeat transition-[background-size] duration-300 group-hover:bg-size-[100%_0.6em]">{name}</span></h3>
               </Link>
             </li>
           );

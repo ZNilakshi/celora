@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DesignPage } from "@/components/site/design-hero";
 import { PlanPicker } from "@/components/site/plan-picker";
 import { ButtonLink } from "@/components/ui/button";
+import { WhatsAppUs } from "@/components/ui/whatsapp";
 import { ALBUM_PACKAGES, formatLkr, GUEST_GALLERY_PRICE } from "@/config/plans";
 import { templates } from "@/generated/templates";
 
@@ -53,7 +54,7 @@ export default function PlansPage() {
       </section>
 
       <section className={`mt-16 text-violet-deep md:mt-24 ${part}`}>
-        <h2 className="text-3xl md:text-5xl">Common questions</h2>
+        <div><h2 className="text-3xl md:text-5xl">Common questions</h2><WhatsAppUs message="Hello Celora, I have a question about plans." className="mt-5" /></div>
         <div className="divide-y divide-violet-deep/15">
           {questions.map(([question, answer]) => (
             <details key={question} className="group">

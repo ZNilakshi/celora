@@ -162,7 +162,7 @@
 }
 
 /* The home page and the pages of designs use more of a wide screen, with their header and footer. */
-body:has(.story, .designs-page) {
+body:has(.story, .designs-page, .wide-page) {
   --page: 90rem;
 }
 

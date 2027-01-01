@@ -64,9 +64,7 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   await changePlan(page, "Signature Custom");
   await expectFitsPhone(page);
   await button(page, "Tell us your idea").first().click();
-  await expect(field(page, "Phone number")).not.toHaveValue("");
-  await expect(field(page, "Date of the wedding")).toHaveValue("2028-03-10");
-  await expect(field(page, "Date of the homecoming")).toHaveValue("");
+  await expect(page.getByRole("dialog").getByRole("textbox")).toHaveCount(2); // only the two ideas
   await expectFitsPhone(page);
   await page.screenshot({ path: "screenshots/phone-both-ideas.jpg", type: "jpeg", fullPage: true });
   await button(page, "Close").click();
@@ -204,11 +202,8 @@ test("Home changes with the plan, and keeps what was already made", async ({ pag
   await expect(page.getByRole("region", { name: "Your wedding design" }).getByRole("button", { name: "Tell us your idea" })).toBeVisible();
   const homecoming = page.getByRole("region", { name: "Your homecoming design" });
   await homecoming.getByRole("button", { name: "Tell us your idea" }).click();
-  await expect(field(page, "Venue of the homecoming")).toHaveValue("Family Home");
   await field(page, "Your idea for the wedding").fill(`Blue lotus ${run}`);
-  await button(page, "Send my idea").click();
-  await expect(page.getByText("Write your idea for the homecoming.")).toBeVisible();
-  await field(page, "Your idea for the homecoming").fill(`Gold lamps ${run}`);
+  await field(page, "Your idea for the homecoming (optional)").fill(`Gold lamps ${run}`);
   await button(page, "Send my idea").click();
   await expect(page.getByRole("heading", { name: "Your wedding design", level: 1 })).toBeVisible();
   await expect(page.getByText(`Blue lotus ${run}`)).toBeVisible();

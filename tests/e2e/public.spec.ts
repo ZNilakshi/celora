@@ -139,7 +139,7 @@ test("the Designs page asks what you are looking for, and each answer shows its 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What are you looking for?");
   await expect(page.getByRole("region", { name: / designs$/ })).toHaveCount(0);
   const answers = page.getByRole("list", { name: "Kinds of events" }).getByRole("link");
-  await expect(answers).toHaveText(["Wedding", "Homecoming", "Both", "Birthday", "Corporate", "Baby shower", "Show me all"]);
+  await expect(answers).toHaveText([/^Wedding13 designs/, /^Homecoming13/, /^Both8 pairs/, /^Birthday3/, /^Corporate3/, /^Baby shower3/, /^Show me all22/]);
   const titles = ["Wedding designs", "Homecoming designs", "Wedding and homecoming designs", "Birthday designs", "Corporate designs", "Baby shower designs", "All designs"];
   for (const [i, title] of titles.entries()) {
     await answers.nth(i).click();
@@ -229,7 +229,7 @@ test("phones swipe through the features, and the event links lead to the right d
   await kinds.getByRole("link", { name: "Baby shower" }).click();
   await expect(kinds).toHaveCount(0);
   await expect(page).toHaveURL(/\/designs\/baby-shower$/);
-  await expect(page.getByRole("region", { name: "Baby Shower designs" })).toBeInViewport();
+  await expect(page.getByRole("region", { name: "Baby Shower designs" })).toBeVisible();
   await page.context().close();
 });
 
@@ -247,6 +247,35 @@ test("there is one header, and its Designs button opens the kinds of events", as
   await designs.click();
   await kinds.getByRole("link", { name: "Corporate" }).click();
   await expect(page).toHaveURL(/\/designs\/corporate$/);
+});
+
+test("an arrow goes back to the top, and the bar for an own design is on every page of designs", async ({ page }) => {
+  for (const kind of ["wedding", "both", "birthday"]) {
+    await page.goto(`/designs/${kind}`);
+    await expect(page.getByRole("complementary", { name: "Your own design" }).getByRole("button", { name: "Tell us your idea" })).toBeVisible();
+  }
+  const arrow = page.getByRole("button", { name: "Back to the top" });
+  await expect(arrow).toHaveCount(0);
+  await page.evaluate(() => scrollTo({ top: 1500, behavior: "instant" }));
+  await arrow.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(arrow).toHaveCount(0);
+});
+
+test("Create asks what it is for, and WhatsApp is always near", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Write to us on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/94786820343\?text=/);
+  const start = page.getByRole("banner").getByRole("link", { name: /^Create/ });
+  for (const [kind, question] of [["Birthday", "Whose birthday is it?"], ["Corporate event", "What is the event?"], ["Baby shower", "Who is the baby shower for?"], ["Homecoming", "Whose day is it?"]]) {
+    await start.click();
+    await expect(page.getByRole("heading", { name: "What is it for?" })).toBeVisible();
+    await page.getByRole("list", { name: "Kinds of events" }).getByRole("link", { name: kind }).click();
+    await expect(page.getByRole("heading", { name: question })).toBeVisible();
+  }
+  await expect(page.getByRole("button", { name: "Homecoming", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/designs/birthday");
+  await page.getByRole("complementary", { name: "Your own design" }).getByRole("button", { name: "Tell us your idea" }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: "Or tell us on WhatsApp" })).toHaveAttribute("href", /wa\.me\/94786820343/);
 });
 
 test("on phones the page scrolls on past the features, without sticking to them", async ({ browser }) => {

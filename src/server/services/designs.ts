@@ -3,13 +3,13 @@ import type { z } from "zod";
 import { CUSTOM_DESIGN_PLANS, hasTwoDesigns, PLANS } from "@/config/plans";
 import { customTemplates } from "@/generated/custom-templates";
 import { APPROVED_TEXT, designCode, isCustomDesign, type DesignView } from "@/lib/design";
-import { coupleNames, createDraft, eventLabel, otherType } from "@/lib/draft";
+import { coupleNames, eventLabel, otherType } from "@/lib/draft";
 import { EVENT_KINDS } from "@/lib/event-types";
 import { currentPlan } from "@/lib/pricing";
 import { AppError, notFoundError } from "@/server/errors";
 import { Design, DesignPicture, Event, Support, User, type DesignDoc, type EventDoc, type UserDoc } from "@/server/models";
 import { idSchema, type designReplySchema, type designRequestSchema, type designSettingsSchema, type designUpdateSchema } from "@/server/schemas";
-import { addSecond, ownPackage } from "@/server/services/events";
+import { ownPackage } from "@/server/services/events";
 import { MAX_RECEIPT_BYTES, receiptType } from "@/server/services/orders";
 
 const MAX_UPDATES = 200;
@@ -56,28 +56,15 @@ export async function startDesign(user: UserDoc, eventId: string, idea: string) 
 }
 
 type BriefInput = Pick<z.output<typeof designRequestSchema>, "wedding" | "homecoming">;
-/** The details and ideas of the wedding and the homecoming, sent together. Adds the second invitation when it is new. */
+/** The ideas for the wedding and the homecoming, sent together. An idea for an invitation that is not made yet is kept with the other one. */
 export async function startBothDesigns(user: UserDoc, eventId: string, input: BriefInput) {
   const { main, second } = await ownPackage(user, eventId);
   if (!hasTwoDesigns(planOf(main).id)) throw new AppError(409, "Your plan has changed. Refresh the page and try again.");
-  const parts = (["wedding", "homecoming"] as const).flatMap((type) => (input[type] ? [{ type, ...input[type] }] : []));
-  for (const { type, date, time, venueName } of parts) { // check all first, so it is never half saved
-    if (!date) throw new AppError(400, `Choose the ${type} date.`);
-    if (!time) throw new AppError(400, `Choose the ${type} start time.`);
-    if (!venueName) throw new AppError(400, `Enter the ${type} venue.`);
-  }
-  const have = (type: string) => [main, second].find((event) => event?.draft.eventType === type);
-  const added = parts.find(({ type }) => !have(type));
-  if (added) await addSecond(user, main.id, added);
-  const { second: latest } = await ownPackage(user, main.id);
-  for (const { type, idea, date, time, venueName, venueAddress } of parts) {
-    const event = have(type) ?? latest;
-    if (!event) throw notFoundError();
-    const { draft } = event;
-    const replyBy = draft.date === date ? draft.replyBy : createDraft({ ...draft, date, time, venueName, venueAddress }).replyBy;
-    event.set("draft", { ...draft, date, time, venueName, venueAddress, replyBy });
-    await event.save();
-    await addUpdate(event, { by: "customer", text: idea });
+  for (const type of ["wedding", "homecoming"] as const) {
+    const idea = input[type];
+    if (!idea) continue;
+    const event = [main, second].find((one) => one?.draft.eventType === type);
+    await addUpdate(event ?? main, { by: "customer", text: event ? idea : `For the ${type}: ${idea}` });
   }
 }
 

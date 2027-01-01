@@ -14,7 +14,6 @@ export const POST = publicRoute(async (request) => {
   const user = await currentUser();
   if (input.eventId) {
     if (!user) throw new AppError(401, "Please sign in again.");
-    // First, because it checks the dates and venues.
     if (input.wedding || input.homecoming) await startBothDesigns(user, input.eventId, input);
     else await startDesign(user, input.eventId, input.idea ?? "");
   }

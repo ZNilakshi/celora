@@ -19,9 +19,7 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await changePlan(page, "Signature Custom");
   await button(page, "Tell us your idea").first().click();
   // One form asks about both. The homecoming can wait.
-  await expect(field(page, "Venue of the wedding")).toHaveValue("Lake Hall");
-  await expect(field(page, "Your idea for the homecoming")).toBeVisible();
-  await page.getByLabel("I will add the homecoming later").check();
+  await expect(field(page, "Your idea for the homecoming (optional)")).toBeVisible();
   await field(page, "Your idea for the wedding").fill("Blue lotus at night");
   await button(page, "Send my idea").click();
   // The idea opens the conversation with the team.

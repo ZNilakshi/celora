@@ -8,9 +8,9 @@ import pink from "@/components/site/flowers/pink.webp";
 import { PosterHead } from "@/components/site/poster-head";
 import { Steps } from "@/components/site/steps";
 import { Story } from "@/components/site/story";
+import { WhatsAppUs } from "@/components/ui/whatsapp";
+import { Arrow } from "@/components/ui/arrow";
 import { formatLkr, plansFor } from "@/config/plans";
-import { site } from "@/config/site";
-import { whatsappLink } from "@/lib/whatsapp";
 
 export default function LandingPage() {
   return (
@@ -51,14 +51,10 @@ export default function LandingPage() {
                 <span className="mt-4 block font-semibold md:hidden">Compare all plans</span>
               </span>
               <span className="hidden flex-1 text-right font-display text-[clamp(1.75rem,3vw,3rem)] leading-none tracking-tight md:block">Compare all plans</span>
-              <svg aria-hidden="true" viewBox="0 0 64 24" className="mb-1 w-14 shrink-0 fill-none stroke-current stroke-[1.5] transition-transform duration-500 group-hover:-translate-x-5 md:w-24 md:stroke-1 lg:w-36"><path d="M1 12h61M52 2l10 10-10 10" /></svg>
+              <Arrow className="mb-1 size-14 md:size-20 md:bg-violet-deep md:text-(--sun)" />
             </span>
           </Link>
-          <div className="mt-6 empty:hidden">
-            {site.whatsappNumber && (
-              <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={whatsappLink("Hello Celora, I have a question about plans.", site.whatsappNumber)}>Ask us on WhatsApp</a>
-            )}
-          </div>
+          <WhatsAppUs message="Hello Celora, I have a question about plans." className="mt-6" />
         </div>
       </section>
     </>

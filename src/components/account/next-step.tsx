@@ -18,7 +18,7 @@ export function briefOf(pack: PackageView, designs: DesignView[]): BriefPart[] |
   return (["wedding", "homecoming"] as const).flatMap((type) => {
     const event = pack.events.find((item) => item.draft.eventType === type);
     if (event && designs.some((design) => design.eventId === event.id)) return [];
-    return [{ type, id: event?.id, date: event?.draft.date ?? "", time: event?.draft.time ?? "09:00", venueName: event?.draft.venueName ?? "", venueAddress: event?.draft.venueAddress ?? "" }];
+    return [{ type, id: event?.id }];
   });
 }
 
@@ -37,7 +37,7 @@ function step(pack: PackageView, designs: DesignView[], contact: Contact, reason
   if (status === "rejected") return { title: "Send your bank slip again", text: <>We could not accept your bank slip.{reason && <> Reason: <strong>{reason}</strong></>}</>, action: <ButtonLink href={pay}>Send a new bank slip</ButtonLink> };
   if (ready) return { title: `Check your ${ready.name}`, text: "It is ready. Look at it, then approve it or ask for changes.", action: <ButtonLink href={`/app/design/${ready.event.id}`}>Check the design</ButtonLink> };
   const brief = briefOf(pack, designs);
-  if (noIdea) return { title: brief && brief.length > 1 ? "Tell us about your wedding and homecoming" : `Tell us your idea for your ${noIdea.name}`, text: brief && brief.length > 1 ? "One form for both: the dates, the venues and your idea for each design. Then you can send messages and pictures to our team." : "Write a few words about colours, a theme or anything you like. We will contact you, and you can send messages and pictures here.", action: <DesignRequestButton key={noIdea.event.id} variant="primary" planId={plan.id} contact={contact} eventId={brief ? main.id : noIdea.event.id} parts={brief} /> };
+  if (noIdea) return { title: brief && brief.length > 1 ? "Tell us about your wedding and homecoming" : `Tell us your idea for your ${noIdea.name}`, text: brief && brief.length > 1 ? "Write a few words about each design. We will contact you, and you can send messages and pictures to our team." : "Write a few words about colours, a theme or anything you like. We will contact you, and you can send messages and pictures here.", action: <DesignRequestButton key={noIdea.event.id} variant="primary" planId={plan.id} contact={contact} eventId={brief ? main.id : noIdea.event.id} parts={brief} /> };
   if (status === "draft") return { title: "Pay to publish", text: `Check your details below first. One payment of ${formatLkr(plan.price)} covers everything in the ${plan.name} plan.`, action: <ButtonLink href={pay}>Pay {formatLkr(plan.price)}</ButtonLink> };
   if (status === "payment_submitted" || pack.isWaiting) return { title: "Nothing to do now", text: "We are checking your bank slip. This page changes when it is approved.", action: <ButtonLink href={pay} variant="secondary">See my payment</ButtonLink> };
   if (plan.id !== planId) return { title: `Pay for the ${plan.name} plan`, text: "You pay only the difference.", action: <ButtonLink href={pay}>Pay the difference</ButtonLink> };

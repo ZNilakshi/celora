@@ -172,16 +172,13 @@ export const memberSchema = z.object({ name: needed(80, "Enter their name") });
 export const joinSchema = z.object({ token: z.string().min(20).max(100) });
 export const SUPPORT_TOPICS = ["My invitation", "Payment", "Guests and replies", "Planning tools", "Something is not working", "Other"] as const;
 export const supportSchema = z.object({ topic: z.enum(SUPPORT_TOPICS), text: needed(2000, "Write your message") });
-const briefPart = (type: string) => z.object({
-  date: z.union([date, z.literal("")]), time: z.union([time, z.literal("")]), venueName: text(80).trim(), venueAddress: text(120).trim(), idea: needed(2000, `Write your idea for the ${type}.`),
-});
 export const designRequestSchema = z.object({
   planId: z.string().refine(hasCustomDesign, "Choose a customized plan"), name: needed(80, "Enter your name"), phone,
-  /** One idea, or the details and idea of each event on a plan with two designs. */
-  idea: needed(2000, "Tell us a little about your idea").optional(), couple: text(80).trim().optional(), wedding: briefPart("wedding").optional(), homecoming: briefPart("homecoming").optional(),
+  /** One idea, or one for each event on a plan with two designs. */
+  idea: text(2000).trim().optional(), wedding: text(2000).trim().optional(), homecoming: text(2000).trim().optional(),
   /** The invitation it is for, when the customer has one. */
   eventId: objectId.optional(),
-}).refine((input) => input.idea || input.wedding || input.homecoming, "Tell us a little about your idea");
+}).refine((input) => input.idea || input.wedding || input.homecoming, "Write a few words about your idea");
 export const albumRequestSchema = z.object({ kind: z.enum(ALBUM_SLUGS, "Choose what it is for"), packageId: z.enum(ALBUM_PACKAGES.map((album) => album.id), "Choose how many photos"), phone, theme: needed(2000, "Tell us a little about your theme") });
 export const albumMessageSchema = z.object({ text: needed(2000, "Write your message") });
 export const albumUpdateSchema = z.object({

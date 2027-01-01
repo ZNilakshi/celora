@@ -1,10 +1,9 @@
 import { SupportForm } from "@/components/help/support-form";
-import { ButtonLink, buttonClass } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { DataPage, StatusBadge } from "@/components/ui/page";
-import { site } from "@/config/site";
+import { WhatsAppUs } from "@/components/ui/whatsapp";
 import { HELP, QUESTIONS } from "@/lib/help";
 import { formatDate } from "@/lib/invitation";
-import { whatsappLink } from "@/lib/whatsapp";
 import { SUPPORT_TOPICS } from "@/server/schemas";
 import { mySupport } from "@/server/services/support";
 import { pageUser } from "@/server/session";
@@ -19,7 +18,7 @@ async function Help() {
         <h1 className="text-4xl md:text-5xl">Help</h1>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/app?tour=1">Take the tour</ButtonLink>
-          {site.whatsappNumber && <a href={whatsappLink("Hello, I need help with Celora.", site.whatsappNumber)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Ask us on WhatsApp</a>}
+          <WhatsAppUs message="Hello, I need help with Celora." />
         </div>
       </div>
       <section>

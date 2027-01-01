@@ -39,7 +39,7 @@ test("the host adds photos, a story, music, meals and a contact; the guest sees 
   expect(await post(`/api/events/${id}/guests`, { guests: [{ name: "Nimal", seats: 2, side: "both", category: "Friends", eventIds: [id] }] })).toBe(200);
   expect(await post(`/api/events/${id}/publish`, {})).toBe(200);
   await page.goto("/app/guests");
-  const link = await page.locator("a[href*='wa.me'], a[href*='whatsapp']").first().getAttribute("href");
+  const link = await page.getByRole("main").locator("a[href*='wa.me']").first().getAttribute("href");
   const path = new URL(/https?:\S+\/i\/[a-z0-9-]+|https?:\/\/[^\s]+/.exec(decodeURIComponent(link!.split("text=")[1]))![0]).pathname;
 
   const guest = await (await browser.newContext(phone)).newPage();

@@ -28,8 +28,8 @@ export const stepOf = (stage: DesignStage) => ({ idea: 1, designing: 2, changes:
 export const designCode = (eventId: string) => `wv-${eventId.slice(-6)}`;
 export const isCustomDesign = (templateId: string) => templateId.startsWith("custom/");
 
-/** What the idea form still has to ask about one event. `id` is left out when it has no invitation yet. */
-export type BriefPart = { type: "wedding" | "homecoming"; id?: string; date: string; time: string; venueName: string; venueAddress: string };
+/** What the idea form still has to ask. `id` is left out when the event has no invitation yet. */
+export type BriefPart = { type: "wedding" | "homecoming"; id?: string };
 
 export type DesignUpdate = { id: string; by: "team" | "customer"; text: string; pictureId?: string; at: string };
 export type DesignView = { eventId: string; stage: DesignStage; /** "YYYY-MM-DD" */ dueDate?: string; hasPreview: boolean; /** Newest first. */ updates: DesignUpdate[] };

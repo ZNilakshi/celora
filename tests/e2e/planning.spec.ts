@@ -361,10 +361,11 @@ test("a visitor sends a design idea and the admin sees it", async ({ browser }) 
   await expect(button(page, /^Tell us your idea for/)).toHaveCount(1);
   await button(page, "Wedding and homecoming").click();
   await button(page, "Tell us your idea for Signature Custom").click();
-  await expect(field(page, "Plan")).toHaveValue("wedding-signature-custom");
+  await button(page, "Send my idea").click();
+  await expect(page.getByText("Write a few words about your idea")).toBeVisible();
   await field(page, "Your name").fill("Nadee Test");
   await field(page, "Your idea for the wedding").fill(`Blue lotus and gold ${run}`);
-  await field(page, "Your idea for the homecoming").fill("Lamps and jasmine");
+  await field(page, "Your idea for the homecoming (optional)").fill("Lamps and jasmine");
   // Another kind of plan has one idea.
   await expect(field(page, "Your idea")).toHaveCount(0);
   await expectFitsPhone(page);

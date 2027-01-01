@@ -90,7 +90,7 @@ function TemplatePreview({ template, event, onClose, start }: { template: Templa
       note="The names and details are a sample. The Preview mark goes away when you publish."
       actions={<>
         {template.category === "wedding" && <ChipGroup label="Sample language" options={LANGUAGES} value={language} onChange={setLanguage} />}
-        <ButtonLink href={createHref(template.id, event)}>Create with this design</ButtonLink>
+        <ButtonLink variant="create" href={createHref(template.id, event)}>Create with this design</ButtonLink>
       </>}
     />
   );
