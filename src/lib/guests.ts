@@ -20,6 +20,10 @@ export type InviteView = {
   /** How many people are coming. */
   attending: number;
   attendees: string[];
+  /** One for each person coming. Empty when not chosen. */
+  meals: string[];
+  /** What this event offers. */
+  mealOptions: string[];
   message: string;
   repliedAt?: string;
   repliedBy?: "guest" | "host";
@@ -60,6 +64,14 @@ export function replySummary(guests: Pick<GuestView, "seats" | "invites">[], eve
   }
   return totals;
 }
+
+/** How many of each meal, for the kitchen. */
+export function countMeals(meals: string[]) {
+  const counts = new Map<string, number>();
+  for (const meal of meals) if (meal) counts.set(meal, (counts.get(meal) ?? 0) + 1);
+  return [...counts].map(([meal, count]) => ({ meal, count }));
+}
+export const mealText = (meals: string[]) => countMeals(meals).map(({ meal, count }) => `${count} ${meal}`).join(", ");
 
 /** 0771234567, 771234567 (Excel drops the zero) and +94 77 123 4567 all become 94771234567. */
 export const cleanPhone = (value: string) => value.replace(/[\s().+-]/g, "").replace(/^0(?=\d{9}$)/, "94").replace(/^(?=7\d{8}$)/, "94");

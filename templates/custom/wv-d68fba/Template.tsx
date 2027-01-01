@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -41,6 +42,7 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
           <p className="mx-auto mt-5 max-w-[26ch] text-balance font-display text-2xl leading-snug">{data.message}</p>
         </div>
       </header>
+      <CoverPhoto data={data} />
 
       <section className="bg-[#f8c834] px-6 py-10">
         <div className="mx-auto max-w-lg">
@@ -75,7 +77,9 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
             <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
             <p className="mb-5">{data.venue.address}</p>
             <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+            <AddToCalendar data={data} />
             {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+            <DressColours data={data} />
           </section>
         </div></div>
       </div>
@@ -83,6 +87,7 @@ export default function WeaverNest({ data, showReply = true, extra }: TemplatePr
       <div className="bg-[#cfe6ee] px-6 pt-10 pb-28">
         <div className="mx-auto max-w-lg">
           <BirdPair className="mx-auto w-60" />
+          <StoryAndPhotos data={data} heading="text-3xl" />
           {showReply && (
             <section className="pt-8">
               <h2 className="text-3xl">{labels.reply}</h2>

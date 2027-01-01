@@ -2,9 +2,9 @@ import "server-only";
 import type { Types } from "mongoose";
 import type { z } from "zod";
 import { privateUrl, splitLink, toLinkName } from "@/lib/address";
-import { coupleNames, startsAt } from "@/lib/draft";
+import { cleanList, coupleNames, startsAt } from "@/lib/draft";
 import { EVENT_KINDS, isCoupleEvent } from "@/lib/event-types";
-import { answerOf, ANSWER_LABELS, MAX_GUESTS, sameName, SIDE_LABELS, type GuestView } from "@/lib/guests";
+import { answerOf, ANSWER_LABELS, MAX_GUESTS, mealText, sameName, SIDE_LABELS, type GuestView } from "@/lib/guests";
 import { AppError, notFoundError } from "@/server/errors";
 import { Event, Guest, Table, type EventDoc, type GuestDoc, type UserDoc } from "@/server/models";
 import { randomSuffix } from "@/server/random";
@@ -12,6 +12,9 @@ import { idSchema, type addGuestsSchema, type guestActionSchema, type guestMessa
 import { accessEvent, packageEvents } from "@/server/services/access";
 
 const makeToken = (name: string) => `${toLinkName(name) || "guest"}-${randomSuffix(12)}`;
+
+/** What guests can choose: the live invitation, or the draft before that. */
+const mealsOf = (event: EventDoc) => cleanList((event.published ?? event.draft).meals);
 
 /** Plain data for the host's pages, with only the events of this package. */
 function guestView(guest: GuestDoc, events: EventDoc[]): GuestView {
@@ -21,7 +24,7 @@ function guestView(guest: GuestDoc, events: EventDoc[]): GuestView {
     id: guest.id, name: guest.name, phone: guest.phone, seats: guest.seats, side: guest.side, category: guest.category, note: guest.note,
     sent: guest.sent, revoked: guest.revoked, path: live && !guest.revoked ? `/i/${guest.token}` : undefined,
     invites: invites.map((invite) => ({
-      eventId: invite.eventId.toString(), answer: invite.answer, attending: invite.attending, attendees: [...invite.attendees], message: invite.message,
+      eventId: invite.eventId.toString(), answer: invite.answer, attending: invite.attending, attendees: [...invite.attendees], meals: [...(invite.meals ?? [])], mealOptions: mealsOf(events.find((event) => event._id.equals(invite.eventId))!), message: invite.message,
       repliedAt: invite.repliedAt?.toISOString(), repliedBy: invite.repliedBy, tableId: invite.tableId?.toString(), chairs: invite.chairs && [...invite.chairs],
     })),
   };
@@ -97,10 +100,14 @@ async function saveReply(guest: GuestDoc, eventId: string, reply: Reply, by: "gu
   if (!invite) throw notFoundError();
   const attending = reply.answer === "decline" ? 0 : reply.attending;
   if (reply.answer !== "decline" && attending < 1) throw new AppError(400, "Enter how many are coming.");
+  const event = reply.meals && await Event.findById(invite.eventId);
+  const options = event ? mealsOf(event) : [];
+  // A meal the host took away meanwhile counts as not chosen. A form that does not ask changes nothing.
+  const meals = (reply.meals?.map((meal) => (options.includes(meal) ? meal : "")) ?? [...(invite.meals ?? [])]).slice(0, attending);
   if (attending > guest.seats) throw new AppError(400, `This invitation has ${guest.seats} ${guest.seats === 1 ? "seat" : "seats"}.`);
   await Guest.updateOne({ _id: guest._id, "invites.eventId": invite.eventId }, {
     $set: {
-      "invites.$.answer": reply.answer, "invites.$.attending": attending, "invites.$.attendees": reply.answer === "decline" ? [] : reply.attendees.slice(0, attending),
+      "invites.$.answer": reply.answer, "invites.$.attending": attending, "invites.$.attendees": reply.answer === "decline" ? [] : reply.attendees.slice(0, attending), "invites.$.meals": meals,
       "invites.$.message": reply.message, "invites.$.repliedAt": new Date(), "invites.$.repliedBy": by,
     },
     // Someone who is not coming gives their seat back.
@@ -117,7 +124,7 @@ export async function guestAction(user: UserDoc, eventId: string, guestId: strin
   }
   if (input.action === "clearReply") {
     checkInvited([input.eventId], events);
-    await Guest.updateOne({ _id: guest._id, "invites.eventId": input.eventId }, { $set: { "invites.$.attending": 0, "invites.$.attendees": [], "invites.$.message": "" }, $unset: { "invites.$.answer": 1, "invites.$.repliedAt": 1, "invites.$.repliedBy": 1 } });
+    await Guest.updateOne({ _id: guest._id, "invites.eventId": input.eventId }, { $set: { "invites.$.attending": 0, "invites.$.attendees": [], "invites.$.meals": [], "invites.$.message": "" }, $unset: { "invites.$.answer": 1, "invites.$.repliedAt": 1, "invites.$.repliedBy": 1 } });
     return;
   }
   if (input.action === "renameLink") {
@@ -150,11 +157,11 @@ export async function guestRows(user: UserDoc, eventId: string, origin: string) 
   const [guests, tables, [main]] = await Promise.all([listGuests(user, eventId, true), Table.find({ eventId: event._id }), packageEvents(event)]);
   const sides = isCoupleEvent(event.draft.eventType);
   return [
-    ["Name", "Phone", "Seats", ...(sides ? ["Side"] : []), "Category", "Reply", "Coming", "Names", "Message", "Table", "Invitation sent", "Private link", "Note"],
+    ["Name", "Phone", "Seats", ...(sides ? ["Side"] : []), "Category", "Reply", "Coming", "Names", "Meals", "Message", "Table", "Invitation sent", "Private link", "Note"],
     ...guests.map((guest) => {
       const invite = guest.invites.find((item) => item.eventId === event.id)!;
       return [
-        guest.name, guest.phone, guest.seats, ...(sides ? [SIDE_LABELS[guest.side]] : []), guest.category, ANSWER_LABELS[answerOf(invite)], invite.attending, invite.attendees.join(", "), invite.message,
+        guest.name, guest.phone, guest.seats, ...(sides ? [SIDE_LABELS[guest.side]] : []), guest.category, ANSWER_LABELS[answerOf(invite)], invite.attending, invite.attendees.join(", "), mealText(invite.meals), invite.message,
         tables.find((table) => table.id === invite.tableId)?.name ?? "", guest.sent ? "Yes" : "No", guest.path ? privateUrl(origin, main.slug, guest.path) : "", guest.note,
       ];
     }),

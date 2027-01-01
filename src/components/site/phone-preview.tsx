@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { CloseIcon } from "@/components/ui/icons";
@@ -26,6 +26,29 @@ export function PreviewWindow({ open, onClose, title, description, src, frameTit
 }) {
   const [screen, setScreen] = useState<Screen>(start);
   const computer = screen === "computer";
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  // Escape also closes the preview while the sample itself has focus. A sample can be used before all its pictures are there,
+  // so this does not wait for "load". It listens from the moment the sample takes the focus (this window then loses it: "blur"),
+  // and the timer finds a page that changes while it has the focus, for example another language.
+  useEffect(() => {
+    if (!open) return;
+    const stop = new AbortController();
+    let page: Document | null = null;
+    const listen = () => {
+      const now = frame.current?.contentDocument ?? null;
+      if (now === page) return;
+      page = now;
+      page?.addEventListener("keydown", (key) => {
+        if (key.key === "Escape" && !key.defaultPrevented && !(key.target as Element | null)?.closest?.("dialog")) onClose();
+      }, { signal: stop.signal });
+    };
+    listen();
+    addEventListener("blur", listen, { signal: stop.signal });
+    const timer = setInterval(listen, 200);
+    return () => { clearInterval(timer); stop.abort(); };
+  }, [open, onClose]);
+
   return (
     <Modal open={open} onClose={onClose} label={`${title} preview`} className="h-dvh max-h-none w-full max-w-none bg-ivory text-ink md:h-fit md:w-fit md:rounded-[2.5rem]">
       <div className="flex h-full flex-col md:h-[min(90dvh,48rem)] md:flex-row md:gap-10 md:p-8">
@@ -42,15 +65,10 @@ export function PreviewWindow({ open, onClose, title, description, src, frameTit
         </div>
         <div className={`order-2 min-h-0 flex-1 md:order-1 md:w-[23rem] md:flex-none md:rounded-[2.75rem] md:bg-[#2a2c1c] md:p-2.5 ${computer ? "lg:w-[min(calc(100vw-29rem),68rem)] lg:rounded-[1.4rem]" : ""}`}>
           <iframe
+            ref={frame}
             key={src}
             title={frameTitle}
             src={src}
-            onLoad={(event) => {
-              // Escape also closes the preview while the sample itself has focus.
-              event.currentTarget.contentWindow?.addEventListener("keydown", (key) => {
-                if (key.key === "Escape" && !key.defaultPrevented && !(key.target as Element | null)?.closest?.("dialog")) onClose();
-              });
-            }}
             className={`size-full border-0 bg-white md:rounded-[2.2rem] ${computer ? "lg:rounded-xl" : ""}`}
           />
         </div>

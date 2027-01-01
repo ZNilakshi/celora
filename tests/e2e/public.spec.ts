@@ -46,7 +46,7 @@ test("visitor moves the designs and previews them without signing in", async ({ 
   }
   await page.getByRole("region", { name: "Wedding designs" }).getByRole("button", { name: "Preview Nil Manel" }).click();
   const phone = page.frameLocator("dialog iframe");
-  await phone.getByRole("button", { name: /Tap to open/ }).click();
+  await phone.getByRole("button", { name: /Open invitation/ }).click();
   await expect(phone.getByRole("heading", { level: 1 })).toContainText("Nethmi");
   await expect(page).toHaveURL("/designs/all");
   await page.getByRole("button", { name: "Close preview" }).click();
@@ -57,10 +57,24 @@ test("visitor moves the designs and previews them without signing in", async ({ 
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await page.getByRole("region", { name: "Wedding designs" }).getByRole("button", { name: "Preview Araliya" }).click();
-  await phone.getByRole("button", { name: /Tap to open/ }).click();
+  await phone.getByRole("button", { name: /Open invitation/ }).click();
   await phone.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
+test("Escape closes a preview that is still loading", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/designs/wedding");
+  await page.waitForLoadState("networkidle");
+  await page.route("**/*", (route) => route.request().resourceType() === "image" ? new Promise(() => {}) : route.continue()); // its pictures never come
+  await page.getByRole("button", { name: "Preview Araliya" }).click();
+  const phone = page.frameLocator("dialog iframe");
+  await phone.getByRole("button", { name: /Open invitation/ }).click();
+  await phone.getByRole("heading", { level: 1 }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 test("Create keeps the chosen design", async ({ page }) => {
@@ -226,7 +240,27 @@ test("a mouse can pull a row in a narrow window, and letting go does not open a 
   await expect(row.getByRole("heading", { name: "Event website" })).toBeInViewport({ ratio: 1 });
 });
 
-test("on computers a click on a name shows its feature, and the page scrolls freely", async ({ page }) => {
+test("on computers scrolling down opens the features one by one", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const chosen = page.locator("#features button[aria-expanded=true]");
+  await page.locator(".tour").evaluate((tour) => scrollTo({ top: tour.getBoundingClientRect().top + scrollY - 124, behavior: "instant" }));
+  await page.mouse.move(700, 500);
+  const seen: string[] = [];
+  for (let i = 0; i < 40 && seen.at(-1) !== "Planner"; i++) {
+    const name = (await chosen.textContent())!;
+    if (name !== seen.at(-1)) seen.push(name);
+    await expect(page.locator(".feature-picture")).toBeInViewport({ ratio: 0.98 });
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(150);
+  }
+  expect(seen).toEqual(["Invitation", "Event website", "Guest list", "Replies", "Table seating", "Planner"]);
+  await page.mouse.wheel(0, 1600); // and then the page goes on
+  await expect(page.locator(".feature-picture")).not.toBeInViewport({ ratio: 0.5 });
+});
+
+test("on computers a click on a name shows its feature", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
@@ -332,21 +366,30 @@ test("the event website opens a computer or phone preview, and leads to choosing
   await expect(page).toHaveURL("/designs");
 });
 
-test("music starts only when its button is tapped", async ({ page }) => {
-  test.setTimeout(40_000);
+test("music starts when the guest opens the invitation, not before, and can be muted", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (request) => request.url().includes("music") && requests.push(request.url()));
   await page.goto("/preview/wedding/araliya/en");
-  await page.locator(".gate button").click();
-  await expect(page.locator(".gate")).toBeHidden();
-  const paused = () => page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.paused);
-  expect(await paused()).toBe(true);
+  await page.waitForLoadState("networkidle");
   expect(requests).toEqual([]);
-  await page.getByRole("button", { name: "Play music" }).click();
-  await expect(page.getByRole("button", { name: "Pause music" })).toBeVisible();
-  await expect.poll(() => page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.currentTime), { timeout: 15_000 }).toBeGreaterThan(0); // sound starts late on a busy computer
-  await page.getByRole("button", { name: "Pause music" }).click();
-  expect(await paused()).toBe(true);
+  await page.getByRole("button", { name: /Open invitation/ }).click();
+  await expect(page.getByRole("button", { name: "Mute music" })).toBeVisible();
+  await expect.poll(() => page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Mute music" }).click();
+  expect(await page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.paused)).toBe(true);
+  await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
+});
+
+test("a wedding sample has every part of an invitation", async ({ page }) => {
+  await page.goto("/preview/wedding/poruwa-gold/en");
+  await page.locator(".gate button").click();
+  await expect(page.getByRole("img", { name: "Nethmi & Kavindu" })).toBeVisible();
+  for (const title of ["Programme", "Venue", "Our story", "Photos", "Will you join us?", "Questions? Ask us"]) await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  for (const words of ["Dress code", "Colours to wear", "Add to your calendar", /^Thank you for being part/]) await expect(page.getByText(words, { exact: typeof words === "string" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "WhatsApp Sahan" })).toBeVisible();
+  const file = await page.request.get((await page.getByRole("link", { name: "iPhone, Outlook" }).getAttribute("href"))!);
+  expect(file.headers()["content-type"]).toContain("text/calendar");
+  expect(await file.text()).toContain("SUMMARY:Nethmi & Kavindu: Wedding");
 });
 
 test("sample reply asks for an answer, then says nothing was sent", async ({ page }) => {

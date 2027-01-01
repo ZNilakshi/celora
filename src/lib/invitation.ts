@@ -2,7 +2,7 @@ export type EventType = "wedding" | "homecoming" | "birthday" | "corporate" | "b
 export type Language = "en" | "si" | "ta";
 export type ReplyAnswer = "accept" | "maybe" | "decline";
 
-export type GuestReply = { answer: ReplyAnswer; attending: number; /** Names of the people coming. */ attendees: string[]; message: string };
+export type GuestReply = { answer: ReplyAnswer; attending: number; /** Names of the people coming. */ attendees: string[]; /** One for each person. */ meals?: string[]; message: string };
 
 export type ProgrammeItem = {
   /** Local time, 24 hour, "09:42". */
@@ -31,9 +31,20 @@ export type InvitationData = {
   /** Last day to reply, "YYYY-MM-DD". */
   replyBy: string;
   music?: { src: string; title: string };
+  /** A photo of the couple or the person. */
+  cover?: string;
+  gallery?: { src: string; kind: "image" | "video" }[];
+  story?: string;
+  /** Colours to wear, such as "#dcead6". */
+  dressColours?: string[];
+  contacts?: { name: string; phone: string }[];
+  /** The last words of the invitation. */
+  thanks?: string;
   guest: {
     name: string;
     seats: number;
+    /** What they can choose to eat. */
+    meals?: string[];
     /** What they answered before. */
     reply?: GuestReply;
     /** Where the reply is saved. Without it the form is a sample and sends nothing. */

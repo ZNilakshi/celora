@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextArea, TextField } from "@/components/ui/field";
 import { CloseIcon } from "@/components/ui/icons";
+import { DressColoursField, Music, PhotosAndStory, RepliesAndThanks } from "@/components/studio/extras";
 import { Section } from "@/components/studio/section";
 import { ScreenFrame, type Screen } from "@/components/studio/screen-frame";
 import { templates } from "@/generated/templates";
@@ -43,6 +44,11 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
   /** Saves until the server has the latest version. One request at a time, so older text never lands last. */
   const save = useCallback((): Promise<boolean> => {
     clearTimeout(timer.current);
+    // Without this, the steps below would end at once and leave a finished save in `saving`, and nothing would be saved after it.
+    if (!saving.current && saved.current === latest.current) {
+      setSaveState("saved");
+      return Promise.resolve(true);
+    }
     saving.current ??= (async () => {
       try {
         while (saved.current !== latest.current) {
@@ -64,8 +70,8 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
     return saving.current;
   }, [eventId]);
 
-  function change(changes: Partial<Draft>) {
-    const next = { ...latest.current, ...changes };
+  function change(changes: Partial<Draft> | ((now: Draft) => Partial<Draft>)) {
+    const next = { ...latest.current, ...(typeof changes === "function" ? changes(latest.current) : changes) };
     latest.current = next;
     setDraft(next);
     setSaveState("saving");
@@ -148,6 +154,7 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             <TextField label="Venue" maxLength={80} value={draft.venueName} onChange={(e) => change({ venueName: e.target.value })} />
             <TextField label="Town or address" maxLength={120} value={draft.venueAddress} onChange={(e) => change({ venueAddress: e.target.value })} />
             <TextField label="Dress code (optional)" maxLength={100} value={draft.dressCode} onChange={(e) => change({ dressCode: e.target.value })} />
+            <DressColoursField draft={draft} change={change} />
           </Section>
 
           <Section title="Programme" summary={draft.programme.length === 1 ? "1 item" : `${draft.programme.length} items`}>
@@ -170,6 +177,9 @@ export function Editor({ eventId, initial, note, planCard, ownDesign }: { /** Th
             </ul>
             <Button variant="secondary" disabled={draft.programme.length >= 20} onClick={() => change({ programme: [...draft.programme, { time: draft.time, title: "" }] })}>Add to programme</Button>
           </Section>
+          <PhotosAndStory eventId={eventId} draft={draft} change={change} />
+          <Music eventId={eventId} draft={draft} change={change} />
+          <RepliesAndThanks draft={draft} change={change} />
           {planCard}
           <Button onClick={finish}>Pay and publish</Button>
         </div>

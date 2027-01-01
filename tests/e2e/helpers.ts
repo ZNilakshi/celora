@@ -39,7 +39,7 @@ export async function signUp(page: Page, email: string) {
   await field(page, "Password").fill(PASSWORD);
   await expectFitsPhone(page);
   await button(page, "Create invitation").click();
-  await expect(page).toHaveURL(/\/app\/studio\/[a-f0-9]{24}$/, { timeout: 15_000 }); // hashing passwords takes long when the tests all sign up at once
+  await expect(page).toHaveURL(/\/app\/studio\/[a-f0-9]{24}$/, { timeout: 30_000 }); // hashing passwords takes long when the tests all sign up at once
   await expect(page.getByRole("heading", { name: "Your invitation" })).toBeVisible();
   return page.url().split("/").pop()!;
 }
@@ -47,7 +47,7 @@ export async function signUp(page: Page, email: string) {
 export async function newAdmin(browser: Browser, email: string) {
   const page = await (await browser.newContext()).newPage();
   await signUp(page, email);
-  const db = await mongoose.createConnection("mongodb://127.0.0.1:27028/wedvibe").asPromise();
+  const db = await mongoose.createConnection("mongodb://127.0.0.1:27028/celora").asPromise();
   await db.collection("users").updateOne({ email }, { $set: { role: "admin" } });
   await db.close();
   return page;
@@ -57,7 +57,7 @@ export const slip = () => sharp({ create: { width: 600, height: 900, channels: 3
   .composite([{ input: Buffer.from('<svg width="600" height="900"><text x="60" y="120" font-size="44" font-family="sans-serif">TEST BANK SLIP</text></svg>') }]).png().toBuffer();
 
 export async function testDb<T>(work: (db: mongoose.Connection) => Promise<T>) {
-  const db = await mongoose.createConnection("mongodb://127.0.0.1:27028/wedvibe").asPromise();
+  const db = await mongoose.createConnection("mongodb://127.0.0.1:27028/celora").asPromise();
   try {
     return await work(db);
   } finally {

@@ -7,6 +7,7 @@ import { ALBUM_PACKAGES, hasCustomDesign } from "@/config/plans";
 import { ALBUM_SLUGS, ALBUM_STAGES } from "@/lib/albums";
 import { toLinkName } from "@/lib/address";
 import { cleanPhone, GUEST_CATEGORIES, isPhone, MAX_GUESTS, MAX_SEATS, BATCH, SIDES } from "@/lib/guests";
+import { MAX_GALLERY, MELODY } from "@/lib/invitation-files";
 import { HALL_KEYS } from "@/lib/halls";
 import { AREA_SIZE, FLOOR, MAX_AREAS, MAX_CHAIRS, MAX_TABLES, SHAPES } from "@/lib/seating";
 import { COST_CATEGORIES } from "@/lib/planner";
@@ -14,6 +15,7 @@ import { notFoundError } from "@/server/errors";
 
 const text = (max: number) => z.string().max(max, `Use ${max} characters or fewer`);
 const needed = (max: number, message: string) => z.string().trim().min(1, message).max(max, `Use ${max} characters or fewer`);
+const fileId = z.string().regex(/^[a-f\d]{24}$/);
 const date = z.string().refine(isDate, "Choose a date");
 const time = z.string().refine(isTime, "Choose a time");
 
@@ -33,6 +35,14 @@ export const draftSchema: z.ZodType<Draft> = z.object({
   programme: z.array(z.object({ time: z.union([time, z.literal("")]), title: text(80), nekath: z.boolean().optional() })).max(20),
   dressCode: text(100),
   replyBy: date,
+  cover: fileId.optional(),
+  gallery: z.array(z.object({ id: fileId, kind: z.enum(["image", "video"]) })).max(MAX_GALLERY, `Add up to ${MAX_GALLERY} photos and videos`).optional(),
+  story: text(1500).optional(),
+  dressColours: z.array(z.string().regex(/^#[a-f\d]{6}$/i)).max(5).optional(),
+  music: z.union([z.literal(MELODY), fileId]).optional(),
+  meals: z.array(text(40)).max(6, "Add up to 6 meals").optional(),
+  contacts: z.array(z.object({ name: text(40), phone: text(20) })).max(2).optional(),
+  thanks: text(300).optional(),
 }).superRefine((draft, context) => {
   const { group, detail } = EVENT_KINDS[draft.eventType];
   if (allTemplates.find((t) => t.id === draft.templateId)?.category !== group) context.addIssue({ code: "custom", path: ["templateId"], message: "Choose a design for this kind of event" });
@@ -90,6 +100,8 @@ export const replySchema = z.object({
   answer: z.enum(["accept", "maybe", "decline"]),
   attending: z.number().int().min(0).max(MAX_SEATS),
   attendees: z.array(z.string().trim().max(80)).max(MAX_SEATS).default([]).transform((names) => names.filter(Boolean)),
+  /** Left out by a form that does not ask. */
+  meals: z.array(z.string().max(40)).max(MAX_SEATS).optional(),
   message: z.string().trim().max(500).default(""),
 });
 export const guestReplySchema = replySchema.extend({ eventId: objectId });

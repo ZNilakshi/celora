@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -50,6 +51,7 @@ export default function NilManel({ data, showReply = true, extra }: TemplateProp
       </header>
       <div className="bg-[linear-gradient(#8b7fc4_28%,#1b2458_28%)]"><Tank className="block h-64 w-full md:h-96" /></div>
 
+      <CoverPhoto data={data} />
       <div className="mx-auto max-w-lg px-6">
         <section className="py-10 text-center">
           <p className="font-display text-2xl leading-snug">{data.message}</p>
@@ -79,10 +81,13 @@ export default function NilManel({ data, showReply = true, extra }: TemplateProp
           <p className="mb-6 text-[#cfc8ff]">{data.venue.address}</p>
           <div className="[--inv-radius:1.5rem]">
             <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+            <AddToCalendar data={data} />
           </div>
           {data.dressCode && <p className="mt-8"><span className="text-[#cfc8ff]">{labels.dressCode}:</span> {data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
 
+        <StoryAndPhotos data={data} heading="text-center text-3xl" />
         {showReply && (
             <section className="pt-8 pb-28 [--inv-radius:1.5rem]">
               <h2 className="text-center text-3xl">{labels.reply}</h2>

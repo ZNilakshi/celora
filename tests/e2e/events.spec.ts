@@ -79,7 +79,7 @@ test("a corporate event, from the design to a guest's reply", async ({ page, bro
   const guest = await (await browser.newContext(phone)).newPage();
   await guest.goto(link);
   await expect(guest).toHaveTitle("Partner Day: corporate event invitation");
-  await guest.getByRole("button", { name: /Tap to open/ }).click();
+  await guest.getByRole("button", { name: /Open invitation/ }).click();
   await expect(guest.getByText("Test Traders Ltd")).toBeVisible();
   await guest.getByRole("radio", { name: "Yes, I'll be there" }).check();
   await button(guest, "Send reply").click();
@@ -110,7 +110,7 @@ test("a birthday plan starts a birthday, with the age in the design", async ({ p
   await expect(page.getByText(/^Saved\./)).toBeVisible();
   await button(page, "Preview").click();
   const preview = page.frameLocator("iframe");
-  await preview.getByRole("button", { name: /Tap to open/ }).click();
+  await preview.getByRole("button", { name: /Open invitation/ }).click();
   await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Amaya");
   await expect(preview.locator("svg text")).toHaveText("7");
 });

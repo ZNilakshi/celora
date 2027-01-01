@@ -7,7 +7,7 @@ export function PosterHead({ word, title, picture, place, people = false, tone =
   /** Short, and only for the eye. */ word: string; title: string; picture: StaticImageData; /** Place and width of the picture. */ place: string; people?: boolean; /** Colour of the word. */ tone?: string; children?: ReactNode;
 }) {
   return (
-    <div className="poster-head relative mb-10 min-h-88 md:mb-16 md:min-h-[35rem]">
+    <div className={`poster-head relative mb-10 min-h-88 md:mb-16 ${people ? "md:min-h-[38rem]" : "md:min-h-[27rem]"}`}>
       <p aria-hidden="true" className={`poster-word relative ${tone}`} style={{ "--letters": word.length } as CSSProperties}>{word}</p>
       <Cutout photo={picture} className={place} still={people} sizes="(min-width: 768px) 30rem, 60vw" />
       <div className="relative mt-6 max-w-[13.5rem] md:mt-9 md:max-w-lg">

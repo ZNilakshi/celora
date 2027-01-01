@@ -14,6 +14,6 @@ export const POST = publicRoute(async (request) => {
   // Done after answering, so the reply is the same whether or not the account exists.
   after(async () => {
     const reset = await startReset(email);
-    if (reset) await sendEmail(email, "Reset your WedVibe password", `Hello ${reset.user.name},\n\nOpen this link to choose a new password. It works once, for one hour:\n${appUrl()}/reset#${reset.token}\n\nIf you did not ask for this, ignore this email.`);
+    if (reset) await sendEmail(email, "Reset your Celora password", `Hello ${reset.user.name},\n\nOpen this link to choose a new password. It works once, for one hour:\n${appUrl()}/reset#${reset.token}\n\nIf you did not ask for this, ignore this email.`);
   });
 });

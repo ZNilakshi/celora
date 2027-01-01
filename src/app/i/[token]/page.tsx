@@ -57,8 +57,8 @@ export default async function GuestInvitationPage(props: PageProps<"/i/[token]">
       data={{
         ...data,
         guest: {
-          name: guest.name, seats: guest.seats,
-          reply: invite.answer && { answer: invite.answer, attending: invite.attending, attendees: [...invite.attendees], message: invite.message },
+          name: guest.name, seats: guest.seats, meals: data.guest.meals,
+          reply: invite.answer && { answer: invite.answer, attending: invite.attending, attendees: [...invite.attendees], meals: [...(invite.meals ?? [])], message: invite.message },
           replyTo: { path: `/api/i/${token}/reply`, eventId: event.id },
         },
       }}

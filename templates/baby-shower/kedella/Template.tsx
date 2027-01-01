@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -39,6 +40,7 @@ export default function Kedella({ data, showReply = true, extra }: TemplateProps
         <Branch className="mx-auto w-full max-w-lg" />
         <p className="mx-auto max-w-[26ch] px-6 pt-4 pb-10 font-display text-2xl leading-snug">{data.message}</p>
       </header>
+      <CoverPhoto data={data} />
 
       <div className="mx-auto max-w-lg px-6">
         <section className="py-10 text-center">
@@ -68,10 +70,13 @@ export default function Kedella({ data, showReply = true, extra }: TemplateProps
           <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
       </div>
 
+      <StoryAndPhotos data={data} heading="text-3xl" className="mx-auto max-w-lg px-6" />
       {showReply && (
         <section className="bg-[#dcefeb]">
           <div className="mx-auto max-w-lg px-6 pt-12 pb-28">

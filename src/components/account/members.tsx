@@ -23,7 +23,7 @@ export function Members({ members }: { members: Member[] }) {
           <p>It works once, for 14 days. We show it only now, so send it before you leave this page.</p>
           <p className="bg-mist p-3 break-all select-all">{link.url}</p>
           <div className="flex flex-wrap gap-3">
-            <a href={whatsappLink(`Hello ${link.name}, please help me plan our event on WedVibe:\n${link.url}`)} target="_blank" rel="noopener noreferrer" className={buttonClass()}>Send on WhatsApp</a>
+            <a href={whatsappLink(`Hello ${link.name}, please help me plan our event on Celora:\n${link.url}`)} target="_blank" rel="noopener noreferrer" className={buttonClass()}>Send on WhatsApp</a>
             <Button variant="secondary" onClick={() => navigator.clipboard.writeText(link.url).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy link"}</Button>
           </div>
         </Card>

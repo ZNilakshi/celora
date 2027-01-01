@@ -1,4 +1,4 @@
-# WedVibe
+# Celora
 
 Online invitations for weddings, homecomings, birthdays, corporate events and baby showers, by SKYLINE SOFTWARE.
 

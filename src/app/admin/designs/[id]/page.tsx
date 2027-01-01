@@ -41,7 +41,7 @@ async function DesignWork({ params }: Pick<PageProps<"/admin/designs/[id]">, "pa
         <Card className="grid grid-cols-1 gap-4">
           <h2 className="text-2xl">Customer</h2>
           <p className="wrap-anywhere">{[customer.name, customer.phone && `+${customer.phone}`, customer.email].filter(Boolean).join(", ")}</p>
-          {customer.phone && <div className="flex flex-wrap gap-2"><a href={`tel:+${customer.phone}`} className={buttonClass("secondary")}>Call</a><a href={whatsappLink(`Hello ${customer.name}, this is WedVibe about your design.`, customer.phone)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Message on WhatsApp</a></div>}
+          {customer.phone && <div className="flex flex-wrap gap-2"><a href={`tel:+${customer.phone}`} className={buttonClass("secondary")}>Call</a><a href={whatsappLink(`Hello ${customer.name}, this is Celora about your design.`, customer.phone)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Message on WhatsApp</a></div>}
           {work.ideas.map((idea) => <p key={idea.id} className="bg-mist p-4 wrap-anywhere whitespace-pre-line"><strong className="block">Idea, {formatDate(idea.at, "en", { day: "numeric", month: "long" })}{idea.phone && `, call +${idea.phone}`}</strong>{idea.text}</p>)}
         </Card>
         <Card className="grid grid-cols-1 gap-4">

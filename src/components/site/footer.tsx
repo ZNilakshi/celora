@@ -17,13 +17,13 @@ export function SiteFooter() {
     <footer className="bg-(--butter)">
       <div className="page-width grid gap-6 py-10 md:grid-cols-[1fr_auto] md:items-center">
         <div>
-          <p className="font-display text-2xl">WedVibe</p>
+          <p className="font-display text-2xl">Celora</p>
           <p>Made by {site.company}, {site.country}</p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
           {links.map(([label, href]) => <Link key={href} href={href} className={item}>{label}</Link>)}
           {site.whatsappNumber && (
-            <a className={item} href={whatsappLink("Hello WedVibe, I have a question.", site.whatsappNumber)}>WhatsApp us</a>
+            <a className={item} href={whatsappLink("Hello Celora, I have a question.", site.whatsappNumber)}>WhatsApp us</a>
           )}
           {site.email && <a className={item} href={`mailto:${site.email}`}>Email us</a>}
         </nav>

@@ -18,7 +18,7 @@ async function Form({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams"
   return (
     <>
       <SignInForm next={next} />
-      <p className="mt-6">New to WedVibe?</p>
+      <p className="mt-6">New to Celora?</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {!forPhotos && <ButtonLink href="/sign-up" variant="secondary">Create your invitation</ButtonLink>}
         <ButtonLink href={forPhotos && next ? next : "/albums/request"} variant="secondary">Ask for a photo website</ButtonLink>

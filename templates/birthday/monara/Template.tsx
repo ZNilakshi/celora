@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -40,6 +41,7 @@ export default function Monara({ data, showReply = true, extra }: TemplateProps)
           <p className="mx-auto mt-4 max-w-[28ch] text-lg">{data.message}</p>
         </div>
       </header>
+      <CoverPhoto data={data} />
 
       <section className="bg-[#0f6f70] px-6 py-9 text-center text-white">
         <p className="font-display text-3xl leading-tight">{formatDate(data.startsAt, data.language, { weekday: "long", day: "numeric", month: "long" })}</p>
@@ -71,9 +73,12 @@ export default function Monara({ data, showReply = true, extra }: TemplateProps)
           <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-6"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
 
+        <StoryAndPhotos data={data} heading="text-4xl" />
         {showReply && (
           <section className="border-t-2 border-[#0f6f70] pt-10 pb-28">
             <h2 className="text-4xl">{labels.reply}</h2>

@@ -16,6 +16,8 @@ type EventKind = {
   startTime: string;
   invitationLine: string;
   message: string;
+  /** The last words of the invitation. */
+  thanks: string;
   guestMessage: string;
   /** Used in the link, as in "amaya-birthday". */
   linkWord: string;
@@ -30,26 +32,26 @@ const couple = {
 
 /** Everything that differs between kinds of events. */
 export const EVENT_KINDS: Record<EventType, EventKind> = {
-  wedding: { ...couple, label: "Wedding", message: "We would love to have you with us as we begin our life together.", linkWord: "wedding" },
-  homecoming: { ...couple, label: "Homecoming", message: "Please join us for our homecoming celebration.", linkWord: "homecoming" },
+  wedding: { ...couple, label: "Wedding", message: "We would love to have you with us as we begin our life together.", thanks: "Thank you for being part of our story. We cannot wait to celebrate with you.", linkWord: "wedding" },
+  homecoming: { ...couple, label: "Homecoming", message: "Please join us for our homecoming celebration.", thanks: "Thank you for being part of our story. We cannot wait to celebrate with you.", linkWord: "homecoming" },
   birthday: {
     label: "Birthday", group: "birthday", question: "Whose birthday is it?", startTime: "16:00", linkWord: "birthday",
     first: { label: "Name", missing: "Enter the name" },
     detail: { label: "Turning (optional)", max: 3, digits: true, hint: "The age, such as 7 or 50. It becomes part of the design." },
-    invitationLine: "You are invited to the birthday of", message: "Come and celebrate with us.",
+    invitationLine: "You are invited to the birthday of", message: "Come and celebrate with us.", thanks: "Thank you for making this day special.",
     guestMessage: `Dear {name},\nYou are invited to {couple}'s birthday. ${REPLY_HERE}`,
   },
   corporate: {
     label: "Corporate event", group: "corporate", question: "What is the event?", startTime: "18:30", linkWord: "event",
     first: { label: "Event name", missing: "Enter the name of the event" },
     detail: { label: "Company name", missing: "Enter the company name", max: 60 },
-    invitationLine: "You are invited to our", message: "We look forward to welcoming you.",
+    invitationLine: "You are invited to our", message: "We look forward to welcoming you.", thanks: "Thank you. We look forward to seeing you there.",
     guestMessage: `Dear {name},\nYou are invited to {couple}. ${REPLY_HERE}`,
   },
   "baby-shower": {
     label: "Baby shower", group: "baby-shower", question: "Who is the baby shower for?", startTime: "15:00", linkWord: "baby-shower",
     first: { label: "Parent's name", missing: "Enter the name" }, second: { label: "Other parent's name (optional)" },
-    invitationLine: "Join us for a baby shower for", message: "Help us welcome the little one.",
+    invitationLine: "Join us for a baby shower for", message: "Help us welcome the little one.", thanks: "Thank you for your love and good wishes.",
     guestMessage: `Dear {name},\nYou are invited to a baby shower for {couple}. ${REPLY_HERE}`,
   },
 };

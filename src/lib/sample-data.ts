@@ -21,7 +21,13 @@ const wedding: InvitationData = {
   dressCode: "Sarees, national dress or lounge suits",
   replyBy: "2027-10-30",
   music: { src: "/samples/music.m4a", title: "Sample melody" },
-  guest: { name: "Mr. and Mrs. Perera", seats: 2 },
+  cover: "/samples/couple.jpg",
+  gallery: ["walk", "rings", "sea"].map((name) => ({ src: `/samples/${name}.jpg`, kind: "image" as const })),
+  story: "We met at a friend's wedding, and danced until the band went home. Six years later, it is our turn.",
+  dressColours: ["#e8c65a", "#f4e3d7", "#b9c9a8", "#8fa9bf"],
+  contacts: [{ name: "Sahan", phone: "000 000 0000" }],
+  thanks: EVENT_KINDS.wedding.thanks,
+  guest: { name: "Mr. and Mrs. Perera", seats: 2, meals: ["Chicken", "Fish", "Vegetarian"] },
 };
 
 const translations: Partial<Record<Language, Partial<InvitationData>>> = {
@@ -38,7 +44,9 @@ const translations: Partial<Record<Language, Partial<InvitationData>>> = {
       { time: "15:45", title: "යුවළ පිටත්වීම", nekath: true },
     ],
     dressCode: "සාරි, ජාතික ඇඳුම හෝ ලවුන්ජ් සූට්",
-    guest: { name: "පෙරේරා මහතා සහ මහත්මිය", seats: 2 },
+    story: "අපි මුලින්ම හමුවුණේ මිතුරෙකුගේ විවාහ උත්සවයකදී. වසර හයකට පසු, දැන් අපගේ වාරයයි.",
+    thanks: "අපගේ කතාවේ කොටසක් වීම ගැන ස්තූතියි.",
+    guest: { name: "පෙරේරා මහතා සහ මහත්මිය", seats: 2, meals: ["කුකුල් මස්", "මාළු", "නිර්මාංශ"] },
   },
   ta: {
     names: ["நெத்மி", "கவிந்து"],
@@ -53,7 +61,9 @@ const translations: Partial<Record<Language, Partial<InvitationData>>> = {
       { time: "15:45", title: "மணமக்கள் புறப்பாடு", nekath: true },
     ],
     dressCode: "சேலை, தேசிய உடை அல்லது சூட்",
-    guest: { name: "திரு. திருமதி பெரேரா", seats: 2 },
+    story: "ஒரு நண்பரின் திருமணத்தில் நாங்கள் முதலில் சந்தித்தோம். ஆறு ஆண்டுகளுக்குப் பிறகு, இப்போது எங்கள் முறை.",
+    thanks: "எங்கள் கதையின் ஒரு பகுதியாக இருப்பதற்கு நன்றி.",
+    guest: { name: "திரு. திருமதி பெரேரா", seats: 2, meals: ["கோழி", "மீன்", "சைவம்"] },
   },
 };
 
@@ -96,5 +106,6 @@ const byDesign: Record<string, Partial<InvitationData>> = {
 export function sampleInvitation(templateId: string, language: Language = "en"): InvitationData {
   const category = templateId.split("/")[0] as TemplateCategory;
   if (category === "wedding") return { ...wedding, ...translations[language], language };
-  return { ...wedding, dressCode: undefined, eventType: category, ...others[category], ...byDesign[templateId] };
+  // The photos and the story belong to the wedding.
+  return { ...wedding, dressCode: undefined, dressColours: undefined, cover: undefined, gallery: undefined, story: undefined, thanks: EVENT_KINDS[category].thanks, guest: { ...wedding.guest, meals: undefined }, eventType: category, ...others[category], ...byDesign[templateId] };
 }

@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -40,6 +41,7 @@ export default function Meridian({ data, showReply = true, extra }: TemplateProp
           <p className="mt-5 max-w-[42ch] text-lg">{data.message}</p>
         </div>
       </header>
+      <CoverPhoto data={data} className="max-w-2xl" />
 
       <div className="mx-auto max-w-2xl px-6">
         <section className="grid grid-cols-[auto_1fr] items-center gap-x-6 border-y-4 border-[#101828] py-6">
@@ -71,10 +73,13 @@ export default function Meridian({ data, showReply = true, extra }: TemplateProp
           <p className="mt-3 text-xl font-bold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
       </div>
 
+      <StoryAndPhotos data={data} heading="font-sans text-3xl font-bold" className="mx-auto max-w-2xl px-6" />
       {showReply && (
         <section className="bg-white">
           <div className="mx-auto max-w-2xl px-6 pt-12 pb-28">

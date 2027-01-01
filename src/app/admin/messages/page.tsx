@@ -18,7 +18,7 @@ async function Messages() {
           <p className="wrap-anywhere text-ink-soft">{[message.name, message.phone && `+${message.phone}`, message.email, formatDate(message.at, "en", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(", ")}</p>
           <div className="flex flex-wrap gap-2">
             {message.phone && <a href={`tel:+${message.phone}`} className={buttonClass("secondary")}>Call</a>}
-            {message.phone && <a href={whatsappLink(`Hello ${message.name}, thank you for your message to WedVibe.`, message.phone)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Reply on WhatsApp</a>}
+            {message.phone && <a href={whatsappLink(`Hello ${message.name}, thank you for your message to Celora.`, message.phone)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Reply on WhatsApp</a>}
             {message.email && <a href={`mailto:${message.email}`} className={buttonClass("secondary")}>Reply by email</a>}
             <HandledButton id={message.id} handled={message.handled} />
           </div>

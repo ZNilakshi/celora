@@ -115,7 +115,7 @@
 .poster-word {
   display: block;
   font-family: var(--face-text), sans-serif;
-  font-size: min(calc(150vw / var(--letters)), calc(112rem / var(--letters)));
+  font-size: min(calc(150vw / var(--letters)), calc(138rem / var(--letters)));
   font-weight: 800;
   line-height: 0.76;
   letter-spacing: -0.045em;
@@ -155,6 +155,11 @@
     opacity: 0;
     transform: translate(5rem, 7rem) rotate(14deg) scale(0.7);
   }
+}
+
+/* The home page uses more of a wide screen, with its header and footer. */
+body:has(.story) {
+  --page: 90rem;
 }
 
 /* The top of the home page (story.tsx). It stays on the screen for a moment while its picture changes.
@@ -199,8 +204,9 @@
 @media (width >= 48rem) {
   /* The words get the room left of the picture, so that they never cover a face. */
   .story {
-    --left: max(2.5rem, calc((100vw - 72rem) / 2 + 2.5rem));
+    --left: max(2.5rem, calc((100vw - var(--page)) / 2 + 2.5rem));
     --room: calc(52vw - var(--left));
+    background: var(--sun);
   }
   .story-picture {
     inset: 7.75rem 0 0 52%;
@@ -212,16 +218,16 @@
     justify-content: center;
   }
   .story-word {
-    font-size: min(var(--room) * 0.37, 34svh);
+    font-size: min(var(--room) * 0.35, 40svh);
   }
   .story-line {
-    font-size: min(var(--room) / 9.9, 4rem);
+    font-size: min(var(--room) / 9.9, 5rem);
   }
   .story-flowers {
     right: auto;
-    left: 46%;
-    bottom: -2rem;
-    width: min(17vw, 30svh);
+    left: 43%;
+    bottom: -3rem;
+    width: min(19vw, 36svh);
   }
   .story-stop {
     top: 8.75rem;
@@ -311,6 +317,16 @@
   }
 }
 @media (width >= 64rem) {
+  /* The names and the picture fill the screen under the header, and stay while the page scrolls: 45svh for each of the six. */
+  .tour {
+    --stage: max(28rem, calc(100svh - 7.75rem));
+    height: calc(var(--stage) + 6 * 45svh);
+  }
+  .tour-stage {
+    position: sticky;
+    top: 7.75rem;
+    height: var(--stage);
+  }
   .tour-name {
     font-family: var(--face-display), serif;
     font-size: clamp(1.5rem, 4.3svh, 2.5rem);
@@ -329,7 +345,7 @@
 
 @utility page-width {
   width: 100%;
-  max-width: 72rem;
+  max-width: var(--page, 72rem);
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (width >= 48rem) {

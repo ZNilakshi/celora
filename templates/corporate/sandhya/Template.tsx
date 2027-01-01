@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -40,6 +41,7 @@ export default function Sandhya({ data, showReply = true, extra }: TemplateProps
         </div>
         <City className="block h-56 w-full md:h-80" />
       </header>
+      <CoverPhoto data={data} className="max-w-2xl" />
 
       <div className="mx-auto max-w-2xl px-6">
         <section className="py-10">
@@ -71,7 +73,10 @@ export default function Sandhya({ data, showReply = true, extra }: TemplateProps
           <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+          <DressColours data={data} />
+          <StoryAndPhotos data={data} heading="text-3xl" className="mt-12 pb-0!" />
           {showReply && (
             <section className="mt-12 border-t border-[#0d2530]/30 pt-10">
               <h2 className="text-3xl">{labels.reply}</h2>

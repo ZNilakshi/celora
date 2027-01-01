@@ -80,13 +80,14 @@ const ANSWERS = [{ value: "accept", label: "Coming" }, { value: "maybe", label: 
 /** For guests who answer by phone or in person. */
 export function ReplySheet({ eventId, guest, onClose }: { eventId: string; guest: GuestView; onClose: () => void }) {
   const invite = inviteOf(guest, eventId);
+  const [attending, setAttending] = useState(invite?.attending || guest.seats);
   const [answer, setAnswer] = useState<ReplyAnswer>(invite?.answer ?? "accept");
   const { busy, error, save } = useSave();
   const url = `/api/events/${eventId}/guests/${guest.id}`;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const reply = { eventId, answer, attending: answer === "decline" ? 0 : Number(form.get("attending")), attendees: String(form.get("attendees") ?? "").split(",").map((name) => name.trim()).filter(Boolean).slice(0, MAX_SEATS), message: String(form.get("message") ?? "") };
+    const reply = { eventId, answer, attending: answer === "decline" ? 0 : Number(form.get("attending")), attendees: String(form.get("attendees") ?? "").split(",").map((name) => name.trim()).filter(Boolean).slice(0, MAX_SEATS), ...(invite?.mealOptions.length && { meals: answer === "decline" ? [] : form.getAll("meal").map(String) }), message: String(form.get("message") ?? "") };
     save(() => callApi(url, "POST", { action: "reply", reply }), onClose);
   }
   return (
@@ -94,8 +95,9 @@ export function ReplySheet({ eventId, guest, onClose }: { eventId: string; guest
       <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4">
         <ChipGroup label="Answer" options={ANSWERS} value={answer} onChange={setAnswer} />
         {answer !== "decline" && <>
-          <SelectField label="How many are coming?" name="attending" defaultValue={String(invite?.attending || guest.seats)} options={Array.from({ length: guest.seats }, (_, i) => [String(i + 1), String(i + 1)] as const)} />
+          <SelectField label="How many are coming?" name="attending" value={String(attending)} onChange={(event) => setAttending(Number(event.target.value))} options={Array.from({ length: guest.seats }, (_, i) => [String(i + 1), String(i + 1)] as const)} />
           <TextField label="Names (optional)" name="attendees" hint="Put a comma between names" defaultValue={invite?.attendees.join(", ")} autoComplete="off" />
+          {invite && invite.mealOptions.length > 0 && Array.from({ length: attending }, (_, i) => <SelectField key={i} label={`Meal for person ${i + 1}`} name="meal" defaultValue={invite.meals[i] ?? ""} options={[["", "Not chosen"], ...invite.mealOptions.map((meal) => [meal, meal] as const)]} />)}
         </>}
         <TextArea label="Message or note (optional)" name="message" maxLength={500} defaultValue={invite?.message} />
         <ErrorText>{error}</ErrorText>

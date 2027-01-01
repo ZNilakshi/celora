@@ -82,7 +82,7 @@ test("a custom design is made, followed on the dashboard and approved", async ({
   await page.screenshot({ path: "screenshots/phone-design-progress.jpg", type: "jpeg", fullPage: true });
   await button(page, "Open the preview").click();
   const preview = page.frameLocator("dialog iframe");
-  await preview.getByRole("button", { name: /Tap to open/ }).click();
+  await preview.getByRole("button", { name: /Open invitation/ }).click();
   await expect(preview.getByRole("heading", { level: 1 })).toContainText("Ravi");
   await button(page, "Close preview").click();
 

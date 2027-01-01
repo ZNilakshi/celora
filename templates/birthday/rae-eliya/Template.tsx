@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -42,6 +43,7 @@ export default function RaeEliya({ data, showReply = true, extra }: TemplateProp
           <p className="mx-auto mt-4 max-w-[30ch] text-lg">{data.message}</p>
         </div>
       </header>
+      <CoverPhoto data={data} />
 
       <section className="bg-[#ffbf5e] px-6 py-9 text-[#34102b]">
         <p className="font-display text-3xl leading-tight">{formatDate(data.startsAt, data.language, { weekday: "long", day: "numeric", month: "long" })}</p>
@@ -73,9 +75,12 @@ export default function RaeEliya({ data, showReply = true, extra }: TemplateProp
           <p className="mt-3 text-xl">{data.venue.name}</p>
           <p className="mb-6">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-8"><strong className="block font-display text-xl font-normal text-[#ffbf5e]">{labels.dressCode}</strong>{data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
 
+        <StoryAndPhotos data={data} heading="text-3xl text-[#ffbf5e]" />
         {showReply && (
           <section className="border-t-2 border-dotted border-[#ffbf5e]/50 pt-12 pb-28">
             <h2 className="text-3xl text-[#ffbf5e]">{labels.reply}</h2>

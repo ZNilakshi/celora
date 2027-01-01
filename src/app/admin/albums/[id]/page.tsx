@@ -27,7 +27,7 @@ async function AlbumWork({ params }: Pick<PageProps<"/admin/albums/[id]">, "para
         <Card className="grid grid-cols-1 gap-4">
           <h2 className="text-2xl">Customer</h2>
           <p className="wrap-anywhere">{[customer.name, `+${customer.phone}`, customer.email].filter(Boolean).join(", ")}</p>
-          <div className="flex flex-wrap gap-2"><a href={`tel:+${customer.phone}`} className={buttonClass("secondary")}>Call</a><a href={whatsappLink(`Hello ${customer.name}, this is WedVibe about your photo website.`, customer.phone)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Message on WhatsApp</a></div>
+          <div className="flex flex-wrap gap-2"><a href={`tel:+${customer.phone}`} className={buttonClass("secondary")}>Call</a><a href={whatsappLink(`Hello ${customer.name}, this is Celora about your photo website.`, customer.phone)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Message on WhatsApp</a></div>
         </Card>
         <Card className="grid grid-cols-1 gap-4">
           <h2 className="text-2xl">Photos</h2>

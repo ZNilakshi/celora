@@ -2,7 +2,7 @@ import { coupleNames, type Draft } from "@/lib/draft";
 import { EVENT_KINDS } from "@/lib/event-types";
 
 /** Kept for the website itself, or easy to mistake for it. */
-const RESERVED = new Set(["www", "app", "api", "admin", "mail", "email", "ftp", "smtp", "imap", "pop", "webmail", "blog", "shop", "help", "support", "status", "static", "assets", "cdn", "media", "files", "login", "signin", "sign-in", "signup", "sign-up", "account", "pay", "payment", "payments", "billing", "bank", "secure", "security", "invite", "invites", "join", "designs", "plans", "terms", "privacy", "refunds", "test", "dev", "staging", "demo", "wedvibe", "celora"]);
+const RESERVED = new Set(["www", "app", "api", "admin", "mail", "email", "ftp", "smtp", "imap", "pop", "webmail", "blog", "shop", "help", "support", "status", "static", "assets", "cdn", "media", "files", "login", "signin", "sign-in", "signup", "sign-up", "account", "pay", "payment", "payments", "billing", "bank", "secure", "security", "invite", "invites", "join", "designs", "plans", "terms", "privacy", "refunds", "test", "dev", "staging", "demo", "celora"]);
 export const MAX_ADDRESS = 50;
 
 /** Turns what was typed into letters, numbers and dashes. */

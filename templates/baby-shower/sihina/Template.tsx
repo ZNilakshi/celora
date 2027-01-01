@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -45,6 +46,7 @@ export default function Sihina({ data, showReply = true, extra }: TemplateProps)
         </div>
         <Clouds className="block h-16 w-full md:h-24" />
       </header>
+      <CoverPhoto data={data} />
 
       <div className="mx-auto max-w-lg px-6">
         <section className="py-8">
@@ -71,9 +73,12 @@ export default function Sihina({ data, showReply = true, extra }: TemplateProps)
           <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
 
+        <StoryAndPhotos data={data} heading="text-3xl" />
         {showReply && (
           <section className="border-t border-[#b79be0] pt-10 pb-28 [--inv-radius:1.5rem]">
             <h2 className="text-3xl">{labels.reply}</h2>

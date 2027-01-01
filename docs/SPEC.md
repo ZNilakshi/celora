@@ -1,6 +1,6 @@
-# WedVibe specification
+# Celora specification
 
-Source: "WedVibe project proposal" (SKYLINE SOFTWARE, Sri Lanka, 28 Dec 2026).
+Source: the project proposal (SKYLINE SOFTWARE, Sri Lanka, 28 Dec 2026).
 This file holds the Product plan, the plan tables and the common rules.
 Build progress is in [PROGRESS.md](PROGRESS.md).
 
@@ -48,9 +48,9 @@ Build progress is in [PROGRESS.md](PROGRESS.md).
 | 50 photos | 35,000 |
 
 Add-on: Guest gallery, Rs. 2,000. Guests upload photos and videos; the host chooses which appear.
-Pay once, with no yearly or renewal fees. Invitations stay online for the lifetime of the WedVibe service. A host or guest can ask for their data to be deleted.
+Pay once, with no yearly or renewal fees. Invitations stay online for the lifetime of the Celora service. A host or guest can ask for their data to be deleted.
 
-## What makes WedVibe ours
+## What makes Celora ours
 
 | Idea | What the couple and guests get |
 |---|---|
@@ -61,7 +61,7 @@ Pay once, with no yearly or renewal fees. Invitations stay online for the lifeti
 | Sri Lankan at heart | Poruwa and nekath times, homecoming, Sinhala, Tamil and English, own artwork |
 | Next best step | Home always shows the one thing to do now |
 
-All designs, wording, icons and page layouts are made for WedVibe. Nothing is copied from another site.
+All designs, wording, icons and page layouts are made for Celora. Nothing is copied from another site.
 
 ## How the pages connect
 

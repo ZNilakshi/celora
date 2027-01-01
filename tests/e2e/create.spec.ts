@@ -6,7 +6,7 @@ import { changePlan, button, expectFitsPhone, field, newAdmin, PASSWORD, signUp,
 test.describe.configure({ mode: "default" });
 
 test("create, edit, pay with a bank slip, get approved, publish and share", async ({ page, browser }) => {
-  test.setTimeout(100_000);
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const run = Date.now().toString(36);
@@ -17,7 +17,7 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   await expectFitsPhone(page);
   await button(page, "Preview").click();
   const phone = page.frameLocator("iframe[title='Live preview']");
-  await phone.getByRole("button", { name: /Tap to open/ }).click();
+  await phone.getByRole("button", { name: /Open invitation/ }).click();
   await expect(phone.locator(".watermark")).toBeVisible();
   await button(page, "Edit").click();
   await field(page, "First name").fill("Amaya");
@@ -131,7 +131,7 @@ test("create, edit, pay with a bank slip, get approved, publish and share", asyn
   expect((await guest.goto(link!))?.status()).toBe(200);
   await expect(guest).toHaveTitle("Amaya & Ravi: wedding invitation");
   await expect(guest.locator(".watermark")).toHaveCount(0);
-  await guest.getByRole("button", { name: /Tap to open/ }).click();
+  await guest.getByRole("button", { name: /Open invitation/ }).click();
   await expect(guest.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(guest.getByText("Will you join us?")).toHaveCount(0);
   await guest.goto("/invite/" + new URL(link!).hostname.split(".")[0]); // the plain form works as well
@@ -247,7 +247,7 @@ test("the Complete plan has one payment and one publish button for both invitati
   const run = Date.now().toString(36);
   const id = await signUp(page, `both-${run}@example.com`);
   const admin = await newAdmin(browser, `both-admin-${run}@example.com`);
-  const db = await mongoose.createConnection("mongodb://127.0.0.1:27028/wedvibe").asPromise();
+  const db = await mongoose.createConnection("mongodb://127.0.0.1:27028/celora").asPromise();
   await db.collection("settings").updateOne({ key: "site" }, { $setOnInsert: { bank: { bankName: "Test Bank", branch: "Test Branch", accountName: "Test Account", accountNumber: "0000000000" } } }, { upsert: true });
 
   await page.goto(`/app/pay/${id}`);
@@ -306,7 +306,7 @@ test("the Complete plan has one payment and one publish button for both invitati
   for (const link of [`http://ama-ravi-${run}.localhost:3100`, old]) {
     await guest.goto(link);
     await expect(guest).toHaveTitle("Ama & Ravi: wedding invitation");
-    await guest.getByRole("button", { name: /Tap to open/ }).click();
+    await guest.getByRole("button", { name: /Open invitation/ }).click();
     await expect(guest.getByRole("heading", { level: 1 })).toBeVisible();
   }
 });

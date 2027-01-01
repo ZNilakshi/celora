@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -62,6 +63,7 @@ export default function PoruwaGold({ data, showReply = true, extra }: TemplatePr
         <p className="mt-7 font-display text-2xl text-[#f6dfa5]">{date}</p>
         <p className="mt-1">{formatTime(data.startsAt.slice(11, 16), data.language)}, {data.venue.name}</p>
       </header>
+      <CoverPhoto data={data} />
 
       <PetalBorder id="pg-border-top" />
 
@@ -93,11 +95,14 @@ export default function PoruwaGold({ data, showReply = true, extra }: TemplatePr
           <p className="mt-3 text-xl">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && (
             <p className="mt-8"><strong className="block font-display text-xl font-normal">{labels.dressCode}</strong>{data.dressCode}</p>
           )}
+          <DressColours data={data} />
         </section>
 
+        <StoryAndPhotos data={data} heading="text-3xl" className="mx-auto max-w-md px-6" />
         {showReply && (
           <>
             <PetalBorder id="pg-border-reply" />

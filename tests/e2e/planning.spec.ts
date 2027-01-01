@@ -91,7 +91,7 @@ test("guests: add, import, send, reply, seat and share photos", async ({ page, b
   const guestErrors = collectErrors(guest);
   await guest.goto(link);
   await expect(guest).toHaveTitle("Ama & Ravi: wedding invitation");
-  await guest.getByRole("button", { name: /Nimal Perera[^]*Tap to open/ }).click();
+  await guest.getByRole("button", { name: /Nimal Perera[^]*Open invitation/ }).click();
   await guest.getByRole("radio", { name: "Yes, I'll be there" }).check();
   await guest.getByLabel("Names of those coming (optional) 1").fill("Nimal");
   await guest.getByLabel("A message for the hosts (optional)").fill("Congratulations!");
@@ -114,7 +114,7 @@ test("guests: add, import, send, reply, seat and share photos", async ({ page, b
   await guest.getByRole("link", { name: "Open the invitation" }).click();
   await expect(guest).toHaveTitle("Ama & Ravi: homecoming invitation");
   await guest.goto(link);
-  await guest.getByRole("button", { name: /Tap to open/ }).click();
+  await guest.getByRole("button", { name: /Open invitation/ }).click();
   await expect(guest.getByText("Yes, I'll be there (2 people)")).toBeVisible();
   await expect(guest.getByText("“Congratulations!”")).toBeVisible();
 
@@ -165,12 +165,12 @@ test("guests: add, import, send, reply, seat and share photos", async ({ page, b
   await expectFitsPhone(page);
   expect((await page.pdf({ format: "A4" })).length).toBeGreaterThan(5000);
   const csv = await page.evaluate(async (url) => (await fetch(url)).text(), `/api/events/${id}/guests`);
-  expect(csv).toContain("Nimal Perera,94770001111,2,Both sides,Family,Accepted,2,Nimal,Congratulations!,Table 1,No,http://ama-ravi-");
+  expect(csv).toContain("Nimal Perera,94770001111,2,Both sides,Family,Accepted,2,Nimal,,Congratulations!,Table 1,No,http://ama-ravi-");
 
   // Photos wait for the host, then other guests can see them.
   const second = await (await browser.newContext(phone)).newPage();
   await second.goto(kamala);
-  await second.getByRole("button", { name: /Tap to open/ }).click();
+  await second.getByRole("button", { name: /Open invitation/ }).click();
   await expect(second.getByRole("heading", { name: "Your table" })).toBeVisible();
   await expect(second.getByText("Table 1", { exact: true })).toBeVisible();
   await expect(second.getByText("Table 2")).toHaveCount(0);
@@ -186,7 +186,7 @@ test("guests: add, import, send, reply, seat and share photos", async ({ page, b
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download all" }).click()]);
   expect((await readFile((await zip.path())!)).subarray(0, 2).toString()).toBe("PK");
   await second.reload();
-  await second.getByRole("button", { name: /Tap to open/ }).click();
+  await second.getByRole("button", { name: /Open invitation/ }).click();
   await expect(second.getByAltText("Shared by Nimal Perera")).toBeVisible();
   await expectFitsPhone(second);
 

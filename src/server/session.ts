@@ -17,7 +17,7 @@ async function session() {
   if (!password || password.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters. See env.example.");
   return getIronSession<SessionData>(cookieStore, {
     password,
-    cookieName: "wedvibe",
+    cookieName: "celora",
     ttl: DAYS_30,
     cookieOptions: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" },
   });

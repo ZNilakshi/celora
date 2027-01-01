@@ -8,7 +8,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { StatusBadge } from "@/components/ui/page";
 import { privateUrl } from "@/lib/address";
-import { ANSWER_LABELS, ANSWER_TONES, answerOf, replySummary, type AnswerState, type GuestView } from "@/lib/guests";
+import { ANSWER_LABELS, ANSWER_TONES, answerOf, countMeals, replySummary, type AnswerState, type GuestView } from "@/lib/guests";
 import { whatsappLink } from "@/lib/whatsapp";
 
 const PAGE = 40;
@@ -21,6 +21,7 @@ export function Replies({ eventId, guests, eventName, address }: { eventId: stri
   const [shown, setShown] = useState(PAGE);
   const origin = useOrigin();
   const rows = guests.map((guest) => ({ guest, invite: guest.invites.find((item) => item.eventId === eventId)! })).filter(({ invite }) => show === "all" || answerOf(invite) === show);
+  const meals = countMeals(guests.flatMap((guest) => guest.invites.filter((item) => item.eventId === eventId && item.answer === "accept").flatMap((item) => item.meals)));
   const share = totals.invited ? Math.round((totals.replied / totals.invited) * 100) : 0;
 
   return (
@@ -29,6 +30,7 @@ export function Replies({ eventId, guests, eventName, address }: { eventId: stri
         <p><strong className="font-display text-4xl font-normal text-violet">{totals.coming}</strong> people are coming</p>
         <progress value={totals.replied} max={Math.max(1, totals.invited)} aria-label="Guests who replied" className="mt-3 h-2 w-full appearance-none overflow-hidden [&::-moz-progress-bar]:bg-violet [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-violet" />
         <p className="mt-1 text-ink-soft">{totals.replied} of {totals.invited} invitations answered ({share}%). You invited up to {totals.seats} people.</p>
+        {meals.length > 0 && <dl aria-label="Meals" className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-3">{[...meals, { meal: "Not chosen", count: totals.coming - meals.reduce((sum, { count }) => sum + count, 0) }].filter(({ count }) => count > 0).map(({ meal, count }) => <div key={meal} className="flex gap-2"><dt>{meal}</dt><dd className="font-semibold">{count}</dd></div>)}</dl>}
       </section>
       <ChipGroup<AnswerState | "all"> label="Show" value={show} onChange={(value) => { setShow(value); setShown(PAGE); }} options={[{ value: "all", label: `All ${totals.invited}` }, ...(["accept", "maybe", "decline", "waiting"] as const).map((value) => ({ value, label: `${ANSWER_LABELS[value]} ${totals[value]}` }))]} />
       <ul className="divide-y divide-line border-y border-line">

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import table from "@/components/albums/samples/table.jpg";
 import { PhonePreview } from "@/components/site/phone-preview";
 import { HallPicture } from "@/components/seating/hall-picture";
@@ -170,14 +170,41 @@ const FEATURES: Feature[] = [
 const linkClass = "inline-flex min-h-11 items-center font-semibold text-violet underline decoration-indigo underline-offset-6 hover:decoration-2";
 const Picture = ({ of: { picture: Part, still }, onOpen }: { of: Feature } & Open) => <div aria-hidden={still || undefined} className="absolute inset-0"><Part onOpen={onOpen} /></div>;
 
+/** Where the names begin to stand still, and how far the page scrolls until they move on. Zero on phones, where they are hidden. */
+function measure(tour: HTMLElement) {
+  const stage = tour.firstElementChild as HTMLElement;
+  return { start: tour.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(stage).top) || 0), way: tour.offsetHeight - stage.offsetHeight };
+}
+
 /**
  * Phones and tablets: cards to move with a finger.
- * Computers: the names, and a picture of the chosen one. A click on a name changes it.
+ * Computers: the names, and a picture of the chosen one. They stay on the screen while the page scrolls through them one by one
+ * (the owner's wish, so that nobody misses one). A click on a name goes to it. How long each one stays is in globals.css, under .tour.
  */
 export function Features() {
+  const tour = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const feature = FEATURES[chosen], { name: title, text, link } = feature;
+
+  useEffect(() => {
+    const look = () => {
+      const { start, way } = measure(tour.current!);
+      if (way > 0) setChosen(Math.min(FEATURES.length - 1, Math.max(0, Math.floor(((scrollY - start) / way) * FEATURES.length))));
+    };
+    look();
+    addEventListener("scroll", look, { passive: true });
+    addEventListener("resize", look);
+    return () => { removeEventListener("scroll", look); removeEventListener("resize", look); };
+  }, []);
+
+  /** Goes to the middle of its part of the way. Nothing seems to move when the names already stand still. */
+  function goTo(i: number) {
+    const { start, way } = measure(tour.current!);
+    const still = scrollY >= start && scrollY <= start + way;
+    scrollTo({ top: start + (way * (i + 0.5)) / FEATURES.length, behavior: still ? "instant" : "auto" });
+  }
+
   return (
     <>
       <div className="px-5 pt-7 pb-12 lg:hidden">
@@ -192,12 +219,12 @@ export function Features() {
           ))}
         </Rail>
       </div>
-      <div className="tour hidden lg:block">
-        <div className="flex h-[40rem]">
-          <ul className="flex w-[43vw] shrink-0 flex-col justify-center py-4 pr-12 pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]">
+      <div ref={tour} className="tour hidden lg:block">
+        <div className="tour-stage flex">
+          <ul className="flex w-[43vw] shrink-0 flex-col justify-center py-4 pr-12 pl-[max(2.5rem,calc((100vw-var(--page))/2+2.5rem))]">
             {FEATURES.map(({ name }, i) => (
               <li key={name}>
-                <h3><button type="button" aria-expanded={i === chosen} onClick={() => setChosen(i)} className={`tour-name flex min-h-11 w-full items-center text-left whitespace-nowrap transition-colors hover:text-violet ${i === chosen ? "text-violet" : "text-ink"}`}>{name}<svg viewBox="0 0 24 24" className={`ml-4 size-7 transition-[opacity,translate] duration-500 ${i === chosen ? "" : "-translate-x-4 opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button></h3>
+                <h3><button type="button" aria-expanded={i === chosen} onClick={() => goTo(i)} className={`tour-name flex min-h-11 w-full items-center text-left whitespace-nowrap transition-colors hover:text-violet ${i === chosen ? "text-violet" : "text-ink"}`}>{name}<svg viewBox="0 0 24 24" className={`ml-4 size-7 transition-[opacity,translate] duration-500 ${i === chosen ? "" : "-translate-x-4 opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button></h3>
                 {i === chosen && <div className="pb-2"><p className="max-w-[36ch] text-lg text-ink-soft">{text}</p><Link href={link[1]} className={linkClass}>{link[0]}</Link></div>}
               </li>
             ))}

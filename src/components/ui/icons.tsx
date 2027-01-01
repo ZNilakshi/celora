@@ -19,6 +19,8 @@ export const PlannerIcon = () => <Icon><path d="M5 4.5h14v16H5zM8.5 9.5l1.2 1.2 
 export const MemoriesIcon = () => <Icon><path d="M12 20c-5.5-2.5-8-5.5-8-9 3 0 5.2 1 6.3 2.6M12 20c5.5-2.5 8-5.5 8-9-3 0-5.2 1-6.3 2.6M12 20c-3-4.5-3-10.5 0-15.5 3 5 3 11 0 15.5z" /></Icon>;
 export const PlayIcon = () => <Icon><path d="M9 17.5V6l10-2v11.5" /><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="16.5" cy="15.5" r="2.5" /></Icon>;
 export const PauseIcon = () => <Icon><path d="M8.5 5.5v13M15.5 5.5v13" /></Icon>;
+export const SoundOnIcon = () => <Icon><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></Icon>;
+export const SoundOffIcon = () => <Icon><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" /></Icon>;
 export const FilterIcon = () => <Icon><path d="M4 7h16M7 12h10M10 17h4" /></Icon>;
 export const PlayMark = () => <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 /** Points down. Turn it for up. */

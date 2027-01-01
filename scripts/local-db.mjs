@@ -5,7 +5,7 @@ import path from "node:path";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
 export const LOCAL_DB_PORT = 27027;
-export const LOCAL_DB_URI = `mongodb://127.0.0.1:${LOCAL_DB_PORT}/wedvibe`;
+export const LOCAL_DB_URI = `mongodb://127.0.0.1:${LOCAL_DB_PORT}/wedvibe`; // the first name of the website: the data on this computer is saved under it
 
 // Uses the copy in .data/mongodb when there is one. Otherwise it is downloaded the first time.
 const installed = path.resolve(".data/mongodb/bin/mongod");
@@ -23,5 +23,5 @@ export async function startLocalDb() {
 
 /** Empty, and deleted when it stops. */
 export function startTestDb(port) {
-  return MongoMemoryServer.create({ instance: { port, dbName: "wedvibe" } });
+  return MongoMemoryServer.create({ instance: { port, dbName: "celora" } });
 }

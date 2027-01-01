@@ -57,19 +57,19 @@ export function Story() {
               return (
                 <div key={word} aria-hidden={i > 0 && i !== shown ? true : undefined} className={`[grid-area:1/1] ${fade} ${i === shown ? "" : "opacity-0"}`}>
                   <Title>
-                    <span className="poster-word story-word text-(--sun)" style={{ "--letters": word.length } as CSSProperties}>{word}</span>{" "}
+                    <span className="poster-word story-word text-(--sun) md:text-violet-deep" style={{ "--letters": word.length } as CSSProperties}>{word}</span>{" "}
                     <span className="story-line mt-3 block font-display leading-tight tracking-tight md:mt-6">{line}</span>
                   </Title>
-                  <p className="mt-2 max-w-[34ch] text-lg md:mt-4 md:text-xl">{text}</p>
+                  <p className="mt-2 max-w-[34ch] text-lg md:mt-5 md:text-2xl">{text}</p>
                 </div>
               );
             })}
           </div>
           <div className="mt-5 flex items-center gap-6 md:mt-8 md:gap-8">
-            <Link href="/designs" className={buttonClass("primary", "px-5! sm:px-8!")}>Choose a design</Link>
+            <Link href="/designs" className={buttonClass("primary", "px-5! sm:px-8! md:min-h-14 md:px-10! md:text-lg")}>Choose a design</Link>
             {/* Which of the three videos this is. */}
             <span aria-hidden="true" className="flex items-center gap-2 motion-reduce:hidden">
-              {WORDS.map(({ word }, i) => <span key={word} className={`h-1.5 rounded-full transition-[width,background-color] duration-500 ${i === shown ? "w-10 bg-(--sun)" : "w-3 bg-ink/20"}`} />)}
+              {WORDS.map(({ word }, i) => <span key={word} className={`h-1.5 rounded-full transition-[width,background-color] duration-500 ${i === shown ? "w-10 bg-(--sun) md:bg-violet-deep" : "w-3 bg-ink/20"}`} />)}
             </span>
           </div>
         </div>

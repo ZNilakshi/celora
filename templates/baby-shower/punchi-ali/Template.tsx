@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -40,6 +41,7 @@ export default function PunchiAli({ data, showReply = true, extra }: TemplatePro
         <p className="mx-auto mt-5 max-w-[28ch] font-display text-2xl leading-snug">{data.message}</p>
       </header>
 
+      <CoverPhoto data={data} />
       <Washing className="mx-auto block w-full max-w-2xl" />
       <div className="-mt-8 rounded-t-[3rem] bg-white pt-20">
         <div className="mx-auto max-w-lg px-6">
@@ -69,10 +71,13 @@ export default function PunchiAli({ data, showReply = true, extra }: TemplatePro
             <p className="mt-3 text-xl font-semibold">{data.venue.name}</p>
             <p className="mb-5">{data.venue.address}</p>
             <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+            <AddToCalendar data={data} />
             {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+            <DressColours data={data} />
           </section>
         </div>
 
+        <StoryAndPhotos data={data} heading="text-3xl" className="mx-auto max-w-lg px-6" />
         {showReply && (
           <section className="bg-[#e4edf2] px-6 pt-12 pb-28">
             <div className="mx-auto max-w-lg">

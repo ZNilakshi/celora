@@ -9,7 +9,7 @@ import { TEMPLATE_CATEGORIES } from "@/lib/templates";
 const source = path.resolve("templates/wedding/araliya");
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(os.tmpdir(), "wedvibe-"));
+  root = await mkdtemp(path.join(os.tmpdir(), "celora-"));
 });
 afterEach(() => rm(root, { recursive: true }));
 

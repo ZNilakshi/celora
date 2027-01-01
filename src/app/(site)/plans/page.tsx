@@ -11,7 +11,7 @@ const questions = [
   ["What does payment unlock?", "Publishing, guest links, the QR code, WhatsApp sharing and collecting replies. These start once we approve your payment."],
   ["How do I pay?", "By bank transfer. You upload the receipt and we check it."],
   ["Can I change my plan?", "You can upgrade your plan at any time by paying the difference. Plans cannot be downgraded after payment is approved."],
-  ["Is there a yearly fee?", "No. You pay once, and your invitation stays online for the lifetime of the WedVibe service."],
+  ["Is there a yearly fee?", "No. You pay once, and your invitation stays online for the lifetime of the Celora service."],
   ["Can I edit after sharing?", "Yes. Your guests keep the same link and see the new details."],
 ];
 

@@ -36,7 +36,7 @@ async function Review({ params }: Pick<PageProps<"/admin/orders/[id]">, "params"
           <dl className="grid gap-4 sm:grid-cols-2">
             {details.map(([term, detail]) => <div key={term} className="min-w-0"><dt className="text-ink-soft">{term}</dt><dd className="font-semibold wrap-anywhere">{detail || "None"}</dd></div>)}
           </dl>
-          {order.customer.phone && <a className={buttonClass("secondary", "mt-5")} target="_blank" rel="noopener noreferrer" href={whatsappLink(`Hello ${order.customer.name}, this is WedVibe about your payment.`, order.customer.phone)}>Message on WhatsApp</a>}
+          {order.customer.phone && <a className={buttonClass("secondary", "mt-5")} target="_blank" rel="noopener noreferrer" href={whatsappLink(`Hello ${order.customer.name}, this is Celora about your payment.`, order.customer.phone)}>Message on WhatsApp</a>}
         </Card>
         <Card>
           {order.status === "submitted" ? <ReviewForm orderId={order.id} amount={formatLkr(order.amount)} /> : (

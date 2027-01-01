@@ -19,11 +19,11 @@ async function Help() {
         <h1 className="text-4xl md:text-5xl">Help</h1>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/app?tour=1">Take the tour</ButtonLink>
-          {site.whatsappNumber && <a href={whatsappLink("Hello, I need help with WedVibe.", site.whatsappNumber)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Ask us on WhatsApp</a>}
+          {site.whatsappNumber && <a href={whatsappLink("Hello, I need help with Celora.", site.whatsappNumber)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Ask us on WhatsApp</a>}
         </div>
       </div>
       <section>
-        <h2 className="mb-3 text-2xl">How to use WedVibe</h2>
+        <h2 className="mb-3 text-2xl">How to use Celora</h2>
         <div className="divide-y divide-line border-y border-line">
           {HELP.map((topic) => (
             <details key={topic.id} name="how-to">

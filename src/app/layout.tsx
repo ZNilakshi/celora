@@ -9,7 +9,7 @@ const sinhala = Noto_Sans_Sinhala({ variable: "--font-sinhala", subsets: ["sinha
 const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "WedVibe: online invitations for Sri Lanka", template: "%s | WedVibe" },
+  title: { default: "Celora: online invitations for Sri Lanka", template: "%s | Celora" },
   description:
     "Make a wedding, homecoming, birthday, corporate or baby shower invitation online, share it on WhatsApp and see who is coming.",
 };

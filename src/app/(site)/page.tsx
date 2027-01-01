@@ -34,7 +34,7 @@ export default function LandingPage() {
 
       <section className="relative overflow-hidden bg-(--cream)">
         <div className="page-width py-14 md:py-28">
-          <PosterHead word="4 steps" title="How it works" picture={pink} place="top-[4%] right-[1%] w-[min(40vw,23rem)] md:top-0 md:right-[4%]" />
+          <PosterHead word="4 steps" title="How it works" picture={pink} place="top-[4%] right-[1%] w-[min(40vw,23rem)] md:top-0 md:right-[6%] md:w-[19rem]" />
           <Steps />
         </div>
       </section>
@@ -42,20 +42,21 @@ export default function LandingPage() {
       <section id="plans" className="scroll-mt-16 overflow-x-clip md:scroll-mt-28">
         <div className="page-width py-14 md:py-28">
           <PosterHead word="Plans" title="Pay once, when you are ready" people picture={walking} place="top-[48%] -right-[3%] w-[min(50vw,29rem)] md:top-[8%] md:right-[2%]">Setting up is free. There are no yearly or renewal fees.</PosterHead>
-          <Link href="/plans" className="group relative block border-y-2 border-ink py-6 md:py-10">
-            <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-(--butter) transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
+          <Link href="/plans" className="group relative block border-y-2 border-ink py-6 md:border-0 md:bg-(--butter) md:px-12 md:py-14">
+            <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-(--butter) transition-transform duration-500 md:bg-(--sun) ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
             <span className="relative flex items-end justify-between gap-4 transition-transform duration-500 group-hover:translate-x-3 motion-reduce:transition-none">
               <span>
                 <span className="block md:text-xl">Wedding invitations from</span>{" "}
-                <span className="mt-2 block font-display text-[clamp(3.75rem,9vw,7.5rem)] leading-none tracking-tight whitespace-nowrap"><span className="bg-[linear-gradient(var(--sun),var(--sun))] bg-size-[100%_0.26em] bg-position-[0_86%] bg-no-repeat">{formatLkr(Math.min(...plansFor("wedding").map((plan) => plan.price)))}</span></span>{" "}
-                <span className="mt-4 block font-semibold md:text-xl">Compare all plans</span>
+                <span className="mt-2 block font-display text-[clamp(3.75rem,10vw,10rem)] leading-none tracking-tight whitespace-nowrap"><span className="bg-[linear-gradient(var(--sun),var(--sun))] bg-size-[100%_0.26em] bg-position-[0_86%] bg-no-repeat md:bg-none">{formatLkr(Math.min(...plansFor("wedding").map((plan) => plan.price)))}</span></span>{" "}
+                <span className="mt-4 block font-semibold md:hidden">Compare all plans</span>
               </span>
-              <svg aria-hidden="true" viewBox="0 0 64 24" className="mb-1 w-14 shrink-0 fill-none stroke-current stroke-[1.5] transition-transform duration-500 group-hover:-translate-x-5 md:w-40 md:stroke-1"><path d="M1 12h61M52 2l10 10-10 10" /></svg>
+              <span className="hidden flex-1 text-right font-display text-[clamp(1.75rem,3vw,3rem)] leading-none tracking-tight md:block">Compare all plans</span>
+              <svg aria-hidden="true" viewBox="0 0 64 24" className="mb-1 w-14 shrink-0 fill-none stroke-current stroke-[1.5] transition-transform duration-500 group-hover:-translate-x-5 md:w-24 md:stroke-1 lg:w-36"><path d="M1 12h61M52 2l10 10-10 10" /></svg>
             </span>
           </Link>
           <div className="mt-6 empty:hidden">
             {site.whatsappNumber && (
-              <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={whatsappLink("Hello WedVibe, I have a question about plans.", site.whatsappNumber)}>Ask us on WhatsApp</a>
+              <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={whatsappLink("Hello Celora, I have a question about plans.", site.whatsappNumber)}>Ask us on WhatsApp</a>
             )}
           </div>
         </div>

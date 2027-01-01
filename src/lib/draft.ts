@@ -1,4 +1,6 @@
 import { EVENT_KINDS, isCoupleEvent, type CoupleEvent } from "@/lib/event-types";
+import { cleanPhone, isPhone } from "@/lib/guests";
+import { fileUrl, MELODY, MELODY_SRC, type DraftFile } from "@/lib/invitation-files";
 import type { EventType, InvitationData, Language, ProgrammeItem } from "@/lib/invitation";
 
 /** Everything the host can edit. The server checks it with draftSchema. */
@@ -21,6 +23,17 @@ export type Draft = {
   programme: ProgrammeItem[];
   dressCode: string;
   replyBy: string;
+  // Older invitations do not have these. Parts that are empty stay out of the invitation.
+  /** The id of a saved photo. */
+  cover?: string;
+  gallery?: DraftFile[];
+  story?: string;
+  dressColours?: string[];
+  /** MELODY, or the id of the host's own song. */
+  music?: string;
+  meals?: string[];
+  contacts?: { name: string; phone: string }[];
+  thanks?: string;
 };
 
 export type DraftStart = Pick<Draft, "templateId" | "eventType" | "names" | "date" | "time" | "venueName" | "venueAddress" | "detail">;
@@ -41,6 +54,7 @@ export function createDraft(start: DraftStart): Draft {
     message: EVENT_KINDS[start.eventType].message,
     programme: [{ time: start.time, title: "Guests arrive" }],
     dressCode: "",
+    thanks: EVENT_KINDS[start.eventType].thanks,
     replyBy: defaultReplyBy(start.date),
   };
 }
@@ -56,6 +70,9 @@ export function occasion(draft: Pick<Draft, "eventType" | "names">) {
   return draft.eventType === "birthday" ? `${names}'s birthday` : draft.eventType === "corporate" ? names : `the baby shower for ${names}`;
 }
 export const startsAt = (draft: Pick<Draft, "date" | "time">) => `${draft.date}T${draft.time}:00+05:30`;
+
+/** Without empty lines, and each one once. */
+export const cleanList = (list: string[] | undefined) => [...new Set((list ?? []).map((item) => item.trim()).filter(Boolean))];
 
 const GENERAL_GUEST: Record<Language, string> = { en: "Our dear guest", si: "අපගේ හිතවත් අමුත්තා", ta: "எங்கள் அன்பு விருந்தினர்" };
 
@@ -75,6 +92,13 @@ export function draftToInvitation(draft: Draft): InvitationData {
     programme: draft.programme.filter((item) => item.title.trim() && isTime(item.time)).sort((a, b) => a.time.localeCompare(b.time)),
     dressCode: draft.dressCode.trim() || undefined,
     replyBy: draft.replyBy,
-    guest: { name: GENERAL_GUEST[draft.language], seats: 2 },
+    guest: { name: GENERAL_GUEST[draft.language], seats: 2, meals: cleanList(draft.meals) },
+    music: draft.music ? { src: draft.music === MELODY ? MELODY_SRC : fileUrl(draft.music), title: "" } : undefined,
+    cover: draft.cover && fileUrl(draft.cover),
+    gallery: draft.gallery?.map(({ id, kind }) => ({ src: fileUrl(id), kind })),
+    story: draft.story?.trim() || undefined,
+    dressColours: draft.dressColours,
+    contacts: draft.contacts?.map(({ name, phone }) => ({ name: name.trim(), phone: phone.trim() })).filter(({ phone }) => isPhone(cleanPhone(phone))),
+    thanks: draft.thanks?.trim() || undefined,
   };
 }

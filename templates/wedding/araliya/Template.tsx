@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/invitation/countdown";
 import { InvitationShell } from "@/components/invitation/invitation-shell";
 import { MapPanel } from "@/components/invitation/map-panel";
+import { AddToCalendar, CoverPhoto, DressColours, StoryAndPhotos } from "@/components/invitation/more";
 import { ReplyForm } from "@/components/invitation/reply-form";
 import { formatDate, formatTime } from "@/lib/invitation";
 import { LABELS } from "@/lib/labels";
@@ -48,8 +49,9 @@ export default function Araliya({ data, showReply = true, extra }: TemplateProps
           </h1>
           <p className="mt-6 max-w-[26ch] text-lg">{data.message}</p>
         </header>
+        <CoverPhoto data={data} />
 
-        <section className="mx-4 grid grid-cols-[auto_1fr] items-center gap-5 rounded-[2rem] bg-white px-6 py-7">
+        <section className="mx-4 mt-4 grid grid-cols-[auto_1fr] items-center gap-5 rounded-[2rem] bg-white px-6 py-7">
           <p className="font-display text-7xl leading-none text-[#b03a6c]">{formatDate(data.startsAt, data.language, { day: "numeric" })}</p>
           <div>
             <p className="font-display text-2xl leading-tight">{formatDate(data.startsAt, data.language, { month: "long", year: "numeric" })}</p>
@@ -79,9 +81,12 @@ export default function Araliya({ data, showReply = true, extra }: TemplateProps
           <p className="mt-4 text-xl font-semibold">{data.venue.name}</p>
           <p className="mb-5">{data.venue.address}</p>
           <MapPanel query={data.venue.mapQuery} title={data.venue.name} showLabel={labels.showMap} directionsLabel={labels.directions} />
+          <AddToCalendar data={data} />
           {data.dressCode && <p className="mt-7"><strong>{labels.dressCode}:</strong> {data.dressCode}</p>}
+          <DressColours data={data} />
         </section>
 
+        <StoryAndPhotos data={data} heading="text-4xl" className="bg-white px-6" />
         {showReply && (
             <section className="bg-white px-6 pb-28">
               <h2 className="border-t border-[#5f9468]/40 pt-10 text-4xl">{labels.reply}</h2>

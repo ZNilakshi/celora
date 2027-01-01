@@ -2,7 +2,7 @@ import "server-only";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { Zip, ZipPassThrough } from "fflate";
-import mongoose from "mongoose";
+import mongoose, { type Types } from "mongoose";
 import { MAX_IMAGE_BYTES, MAX_PER_GUEST, MAX_VIDEO_BYTES, type MediaStatus, type MediaView } from "@/lib/gallery";
 import { AppError, notFoundError } from "@/server/errors";
 import { Media, type EventDoc, type MediaDoc, type UserDoc } from "@/server/models";
@@ -46,19 +46,14 @@ export async function mediaForGuest(eventId: string, guestId: string) {
   return files.map((file) => ({ ...mediaView(file), mine: file.guestId.toString() === guestId }));
 }
 
-/** Saves the file while it arrives, so a long video never fills the server's memory. */
-export async function uploadMedia(token: string, eventId: string, body: ReadableStream<Uint8Array> | null) {
-  const opened = await openGuestLink(token);
-  const event = opened?.events.find((item) => item.id === eventId);
-  if (!opened || !event || !(await galleryOpen(event))) throw notFoundError();
-  if (!body) throw new AppError(400, "Choose a photo or video.");
-  const [mine, [stored]] = await Promise.all([
-    Media.countDocuments({ guestId: opened.guest._id, eventId: event._id }),
-    Media.aggregate<{ size: number }>([{ $match: { eventId: event._id } }, { $group: { _id: null, size: { $sum: "$size" } } }]),
-  ]);
-  if (mine >= MAX_PER_GUEST) throw new AppError(400, `You can share up to ${MAX_PER_GUEST} photos and videos.`);
-  if ((stored?.size ?? 0) > MAX_EVENT_BYTES) throw new AppError(400, "This gallery is full.");
+export type StoredFile = { fileId: Types.ObjectId; contentType: string; size: number };
+type FileType<K> = { kind: K; contentType: string; extension: string };
 
+/** Saves the file while it arrives, so a long video never fills the server's memory. Nothing stays when `record` fails. */
+export async function storeFile<K extends string, R>(body: ReadableStream<Uint8Array> | null, name: string, { typeOf, wrong, limit = (kind) => (kind === "image" ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES) }: {
+  typeOf: (head: Buffer) => FileType<K> | null; /** Said when the type is not allowed. */ wrong: string; limit?: (kind: K) => number;
+}, record: (file: StoredFile & { kind: K }) => Promise<R>): Promise<R> {
+  if (!body) throw new AppError(400, wrong);
   const reader = body.getReader();
   let head = Buffer.alloc(0);
   let ended = false;
@@ -67,32 +62,46 @@ export async function uploadMedia(token: string, eventId: string, body: Readable
     ended = part.done;
     if (part.value) head = Buffer.concat([head, part.value]);
   }
-  const type = mediaType(head);
+  const type = typeOf(head);
   if (!type) {
     await reader.cancel().catch(() => {});
-    throw new AppError(400, "Choose a JPG photo, or an MP4, MOV or WebM video.");
+    throw new AppError(400, wrong);
   }
-  const limit = type.kind === "image" ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
+  const most = limit(type.kind);
   let size = 0;
   const chunks = async function* () {
     let chunk: Uint8Array | undefined = head;
     while (chunk) {
       size += chunk.length;
-      if (size > limit) throw new AppError(413, `${type.kind === "image" ? "Photos" : "Videos"} can be up to ${limit / 1024 / 1024} MB.`);
+      if (size > most) throw new AppError(413, `${{ image: "Photos", video: "Videos" }[type.kind as string] ?? "Songs"} can be up to ${most / 1024 / 1024} MB.`);
       yield chunk;
       chunk = ended ? undefined : (await reader.read()).value;
     }
   };
-  const file = bucket().openUploadStream(`${event.id}.${type.extension}`);
+  const file = bucket().openUploadStream(`${name}.${type.extension}`);
   try {
     await pipeline(Readable.from(chunks()), file);
-    await Media.create({ eventId: event._id, guestId: opened.guest._id, guestName: opened.guest.name, fileId: file.id, kind: type.kind, contentType: type.contentType, size });
+    return await record({ fileId: file.id, kind: type.kind, contentType: type.contentType, size });
   } catch (error) {
     await reader.cancel().catch(() => {});
     await file.abort().catch(() => {}); // removes the parts that were saved
-    await bucket().delete(file.id).catch(() => {});
+    await dropFile(file.id);
     throw error;
   }
+}
+export const dropFile = (fileId: Types.ObjectId) => bucket().delete(fileId).catch(() => {});
+
+export async function uploadMedia(token: string, eventId: string, body: ReadableStream<Uint8Array> | null) {
+  const opened = await openGuestLink(token);
+  const event = opened?.events.find((item) => item.id === eventId);
+  if (!opened || !event || !(await galleryOpen(event))) throw notFoundError();
+  const [mine, [stored]] = await Promise.all([
+    Media.countDocuments({ guestId: opened.guest._id, eventId: event._id }),
+    Media.aggregate<{ size: number }>([{ $match: { eventId: event._id } }, { $group: { _id: null, size: { $sum: "$size" } } }]),
+  ]);
+  if (mine >= MAX_PER_GUEST) throw new AppError(400, `You can share up to ${MAX_PER_GUEST} photos and videos.`);
+  if ((stored?.size ?? 0) > MAX_EVENT_BYTES) throw new AppError(400, "This gallery is full.");
+  await storeFile(body, event.id, { typeOf: mediaType, wrong: "Choose a JPG photo, or an MP4, MOV or WebM video." }, (file) => Media.create({ eventId: event._id, guestId: opened.guest._id, guestName: opened.guest.name, ...file }));
 }
 
 async function findMedia(id: string) {
@@ -125,7 +134,7 @@ export function readRange(header: string | null, size: number): { start: number;
   return start > end || start >= size ? null : { start, end };
 }
 
-export const openMedia = (media: MediaDoc, range?: { start: number; end: number }) =>
+export const openMedia = (media: StoredFile, range?: { start: number; end: number }) =>
   Readable.toWeb(bucket().openDownloadStream(media.fileId, range && { start: range.start, end: range.end + 1 })) as ReadableStream<Uint8Array>;
 
 export async function setMediaStatus(user: UserDoc, id: string, status: MediaStatus) {
@@ -137,7 +146,7 @@ export async function setMediaStatus(user: UserDoc, id: string, status: MediaSta
 export async function removeMedia(user: UserDoc, id: string) {
   const media = await readableMedia(user, id, null);
   await media.deleteOne();
-  await bucket().delete(media.fileId).catch(() => {});
+  await dropFile(media.fileId);
 }
 
 /** One zip file with everything that is not hidden, made while it downloads. */

@@ -8,9 +8,11 @@ import { createDraft, eventLabel, coupleNames, otherType, type Draft } from "@/l
 import { currentPlan, planOptions } from "@/lib/pricing";
 import { EVENT_KINDS } from "@/lib/event-types";
 import { AppError, notFoundError } from "@/server/errors";
-import { Cost, Design, DesignPicture, Event, FloorArea, Guest, Order, Table, Task, Vendor, type EventDoc, type UserDoc } from "@/server/models";
+import { Cost, Design, DesignPicture, Event, FloorArea, Guest, InvitationFile, Order, Table, Task, Vendor, type EventDoc, type UserDoc } from "@/server/models";
 import { randomSuffix } from "@/server/random";
 import { idSchema, type secondSchema } from "@/server/schemas";
+import { dropFile } from "@/server/services/gallery";
+import { checkFiles } from "@/server/services/invitation-files";
 
 const MAX_EVENTS = 20;
 
@@ -74,6 +76,7 @@ export async function saveDraft(user: UserDoc, id: string, draft: Draft) {
   // Plans have different prices, so an invitation stays the kind of event it was made for.
   if (EVENT_KINDS[draft.eventType].group !== EVENT_KINDS[event.draft.eventType].group) throw new AppError(400, "The kind of event cannot be changed. Create a new invitation instead.");
   if (isCustomDesign(draft.templateId) && draft.templateId !== event.draft.templateId && (await ownDesign(event))?.id !== draft.templateId) throw new AppError(400, "Choose a design");
+  await checkFiles(event, draft);
   event.set("draft", draft);
   await event.save();
   return event;
@@ -211,5 +214,8 @@ export async function deleteEvent(user: UserDoc, id: string) {
   // Its plans go with it. Guests who are also invited to another event stay there.
   await Guest.deleteMany({ ownerId: user._id, invites: { $size: 1 }, "invites.eventId": event._id });
   await Guest.updateMany({ "invites.eventId": event._id }, { $pull: { invites: { eventId: event._id } } });
+  const files = await InvitationFile.find({ eventId: event._id });
+  await Promise.all(files.map((file) => dropFile(file.fileId)));
+  await InvitationFile.deleteMany({ eventId: event._id });
   await Promise.all([Table, FloorArea, Task, Cost, Vendor, Design, DesignPicture].map((model) => (model as typeof Table).deleteMany({ eventId: event._id })));
 }

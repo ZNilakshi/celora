@@ -63,7 +63,7 @@ export type ActivityFields = { actorId: Types.ObjectId; actorName: string; actio
 export type InviteFields = {
   eventId: Types.ObjectId;
   answer?: ReplyAnswer;
-  attending: number; attendees: string[]; message: string;
+  attending: number; attendees: string[]; /** One for each person coming, in the same order. Empty when not chosen. */ meals?: string[]; message: string;
   repliedAt?: Date; repliedBy?: "guest" | "host";
   tableId?: Types.ObjectId;
   chairs?: number[];
@@ -91,6 +91,8 @@ export type MediaFields = {
   fileId: Types.ObjectId; kind: "image" | "video"; contentType: string; size: number;
   status: MediaStatus; createdAt: Date;
 };
+/** A photo, video or song the host put on the invitation. */
+export type InvitationFileFields = { eventId: Types.ObjectId; fileId: Types.ObjectId; kind: "image" | "video" | "audio"; contentType: string; size: number; createdAt: Date };
 /** Someone who helps the owner. Waiting until the invitation link is used. */
 export type MemberFields = { ownerId: Types.ObjectId; name: string; hash?: string; expiresAt?: Date; userId?: Types.ObjectId; joinedAt?: Date; createdAt: Date };
 export type SupportFields = { /** Empty when a visitor without an account asks about a design. */ userId?: Types.ObjectId; name?: string; phone?: string; topic: string; text: string; handled: boolean; createdAt: Date };
@@ -222,7 +224,7 @@ export const Guest = model<GuestFields>("Guest", () => {
     revoked: { type: Boolean, default: false },
     sent: { type: Boolean, default: false },
     invites: [new Schema<InviteFields>({
-      eventId: { type: id, required: true }, answer: String, attending: money, attendees: [String], message: text, repliedAt: Date, repliedBy: String, tableId: id, chairs: { type: [Number], default: undefined },
+      eventId: { type: id, required: true }, answer: String, attending: money, attendees: [String], meals: { type: [String], default: undefined }, message: text, repliedAt: Date, repliedBy: String, tableId: id, chairs: { type: [Number], default: undefined },
     }, { _id: false })],
   }, timestamps);
   schema.index({ "invites.eventId": 1, name: 1 });
@@ -264,6 +266,10 @@ export const Media = model<MediaFields>("Media", () => {
   return schema;
 });
 
+export const InvitationFile = model<InvitationFileFields>("InvitationFile", () => new Schema<InvitationFileFields>({
+  eventId: { type: id, required: true, index: true }, fileId: { type: id, required: true }, kind: { type: String, required: true }, contentType: { type: String, required: true }, size: { type: Number, required: true },
+}, timestamps));
+
 export const Member = model<MemberFields>("Member", () => {
   const schema = new Schema<MemberFields>({ ownerId: { type: id, required: true, index: true }, name: { type: String, required: true }, hash: String, expiresAt: Date, userId: id, joinedAt: Date }, timestamps);
   schema.index({ hash: 1 }, { unique: true, partialFilterExpression: { hash: { $exists: true } } });
@@ -291,7 +297,7 @@ export const AlbumPhoto = model<AlbumPhotoFields>("AlbumPhoto", () => new Schema
   albumId: { type: id, required: true, index: true }, ownerId: { type: id, required: true }, data: { type: Buffer, required: true }, small: { type: Buffer, required: true },
 }, timestamps));
 
-export const MODELS = [User, Event, Order, Receipt, Activity, Settings, ResetToken, RateLimit, Guest, Table, FloorArea, Task, Cost, Vendor, Media, Member, Support, Design, DesignPicture, Album, AlbumPhoto] as unknown as Model<unknown>[];
+export const MODELS = [User, Event, Order, Receipt, Activity, Settings, ResetToken, RateLimit, Guest, Table, FloorArea, Task, Cost, Vendor, Media, InvitationFile, Member, Support, Design, DesignPicture, Album, AlbumPhoto] as unknown as Model<unknown>[];
 export type UserDoc = HydratedDocument<UserFields>;
 export type EventDoc = HydratedDocument<EventFields>;
 export type OrderDoc = HydratedDocument<OrderFields>;
